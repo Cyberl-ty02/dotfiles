@@ -1,0 +1,7 @@
+# Do not require passwords for five minutes for all users in the wheel group
+permit persist :wheel
+
+# Allow a user to use the reboot command without a password
+permit nopass example-user cmd reboot
+permit nopass example-user cmd shutdown
+# permit nopass example-user cmd eix-sync
