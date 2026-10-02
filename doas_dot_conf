@@ -1,7 +1,11 @@
+# Public template identity: replace example-user in a private copy before installation.
 # Do not require passwords for five minutes for all users in the wheel group
 permit persist :wheel
 
 # Allow a user to use the reboot command without a password
 permit nopass example-user cmd reboot
 permit nopass example-user cmd shutdown
-# permit nopass example-user cmd eix-sync
+
+# Portage verifies the English metadata/timestamp.chk value during Git sync.
+# Keep this command locale-neutral without changing the desktop locale.
+permit nopass setenv { LC_ALL=C.UTF-8 } example-user cmd eix-sync
