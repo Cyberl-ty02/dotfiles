@@ -4,6 +4,14 @@
 已安装。普通用户、隔离网络、空白 profile 的离线中文页面渲染和截图目检通过。**
 GPU、输入法、旧 profile 和 Widevine DRM 尚未验收，不切换到 rapid 渠道。
 
+2026-11-30 维护调整：主树已原生提供 ESR 153.7／153.8，统一恢复入口不再向这些
+新基线导入旧版本或旧 Manifest，也不重放 llvm-r1 适配。独立的 musl rustc wrapper
+按现存 ESR 配方逐份生成路径适配补丁，只替换文件名，源码上下文仍由 `git apply`
+完整检查；任一配方不兼容时，整个仓库补丁组停止，不部分写入。共享 wrapper 只添加
+一次，支持重复执行。此调整先通过临时副本与真实仓库只读预检；新版完整构建和
+运行验收另记，不能将预检当作安全更新已安装。下面的固定版本导入命令属于历史基线，
+当前维护及新机安装应使用 PC README 中的 `restore-repository-patches.py`。
+
 2026-11-19 当前仓库维护复查：`rust.eclass` 已继承 `llvm-r2`，而下面的
 `0002-use-baseline-llvm-eclass.patch` 仍把旧配方改为 `llvm-r1`。`eclean` 重新生成
 元数据时已复现只读变量及 helper 导出冲突。历史安装结果仍保留，但当前配方复用

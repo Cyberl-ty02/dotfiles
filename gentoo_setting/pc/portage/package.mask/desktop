@@ -65,8 +65,8 @@ kde-frameworks/ktexteditor::gentoo
 kde-frameworks/ktextwidgets::gentoo
 kde-frameworks/kunitconversion::gentoo
 kde-frameworks/kuserfeedback::gentoo
-kde-frameworks/kwallet-runtime::gentoo
 kde-frameworks/kwallet::gentoo
+kde-frameworks/kwallet-runtime::gentoo
 kde-frameworks/kwidgetsaddons::gentoo
 kde-frameworks/kwindowsystem::gentoo
 kde-frameworks/kxmlgui::gentoo
@@ -85,16 +85,16 @@ kde-misc/kio-fuse::gentoo
 # Prefer SonicDE implementations and compatibility packages over Gentoo originals.
 # Reviewed against sonicde overlay a5e6600 (2026-11-07); review when providers change.
 kde-plasma/bluedevil::gentoo
-kde-plasma/breeze-gtk::gentoo
 kde-plasma/breeze::gentoo
+kde-plasma/breeze-gtk::gentoo
 
 # SonicDE replacements already mask their Gentoo counterparts in sonicde-providers.
 # Keep the remaining upstream Plasma components below the Wayland-only 6.8 series.
 >=kde-plasma/discover-6.8::gentoo
 kde-plasma/drkonqi::gentoo
 kde-plasma/kactivitymanagerd::gentoo
-kde-plasma/kde-cli-tools-common::gentoo
 kde-plasma/kde-cli-tools::gentoo
+kde-plasma/kde-cli-tools-common::gentoo
 kde-plasma/kde-gtk-config::gentoo
 kde-plasma/kdecoration::gentoo
 kde-plasma/kdeplasma-addons::gentoo
@@ -115,18 +115,18 @@ kde-plasma/kwallet-pam::gentoo
 
 # Avoid accidental live SonicDE core dependency chains.
 =kde-plasma/kwin-9999::sonicde
-kde-plasma/kwin-x11::gentoo
 kde-plasma/kwin::gentoo
+kde-plasma/kwin-x11::gentoo
 kde-plasma/kwrited::gentoo
 kde-plasma/libkscreen::gentoo
 kde-plasma/libksysguard::gentoo
 kde-plasma/libplasma::gentoo
 kde-plasma/milou::gentoo
 kde-plasma/ocean-sound-theme::gentoo
-kde-plasma/oxygen-sounds::gentoo
 kde-plasma/oxygen::gentoo
-kde-plasma/plasma-activities-stats::gentoo
+kde-plasma/oxygen-sounds::gentoo
 kde-plasma/plasma-activities::gentoo
+kde-plasma/plasma-activities-stats::gentoo
 kde-plasma/plasma-bigscreen::gentoo
 kde-plasma/plasma-browser-integration::gentoo
 kde-plasma/plasma-desktop::gentoo
@@ -149,8 +149,8 @@ kde-plasma/plasma-thunderbolt::gentoo
 kde-plasma/plasma-vault::gentoo
 kde-plasma/plasma-welcome::gentoo
 =kde-plasma/plasma-workspace-9999::sonicde
-kde-plasma/plasma-workspace-wallpapers::gentoo
 kde-plasma/plasma-workspace::gentoo
+kde-plasma/plasma-workspace-wallpapers::gentoo
 kde-plasma/plasma5support::gentoo
 kde-plasma/polkit-kde-agent::gentoo
 kde-plasma/powerdevil::gentoo
@@ -160,6 +160,9 @@ kde-plasma/spectacle::gentoo
 kde-plasma/systemsettings::gentoo
 kde-plasma/wacomtablet::gentoo
 kde-plasma/xdg-desktop-portal-kde::gentoo
+
+# 私有 FlClash 运行时尚未验收新上游二进制；完成兼容配方及 GUI/TUN 回归后移除。
+>net-proxy/flclash-bin-0.9.3::gentoo-zh
 =sonicde-base/sonic-desktop-interface-9999::sonicde
 =sonicde-base/sonic-win-9999::sonicde
 =sonicde-base/sonic-workspace-9999::sonicde

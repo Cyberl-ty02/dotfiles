@@ -58,3 +58,13 @@ bun -e 'console.log(new Intl.NumberFormat("zh-CN", {style:"currency", currency:"
 2026-11-19 恢复检查时，上游 Manifest 已删除1.4.2条目。补丁0002 的 Manifest
 上下文现只依赖仍存在的1.4.4两条记录，不改变原生 musl 归档内容与强哈希；
 原构建基线保留在 Git 历史及 repository-baseline.tsv。当前仓库的严格应用检查通过。
+## 上游删除旧配方后的维护
+
+2026-11-30 上游已转为 1.4.5，原生 musl 私有运行时仍以已验收的 1.4.4 为基线。
+`repository/0000-retain-tested-recipe.patch` 从既有 Gentoo-Zh
+`0efa3a49e39c4de4c4aa7ce3c320866adaf04cc5` 原样保留旧配方和两条上游 DIST 记录，
+其 ebuild SHA256 为 `cdee66295d66f49f3b9597f17a065ecb96ad23c3db0b2fd565b6c6f897de62ca`。
+应用顺序为 0000→0001→0002；使用统一恢复入口按文件名合并 Manifest，保留上游
+1.4.5 及后续条目，遇到同名不同哈希即停止，不手工把旧 Manifest 覆盖回去。
+新原生版本及运行库通过安装／Intl／SONAME 检查后，移除此保留补丁和旧版本门槛。
+这是同步后的配方恢复预检结果，不代表 1.4.5 已适配或安装。

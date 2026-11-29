@@ -90,7 +90,7 @@ def config_plan(source, route):
             continue
         relative = path.relative_to(source)
         if relative.parts[0].startswith("package.") or relative.parts[0] in {
-            "make.conf", "binrepos.conf", "env", "profile", "sets"
+            "make.conf", "binrepos.conf", "env", "patches", "profile", "sets"
         }:
             plan[PORTAGE / relative] = path.read_bytes()
     if route == "musl":

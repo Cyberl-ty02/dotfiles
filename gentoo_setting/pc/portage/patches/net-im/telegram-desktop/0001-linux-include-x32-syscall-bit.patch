@@ -1,0 +1,17 @@
+From: Gentoo musl local compatibility
+Subject: [PATCH] linux: include the UAPI x32 syscall marker explicitly
+
+musl's sys/syscall.h does not indirectly include asm/unistd.h. Include the
+Linux header on x86_64, where the helper rejects x32 syscalls. Keep the
+existing seccomp filter and its architecture checks unchanged.
+
+--- a/Telegram/SourceFiles/platform/linux/widget_lockdown_linux.cpp
++++ b/Telegram/SourceFiles/platform/linux/widget_lockdown_linux.cpp
+@@ -14,3 +14,7 @@
++#if defined __x86_64__
++#include <asm/unistd.h>
++#endif // __x86_64__
++
+ #include <linux/audit.h>
+ #include <linux/capability.h>
+ #include <linux/filter.h>
