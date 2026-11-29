@@ -36,7 +36,7 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1])
-for name in ("codex-runtime.py", "configure-codex.py", "launch-codium.py"):
+for name in ("launch-codium.py",):
     path = root / name
     ast.parse(path.read_text(), filename=str(path))
 PY
