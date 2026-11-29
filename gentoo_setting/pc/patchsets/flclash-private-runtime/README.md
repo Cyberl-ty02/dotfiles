@@ -124,3 +124,13 @@ Xvfb／网络中，中文仪表盘、五个私有托盘库、显式 JNI 及原�
 运行时可能仍被 WPS 等应用使用，不能随 FlClash 一并盲删；不用本组时原生默认
 Java 仍保留。补丁中的 ELF 工具与公开 `scripts/relocate-flclash-elf.py` 相同，修改
 工具后必须同步副本并重新检查应用／撤回、摘要保护及正常沙箱安装。
+## 上游删除旧配方后的维护
+
+2026-11-30 上游已转为 0.9.5，已验收的私有 glibc 前端仍为 0.9.3。
+`repository/0000-retain-tested-recipe.patch` 从既有 Gentoo-Zh
+`0efa3a49e39c4de4c4aa7ce3c320866adaf04cc5` 原样保留旧配方和两条上游 DIST 记录，
+其 ebuild SHA256 为 `1cad6e901ed909b876167470fe71e0ac5ebecc7bb12b2d8cbaf8c0e2e823efea`。
+应用顺序为 0000→0001→0002；统一恢复入口合并 Manifest，不覆盖上游新条目，
+同名归档的校验值冲突时停止。新版本先完成独立运行时、GUI、代理及 TUN 回归，
+再撤销临时升级门槛并删除旧配方保留补丁；不能让普通 world 更新引入宿主 glibc。
+此处仅记录恢复预检，未据此声明 0.9.5 可用。

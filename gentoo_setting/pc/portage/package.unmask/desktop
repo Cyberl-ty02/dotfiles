@@ -7,4 +7,4 @@
 =virtual/dist-kernel-7.2.14-r100::gentoo-zh
 
 # Exact open modules for the accepted musl kernel; no user-space driver.
-=x11-drivers/nvidia-drivers-620.70.06::gentoo
+~x11-drivers/nvidia-drivers-620.70.06::gentoo

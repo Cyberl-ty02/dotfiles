@@ -21,4 +21,4 @@ sys-kernel/xanmod-kernel linker-lld
 =sys-kernel/xanmod-kernel-7.2.14 kernel-signing-local
 
 # NVIDIA 仅构建与已验收内核配套的模块，不安装普通用户态。
-=x11-drivers/nvidia-drivers-620.70.06::gentoo nvidia-modules-only-local
+~x11-drivers/nvidia-drivers-620.70.06::gentoo nvidia-modules-only-local

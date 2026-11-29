@@ -4,6 +4,8 @@
 app-i18n/fcitx:5 -wayland
 app-text/ghostscript-gpl cups
 app-text/xmlto text
+# 普通维护暂沿用已验收 LLVM 22；完整工具链联合升级后撤销这两条槽位选择。
+dev-cpp/eigen llvm_slot_22 -llvm_slot_23
 dev-db/postgresql llvm
 # 同版私有 glibc JVM 只供兼容应用，不注册第二个系统 VM。
 dev-java/dragonwell-bin:21 glibc-runtime
@@ -72,11 +74,12 @@ sys-kernel/installkernel dracut -refind -efistub -grub -systemd -systemd-boot -u
 sys-kernel/linux-firmware compress-zstd -compress-xz -initramfs -dist-kernel
 =sys-kernel/xanmod-kernel-7.2.14 clang cjk cjk32 -debug modules-sign secureboot
 sys-libs/zlib minizip
+www-client/firefox:esr llvm_slot_22 -llvm_slot_23
 x11-base/xlibre-server xvfb
 x11-base/xorg-server::xlibre xvfb
 
 # Exact open modules for the accepted musl kernel; no user-space driver.
-=x11-drivers/nvidia-drivers-620.70.06::gentoo modules-only modules modules-sign -dist-kernel -X -abi_x86_32 -persistenced -powerd -static-libs -tools -wayland
+~x11-drivers/nvidia-drivers-620.70.06::gentoo modules-only modules modules-sign -dist-kernel -X -abi_x86_32 -persistenced -powerd -static-libs -tools -wayland
 
 # 私有 XLibre 模块及入口；不切换默认登录器或全局图形库。
 x11-drivers/nvidia-userspace-musl xlibre

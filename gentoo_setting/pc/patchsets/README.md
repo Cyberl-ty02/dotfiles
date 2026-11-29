@@ -9,6 +9,7 @@
 | [Sonic 图像编辑](sonic-quick-image-editor/) | 0.7.0.1；SonicDE overlay `a5e6600f3dbd67b02ca61a095e036c8a908fe0cc` | 全新 musl 根使用配方补丁和用户源码补丁编译安装通过 | 配方声明 Highway，源码改用可用的 CMake 包 |
 | [Sonic Terminal 窗口与绘制](sonic-terminal/) | 26.08.3；上游 75ba4c38 与本地透明间隙修复 | 严格应用／撤回、正常沙箱重建、最小化／恢复、八组 ARGB 及真实启动项检查通过 | 新发布含等价修复且窗口／透明绘制回归通过；版本补丁目录自动失效 |
 | [Sonic 登录管理器](sonic-login-manager/) | 6.8.0.3／6.8.2 源码验收基线；包级目录不锁版本 | 应用/撤回检查及 musl/Clang 编译安装通过 | 头文件直接包含 POSIX 类型定义 |
+| [Telegram Linux helper](telegram-desktop/) | 7.4.7 musl 验收基线；包级用户补丁 | 严格应用／撤回及原生 musl 翻译单元编译通过；整包结果见 PC 根记录 | 上游直接包含定义或等价实现，撤回后 helper 构建／沙箱通过 |
 | [ClamTk 翻译目录](clamtk-6.18/) | 6.18-r2 源码 | 独立应用/撤回、用户补丁重建和私有显示中文界面通过 | 程序显式绑定正确的 gettext 目录 |
 | [KWayland 与 SonicDE ECM](kwayland-sonic-ecm/) | KWayland 6.7.6、SonicDE ECM 6.31.0 验收基线 | Manifest、补丁精确预检、CMake 配置及正常 Portage 沙箱安装通过 | 系统重新提供两个 Wayland 查找模块时自动跳过回退；上游接口修复并重建通过后删除 |
 | [xmake 兼容优先入口](xmake-trybuild/) | Portage 本地配置 | Make 与 Ninja 转发保留后端，缺 xmake 时使用原工具 | 撤销本地策略，无需重放仓库补丁 |
@@ -33,6 +34,7 @@
 
 这里保存可审核的基线补丁与应用条件，不保存实验根、私有配方快照或临时运行报告。
 musl 已为默认 PC 方案；真实会话、硬件与业务操作的验收边界见 PC 根 README。
+直接位于 `portage/patches/` 的源码补丁随配置部署，其对应补丁组只维护说明，不再复制一份源码差异。
 
 [NVIDIA 620.70.06 模块、GSP 与私有核心用户态](nvidia-620.70.06/)分别针对已有 Gentoo／Gentoo-Zh：
 五模块公钥验签、四固件载荷校验、私有前缀 EGL/CUDA/NVML 及可选 DDX/GLX 正常安装通过；
@@ -93,6 +95,12 @@ emerge --pretend --update --deep --newuse --autounmask=n @world
 ```
 
 该入口在写入任何仓库前先检查全部有序补丁组；已包含则跳过，不兼容则停止。
+Manifest 的 DIST 条目按归档文件名合并，保留同步后新增的上游版本；已有同名
+归档必须具有相同大小与完整哈希，冲突即停止。这里只对经过校验的 Manifest
+记录作结构化合并，源码／ebuild 补丁仍完整检查上下文，不启用模糊应用。
+已退役的 Bun／FlClash 基线配方由各自 0000 补丁临时保留，不覆盖新配方；
+新版本兼容性验收后删除该补丁。Firefox 优先使用原生 ESR 配方，同版 NVIDIA
+revision 仅适配路径；具体门槛见各补丁组说明。
 它不同步仓库、安装包、启动服务或修改签名材料。新机 chroot 使用相同路径，也可通过
 `--repos-root` 指定源码仓库根。Bun Manifest 仅去除已被上游删掉的旧版本上下文，
 不改变归档哈希；Neomacs 上游已移除过时 DOCS 并改用新 crate 图标路径时，跳过历史

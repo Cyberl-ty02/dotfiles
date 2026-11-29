@@ -88,6 +88,32 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
 - 规则优先按包／slot／受影响版本范围；补丁严格预检，已有相同上游修复时跳过，
   不兼容时停止。同步后先运行补丁恢复脚本预检，不新增另一套 overlay。
 
+## SonicDE 替代与常规更新
+
+桌面核心和主要 Frameworks 已由 SonicDE 提供。保留的 `kde-apps/dolphin`、
+`kde-apps/konsole`、`kde-plasma/kwin` 等多数名称是 SonicDE overlay 的无文件
+兼容包，依赖实际的 SonicDE 实现；不能按 `kde-*` 前缀批量卸载或全局屏蔽，
+否则会破坏仍使用旧依赖名称的应用。判断时同时核对 VDB 的 `repository`、
+`CONTENTS` 和依赖，不能仅看包名或应用窗口标题。
+
+2026-11-30 源码核验仍需保留 Ark、Filelight、Gwenview、KWalletManager、Yakuake、
+Discover 及少量库／环境数据；当前 overlay 没有对应的完整原生替代。
+KWayland 是 Yakuake 的依赖，不代表正在使用 KDE Wayland 会话。
+新增的 `sonicde-*-meta` 是应用集合，不能据此认为其所有依赖均已由 SonicDE
+重写；不为替换名称安装整套无关程序。Discover 等既有版本门槛继续保留，
+firewalld／官方 GUI 的 OpenRC 路线不变。
+
+同步前保全本地仓库差异、未跟踪配方和 `/etc/portage`；Portage 的 Git 同步会
+清理这些差异。同步后先运行统一补丁恢复的只读预检，全部通过才 `--apply`，
+再预演 world。Manifest 按完整 DIST 记录合并，保留上游新增版本，哈希冲突即停止；
+源码和配方不放宽上下文检查。上游已含新 ESR 时不导入旧 Firefox 配方，
+musl 宿主构建脚本修复仍独立预检。Bun／FlClash 私有运行时和 NVIDIA 配套链
+按各自验收门槛处理，不把普通软件更新扩大为未经验证的 ABI 替换。
+升级完成再查保留库、配置保护文件和实际入口；长构建保持单个 Portage 写入者
+及20GiB根分区余量。当前运行的桌面进程不强制关闭，重新登录验收另行记录。
+
+2026-11-30 本机按已审核清单从源码完成48项普通升级，包含 Firefox ESR 153.8.0、QtBase 6.11.3-r2、Mesa 26.2.7、GLib 2.88.4-r1 和 NetworkManager 1.58.1-r3、Telegram 7.4.7；Telegram 缺失 UAPI 头文件的修复见对应补丁组。旧版先以不含配置的 binpkg 保全。安装版本逐项核对、保留库预演、受限 world 零待安装预演、VDB、Clang 22／libc++／ThinLTO／mold、Qt 离屏窗口、Python 模块和 Firefox 独立配置的无头渲染通过。Konsole／Dolphin 版本入口、既有 FlClash 私有运行库及 Dragonwell Standard 21 入口复查通过；这些检查不代替更新后重新登录及音视频／GPU／网络的人工验收。内核、引导、NVIDIA、PostgreSQL、LLVM／musl／Rust 版本未在本轮替换，不自动移除 KDE 兼容包。仅回收过期 distfiles，保留本轮必要回退包。
+
 ## 专项源码重建
 
 `emerge -e` 用于专门的工具链验证，不是日常更新命令。当前配置默认复用本机 binpkg，
