@@ -88,35 +88,28 @@ Flatpak 的原生 Zsh 终端也使用包内 `/app/bin/host-spawn`，保持 PTY�
 
 Magpie 的 Linux 图形版在 musl PC 上使用用户级 Flatpak `local.yetone.Magpie`，
 以 GNOME 运行时提供 GTK／WebKitGTK。使用时保持 Magpie 在运行，网关仅监听
-`127.0.0.1:3425`。Magpie 的出站代理在它自己的 Settings 中填写；VSCodium 按
-现有 `proxy` → `codium` 流程启动。启动器和插件入口将回环地址补入
+`127.0.0.1:3425`。Magpie 的出站代理在 Settings 中选自动，配置见下文；VSCodium 按
+现有 `proxy` → `codium` 流程启动。启动器将回环地址补入
 `NO_PROXY`／`no_proxy`，同时保留原有排除项，让编辑器直连本机网关。
 
-### 一份用户配置，只切插件路由
+### 使用官方配置与原装后端
 
-- 原生 CLI 与 VSCodium Codex 始终使用同一个 `~/.codex`：共用主配置、登录、
-  会话数据库、插件、skills 和缓存，不随 Magpie 是否在线切换整个用户目录。
-- `~/.codex/config.toml` 保持普通 Codex 的默认配置。Magpie 仍将模型选择写入自己
-  的 `codex-staging/config.toml`；这里仅作为路由来源，不再作为编辑器的 `CODEX_HOME`。
-- 插件启动后端时，[codex-runtime.py](../gentoo_setting/pc/scripts/codex-runtime.py)
-  检查本机网关及已选模型，仅向本次进程叠加模型、provider、网关、可选目录与推理参数。
-  模型目录优先使用 Magpie 已生成的文件；否则从本机网关获取，放入只读封存的 Linux
-  内存文件。每个新后端读自己的快照，不生成另一份磁盘缓存，也不污染普通模型列表。
-  Magpie 缺失、配置不适用、网关离线、模型或模型目录不可用时，直接使用普通主配置。
-- 不从 Magpie 导入沙箱、审批、工作区信任或其他行为配置，不覆盖主配置或登录文件。
-  网关令牌及认证头通过子进程环境传递，不写入命令行或仓库。
-- 原生 `codex`／`musl-codex-resume` 保持原来的默认行为，不自动切换模型。
-  两个入口的共享不等于可以同时写同一个活动会话。
+CLI 与 VSCodium Codex 共用 `~/.codex`，包括配置、登录、会话、插件和 skills。
+Magpie 按官方方式修改这份 `config.toml`；因此在 Magpie 中改变 Codex 的模型，
+也会改变 CLI 的默认模型，不再维持一份仅供编辑器使用的独立路由配置。
 
-启用此适配并选择 Magpie 时，**本机网关会收到现有 ChatGPT 访问授权**，因而能够
-使用该登录；这不是认证隔离方案。只有信任本机 Magpie 并明确同意这一点才部署。
-读取模型目录时，令牌仅用于固定的 `127.0.0.1:3425`，不跟随重定向、不打印或另存。
-当前已验证文件式 ChatGPT 凭据；仅存在系统钥匙环中的凭据不能由适配器直接读取，
-模型目录不可用时保持普通模式。不要为此关闭密钥环保护或导出令牌到 shell。
+Codex 插件保留扩展自带后端，`chatgpt.cliExecutable` 不设置。先前的
+`codex-runtime`、部署器、内存模型目录及逐进程 `-c` 路由注入已撤回，不修改扩展文件，
+不固定扩展版本。标准 `openai_base_url`／`model_providers` 等字段由 Magpie 管理，
+不再自行拼接模型列表或读取认证令牌。
 
-模型路由使用已安装扩展自带的后端，不固定扩展版本、不另装第二套 Codex。
-本地适配通过 `chatgpt.cliExecutable` 接入；这是上游标为开发用途的入口，不代表
-上游保证所有扩展版本兼容。升级扩展后需要复验；不修改扩展文件或关闭安全限制。
+ChatGPT 登录下，Magpie 使用 `openai_base_url` 接入，Codex 自身模型和 Magpie 模型
+可出现在同一列表；API key 模式的 provider 和 `magpie-models.json` 也由 Magpie
+按需生成，不人工删除其必要配置。经本机网关处理的请求可能携带现有 ChatGPT 授权；
+仅在信任本机 Magpie 时启用，供应商密钥和账号文件不进入仓库。
+
+网关退出不会自动把请求重发给其他供应商。改变 provider 后，已有会话的兼容性仍需
+分别核验；不要为恢复列表可见性而批量改写历史数据库，也不要同时写同一个活动会话。
 
 ### 日常启动
 
@@ -128,66 +121,78 @@ proxy
 codium
 ```
 
-`codium` 调用 [Linux 启动器](../gentoo_setting/pc/scripts/launch-codium.py)，保持
-日常的 VSCodium 设置，不需要单独的 **VSCodium (Magpie)** 菜单项。
-首次从旧的独立目录方案切换时，先结束任务，正常退出所有 VSCodium 窗口后再运行
-`codium`，使扩展自身也读到共享目录。以后在 Magpie 改模型、启动或退出 Magpie 后，
-先结束任务，再执行 VSCodium 的 **Developer: Reload Window**，由新后端重新选择。
-
-这里的“自适应”发生在插件后端启动时，不是在正在生成的请求中途切换。Magpie 运行中
-退出导致请求失败时，不自动把同一请求重发给另一供应商，避免重复计费或意外转发历史。
-不同 provider 的已有会话可能无法直接续聊；保持原 provider，或人工确认后另开／
-派生会话，不改写旧会话的 provider 来绕过限制。
+`codium` 调用 [Linux 启动器](../gentoo_setting/pc/scripts/launch-codium.py)，只处理
+Flatpak、共享目录与 shell 代理，不选择模型。不需要专用菜单项。
+更改模型接入配置后，先结束当前任务，再执行 **Developer: Reload Window**；
+启动环境改变时需要正常退出全部编辑器窗口后重开。正在生成的请求不在中途切换。
 
 ### 重建本机配置
 
-Magpie 的 **Codex** 行对应 OpenAI 扩展。沙箱只读访问扩展目录以检测扩展，
-模型配置仍写入 Magpie 自己的应用数据；不要把 Magpie 的 `CODEX_HOME` 也改成
-`~/.codex`，否则它会直接改变普通 CLI 的默认模型。
+以下仅适用于 Gentoo musl PC 的两个 Flatpak，不用于 Windows／WSL。
+Magpie 的 **Codex** 行对应 OpenAI 扩展；开放共享 Codex 目录，并撤回旧的隔离
+`CODEX_HOME` 覆盖，让官方默认路径生效：
 
 ```sh
-magpie_codex="$HOME/.var/app/local.yetone.Magpie/data/codex-staging"
-install -d -m 0700 "$magpie_codex"
-flatpak override --user --filesystem="$HOME/.vscode-oss/extensions:ro" \
-  --env="CODEX_HOME=$magpie_codex" --env=MAGPIE_ADDR=127.0.0.1:3425 \
+install -d -m 0700 "$HOME/.codex"
+flatpak override --user --filesystem="$HOME/.codex" \
+  --filesystem="$HOME/.vscode-oss/extensions:ro" \
+  --unset-env=CODEX_HOME --env=MAGPIE_ADDR=127.0.0.1:3425 \
   local.yetone.Magpie
 ```
 
-适配位于 [Gentoo PC 脚本目录](../gentoo_setting/pc/scripts)，仅供 Gentoo musl PC 上的
-VSCodium Flatpak 使用。确认上文的认证边界后，从 dotfiles 根目录以桌面用户运行：
+待活动请求结束后正常重启 Magpie，再从 **Agents → Codex** 选择模型。
+不另行安装路由器或复制登录文件。需要更新用户级代理启动器时，从 dotfiles 根目录
+以桌面用户执行：
 
 ```sh
-python3 gentoo_setting/pc/scripts/configure-codex.py
-python3 gentoo_setting/pc/scripts/configure-codex.py --apply
+install -d -m 0755 "$HOME/.local/bin"
+install -m 0755 gentoo_setting/pc/scripts/launch-codium.py "$HOME/.local/bin/codium"
 ```
 
-第一条预览部署文件，第二条备份并更新本机启动器和编辑器的后端入口。
-`~/.local/bin` 应在 `/usr/local/bin` 前。原设置与入口的备份位于
-`~/.local/state/codex-runtime-backup/`。
+从旧适配器升级时，在用户设置中仅删除指向 `~/.local/bin/codex-runtime` 的
+`chatgpt.cliExecutable`，随后移除该启动脚本，不覆盖整份编辑器设置。
+本机撤回前的备份集中保存在 `~/.local/state/codex-runtime-backup/`。
+本机旧 `codex-staging` 的三份会话及必要历史索引已合入主目录，原装后端回读共42轮
+历史通过。两份会话依赖 `thread_history` 数据库，仅复制 JSONL 会漏显示；此次在同结构
+副本验收后，仅追加缺失会话的记录，不覆盖现有行、不改变 provider，原始数据库另有备份。
+新机不需要执行历史合并，也不要将本机数据库直接复制过去。
+旧目录中与主目录逐文件摘要一致的插件和 skills 副本已移除。运行中的旧 Magpie
+仍可能使用其配置及认证文件；必须等全部进程停用旧路径后，才删除剩余目录。
 
-旧 `codex-staging` 中已经产生的会话和重复缓存保持原样，尤其不能在仍有进程使用时
-直接替换或删除。新插件进程统一在 `~/.codex` 写入；旧历史的离线迁移与缓存清理
-单独验收，不能把切换新入口说成历史数据库已经合并或磁盘空间已经回收。
+### Magpie 同步自动选代理
 
-撤回适配时，恢复部署备份中的编辑器设置和入口，或移除本机设置中的
-`chatgpt.cliExecutable` 后重启编辑器；共享主配置、登录和会话没有被路由器改写。
-重开 Magpie 后在 Settings 填入 FlClash 的 HTTP/mixed 监听地址。
+在 Magpie 的代理设置中选 **自动**。本机在
+`~/.var/app/local.yetone.Magpie/config/kioslaverc` 记录 FlClash 的 HTTP/mixed
+监听地址，供 Magpie 的 Linux 系统代理探测读取。新建文件时可用下例；已有文件则
+只编辑 `[Proxy Settings]` 段，端口按本机设置填写。
+
+```ini
+[Proxy Settings]
+ProxyType=1
+httpProxy=http://127.0.0.1 7890
+httpsProxy=http://127.0.0.1 7890
+NoProxyFor=localhost,127.0.0.1,::1
+```
+
+Magpie 从菜单正常启动即可。启动进程里若显式继承了 `HTTP_PROXY`、
+`HTTPS_PROXY` 或 `ALL_PROXY`，这些变量会优先于上述探测。自动模式会跳过
+未监听的回环代理并尝试直连；直连仍取决于 WebDAV 服务器是否能从当前网络访问。
+该配置只影响 Magpie Flatpak 内的代理发现。
+
 真实供应商的密钥、模型元数据和会话都留在本机，不提交仓库。
 
 ### 验证边界
 
-2026-11-28 使用 `openai.chatgpt` 26.1120.50957 自带的
-`codex-cli 0.171.0-alpha.13.2`，在隔离共享目录与本地模拟 Responses 服务上验证：
-同一份主配置下，两种 Magpie 模型均完成请求，普通模式仍读取原默认值，主配置
-字节内容未变，既有 provider 和审批／沙箱设置保持；网关令牌和认证头也按预期传递。
-合成 ChatGPT 登录下按普通→Magpie A→Magpie B→普通顺序启动，模型列表分别正确，
-Magpie 的内存目录没有改写普通磁盘模型缓存。共13项临时回归测试通过，包括部署
-预览／幂等、缺失／错误配置、离线回退、回环代理排除、显式模型参数与旧扩展索引回退。
-经用户明确授权，真实本机网关的只读模型目录获取也通过；没有发起付费模型请求。
-用户级入口与本机单项编辑器设置已部署，目标 VSCodium Flatpak 内的入口自检和
-重复部署预览通过。部署前的活动后端保持运行；首次退出旧窗口并重开的 GUI 验收待做。
-这不是当前活动窗口已经切换，也不代替真实付费供应商、全部 GUI 模型列表、
-已有会话跨 provider 续聊或旧历史迁移验收。
+2026-11-29 使用 `openai.chatgpt` 26.1120.50957 自带的
+`codex-cli 0.171.0-alpha.13.2`，在临时私有目录中测试 Magpie 官方配置命令与原装
+app-server 的 `model/list`：44 个模型可见，所选模型与路由组均存在，不使用自定义后端
+或注入的模型目录。原有推理等级保持，既有审批、沙箱及项目配置没有变化。
+测试只查询配置和模型列表，没有发送付费推理请求；当前活动窗口保持运行，撤回后的
+GUI 重载与已有会话续聊仍需另行验收。
+共享主目录的三份导入历史也已由 Flatpak 内的原装后端逐份读取验证；读取历史不等于
+已经向供应商发起续聊。临时测试后端均已退出。
+WebDAV 自动代理的实际预览通过；测试时同一服务器的代理请求可达、直连超时，
+自动选择不代表当前网络已经具备直连能力。
 
 参考：[Magpie 的 Codex 模型配置](https://usemagpie.ai/docs/codex-models)、
 [Codex App Server](https://developers.openai.com/codex/app-server)、

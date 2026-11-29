@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Gentoo musl PC launcher for VSCodium Flatpak and the shared Codex home.
 
-Carries the shell proxy into the Flatpak and exposes the local IDE backend
-and optional Magpie staging profile to it.
+Carries the shell proxy into the Flatpak without overriding the Codex backend.
 """
 import os
 from pathlib import Path
@@ -13,12 +12,7 @@ from urllib.parse import urlsplit
 def main():
     home = Path.home()
     command = ['flatpak', 'run', f'--filesystem={home / ".codex"}',
-               f'--env=CODEX_HOME={home / ".codex"}',
-               f'--filesystem={home / ".local/bin"}:ro',
-               f'--filesystem={home / ".vscode-oss/extensions"}:ro']
-    staging = home / '.var/app/local.yetone.Magpie/data/codex-staging'
-    if staging.is_dir():
-        command.append(f'--filesystem={staging}:ro')
+               f'--env=CODEX_HOME={home / ".codex"}']
     bypass = []
     for value in (os.environ.get('no_proxy', ''), os.environ.get('NO_PROXY', ''),
                   'localhost,127.0.0.1,::1'):
