@@ -112,7 +112,29 @@ musl 宿主构建脚本修复仍独立预检。Bun／FlClash 私有运行时和 
 升级完成再查保留库、配置保护文件和实际入口；长构建保持单个 Portage 写入者
 及20GiB根分区余量。当前运行的桌面进程不强制关闭，重新登录验收另行记录。
 
+常规入口 `scripts/upgrade-sonicde.sh` 默认只执行 `desktop`，不再默认更新图形栈。
+它在同步前分别保存 root／home 只读快照、`/etc/portage`、五个仓库的 HEAD、二进制
+差异和未跟踪文件，并在无仓库嵌套子卷的根快照之外独立保全仓库差异。日常同步不会
+把配置仓库中的 `/etc/portage` 整树复制到活动配置；策略变更仍走
+`deploy-portage.py` 的显式审核流程。脚本在每个阶段及下载后检查 20GiB 底线，同步后
+严格预检并恢复仓库配方补丁，活动的 `/etc/portage/patches` 保持现有部署；它只列出
+新闻而不读取或接受，也不自动更新 Portage 本体。
+它始终排除内核、引导、XLibre、NVIDIA、CUDA、musl／glibc、GCC／binutils、Rust、LLVM、
+LLDB、PostgreSQL 与 Dragonwell；verbose 计划会逐项核对 `ebuild`／`binary` 记录，出现空计划、
+未解析错误、卸载或越过这些范围的目标立即停止。
+
 2026-11-30 本机按已审核清单从源码完成48项普通升级，包含 Firefox ESR 153.8.0、QtBase 6.11.3-r2、Mesa 26.2.7、GLib 2.88.4-r1 和 NetworkManager 1.58.1-r3、Telegram 7.4.7；Telegram 缺失 UAPI 头文件的修复见对应补丁组。旧版先以不含配置的 binpkg 保全。安装版本逐项核对、保留库预演、受限 world 零待安装预演、VDB、Clang 22／libc++／ThinLTO／mold、Qt 离屏窗口、Python 模块和 Firefox 独立配置的无头渲染通过。Konsole／Dolphin 版本入口、既有 FlClash 私有运行库及 Dragonwell Standard 21 入口复查通过；这些检查不代替更新后重新登录及音视频／GPU／网络的人工验收。内核、引导、NVIDIA、PostgreSQL、LLVM／musl／Rust 版本未在本轮替换，不自动移除 KDE 兼容包。仅回收过期 distfiles，保留本轮必要回退包。
+
+2026-12-02 按四项精确白名单从源码完成 `sonic-login-manager-6.8.2-r1`、
+`cups-meta-2-r1`、`uutils-coreutils-0.13.0`（固定 LLVM 22）和
+`krita-6.0.5.1` 的升级；旧版本均以不含配置的 GPKG 保全。四项 VDB 版本、
+`@preserved-rebuild` 零待重建、受限 world 零待安装、配置保护文件、当前启动的
+Sonic 登录管理器与 CUPS 服务、Krita／uutils 版本入口，以及 Clang 22＋libc++
+ThinLTO 使用 mold 的编译运行均已核验。该白名单只补入已确认的登录器、打印、
+uutils 和 Krita 更新，未把任何仍有真实 KDE 实现的保留应用宣称为 SonicDE
+替代；图形登录、Krita 窗口、声音、USB、CUPS 和锁屏仍需重新登录后人工验收。
+本轮只回收未安装的 LLVM 23 临时下载／GPKG，保留 LLVM 22 源码、日志、快照和
+必要回退包。
 
 ## 专项源码重建
 
