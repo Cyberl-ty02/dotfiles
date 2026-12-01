@@ -4,7 +4,7 @@
 app-i18n/fcitx:5 -wayland
 app-text/ghostscript-gpl cups
 app-text/xmlto text
-# 普通维护暂沿用已验收 LLVM 22；完整工具链联合升级后撤销这两条槽位选择。
+# 普通维护暂沿用已验收 LLVM 22；完整工具链联合升级时复核各包的槽位选择。
 dev-cpp/eigen llvm_slot_22 -llvm_slot_23
 dev-db/postgresql llvm
 # 同版私有 glibc JVM 只供兼容应用，不注册第二个系统 VM。
@@ -61,6 +61,7 @@ sonicde-frameworks/sonic-frameworks-image-formats avif
 sonicde-frameworks/sonic-frameworks-io acl
 sonicde-frameworks/sonic-frameworks-settings qml
 sonicde-frameworks/sonic-frameworks-spell-check qml
+sys-apps/uutils-coreutils llvm_slot_22 -llvm_slot_23
 sys-apps/xdg-desktop-portal flatpak
 
 # Candidate UEFI payloads only; installer hooks keep real ESP disabled.
