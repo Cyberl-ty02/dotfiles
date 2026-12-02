@@ -22,6 +22,8 @@ dev-qt/qt5compat icu qml
 dev-qt/qtbase concurrent cups dbus gui icu libinput libproxy network opengl sql sqlite wayland widgets X xml
 dev-qt/qtdeclarative opengl widgets
 dev-qt/qttools opengl qdbus qml widgets
+# Current Mesa CLC supports LLVM 18-22; keep its shared libclc slot on 22.
+dev-util/mesa_clc llvm_slot_22 -llvm_slot_23
 kde-apps/yakuake:6 -wayland
 kde-frameworks/kconfig qml
 kde-frameworks/kimageformats avif
@@ -84,4 +86,3 @@ x11-base/xorg-server::xlibre xvfb
 
 # 私有 XLibre 模块及入口；不切换默认登录器或全局图形库。
 x11-drivers/nvidia-userspace-musl xlibre
-x11-themes/gentoo-artwork pixmaps -grub

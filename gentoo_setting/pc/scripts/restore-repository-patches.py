@@ -181,9 +181,55 @@ def restore(ap, args, temporary):
         'gentoo-zh': [('bun-1.4.4', '*'), ('dragonwell-21.0.13', '0001'),
                       ('dragonwell-21.0.13', '0003'), ('neomacs-aacf292', '0001'),
                       ('flclash-private-runtime', '*'), ('cuda-13.4', '*')]
-                      + [('nvidia-620.70.06', f'{i:04}') for i in range(2, 8)],
+                      + [('nvidia-620.70.06', f'{i:04}') for i in range(2, 9)],
         'sonicde': [('sonic-quick-image-editor', '*')],
     }
+    bun = args.repos_root / 'gentoo-zh/dev-lang/bun-bin/bun-bin-1.4.4.ebuild'
+    bun_runtime = args.repos_root / 'gentoo-zh/sys-libs/musl-cxx-runtime'
+    if (bun.exists() and
+            'bun-linux-x64-musl-baseline.zip' in bun.read_text() and
+            bun_runtime.is_dir()):
+        groups['gentoo-zh'].remove(('bun-1.4.4', '*'))
+        print('Bun: historical musl recipe already applied; skip creation patch.')
+    dragonwell = args.repos_root / (
+        'gentoo-zh/dev-java/dragonwell-bin/'
+        'dragonwell-bin-21.0.13.0.13_p9.ebuild')
+    if (dragonwell.exists() and
+            'LIBC="musl"' in dragonwell.read_text() and
+            'dragonwell-glibc-${PVR}' in dragonwell.read_text()):
+        groups['gentoo-zh'] = [entry for entry in groups['gentoo-zh']
+                               if entry[0] != 'dragonwell-21.0.13']
+        print('Dragonwell: historical native/private-runtime recipes already applied; skip creation patches.')
+    flclash = args.repos_root / 'gentoo-zh/net-proxy/flclash-bin/flclash-bin-0.9.3.ebuild'
+    flclash_files = args.repos_root / 'gentoo-zh/net-proxy/flclash-bin/files'
+    if (flclash.exists() and
+            'glibc-compat' in flclash.read_text() and
+            (flclash_files / 'FlClash-musl').is_file() and
+            (flclash_files / 'native-helper').is_file()):
+        groups['gentoo-zh'].remove(('flclash-private-runtime', '*'))
+        print('FlClash: historical private runtime already applied; skip creation patch.')
+    cuda_headers = args.repos_root / (
+        'gentoo-zh/dev-util/cuda-clang-device-headers/'
+        'cuda-clang-device-headers-13.4.1.ebuild')
+    cuda_sdk = args.repos_root / (
+        'gentoo-zh/dev-util/cuda-sdk-flatpak/cuda-sdk-flatpak-13.4.1.ebuild')
+    if (cuda_headers.exists() and cuda_sdk.exists() and
+            (cuda_headers.parent / 'files/cuda-13.4.59-musl-host-math.patch').is_file() and
+            (cuda_sdk.parent / 'files/cuda-sdk').is_file()):
+        groups['gentoo-zh'].remove(('cuda-13.4', '*'))
+        print('CUDA: historical private recipes already applied; skip creation patch.')
+    nvidia_historical = args.repos_root / (
+        'gentoo-zh/x11-drivers/nvidia-userspace-musl/'
+        'nvidia-userspace-musl-620.70.06.ebuild')
+    nvidia_helper = args.repos_root / (
+        'gentoo-zh/x11-misc/nvidia-modprobe/nvidia-modprobe-620.70.06.ebuild')
+    if (nvidia_historical.exists() and nvidia_helper.exists() and
+            'IUSE="xlibre"' in nvidia_historical.read_text()):
+        groups['gentoo-zh'] = [
+            entry for entry in groups['gentoo-zh']
+            if not (entry[0] == 'nvidia-620.70.06' and
+                    entry[1] in {f'{i:04}' for i in range(2, 8)})]
+        print('NVIDIA: historical private recipes already applied; keep only current adapters.')
     old_assets = base / 'patchsets/neomacs-aacf292/repository/0002-install-pinned-source-assets.patch'
     recipe = args.repos_root / 'gentoo-zh/app-editors/neomacs/neomacs-9999.ebuild'
     text = recipe.read_text()

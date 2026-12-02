@@ -164,6 +164,26 @@ uname -r
 ls /lib/modules/"$(uname -r)"
 ```
 
+## Verify module signatures
+
+Secure Boot verifies the kernel signature and, because the kernel uses
+`CONFIG_MODULE_SIG_FORCE=y`, also every loadable module. A successful kernel
+build does not prove that the separately installed module tree received
+signatures. After a kernel or external-module update:
+
+```bash
+sudo ./sign-installed-modules.sh "$(uname -r)"
+sudo dracut --force --kver "$(uname -r)"
+```
+
+The script signs only unsigned modules, checks every `.ko` for the kernel's
+`~Module signature appended~` trailer, and refuses to continue when the key,
+kernel tool or free-space checks fail. The trailer is part of the standard
+external module-signature format; an ELF `.module_sig` section is not expected.
+After rebuilding the initramfs, confirm that its NVIDIA modules and any other
+early-load modules retain the trailer rather than checking only the source
+files under `/lib/modules`.
+
 rEFInd discovers installed kernels directly, so kernel updates do not require a
 generated boot menu. After rEFInd or shim updates, rerun
 the same installation method originally selected. Re-check `refind_linux.conf`,
