@@ -1,6 +1,8 @@
 # 条目按包原子 0–9、a–z 升序排列；排序忽略前导版本运算符，同一原子保留覆盖顺序。
 >=dev-java/dragonwell-bin-22
 
+# Maven 3.10 requires JDK 27; hold newer Maven until the JVM policy changes.
+>=dev-java/maven-bin-3.10
 # Unified Standard21 JVM policy: one host VM family/major.
 dev-java/openjdk
 dev-java/openjdk-bin
@@ -81,6 +83,8 @@ kde-frameworks/sonnet::gentoo
 kde-frameworks/syndication::gentoo
 kde-frameworks/syntax-highlighting::gentoo
 kde-misc/kio-fuse::gentoo
+# Mesa currently requires libclc 22; revisit when its supported LLVM range includes 23.
+>=llvm-runtimes/libclc-23
 
 # Prefer SonicDE implementations and compatibility packages over Gentoo originals.
 # Reviewed against sonicde overlay a5e6600 (2026-11-07); review when providers change.

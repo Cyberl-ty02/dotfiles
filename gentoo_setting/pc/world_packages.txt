@@ -31,6 +31,7 @@ dev-java/dragonwell-bin:21::gentoo-zh
 dev-java/maven-bin
 dev-lang/bun-bin::gentoo-zh
 dev-lang/rust-bin
+dev-lang/rust-bin:1.98.1
 dev-libs/leveldb
 dev-python/uv
 dev-util/clinfo
@@ -39,6 +40,7 @@ dev-util/cuda-sdk-flatpak:13.4::gentoo-zh
 dev-util/pixi
 dev-util/pkgconf
 dev-util/shellcheck-bin
+dev-util/tree-sitter-cli
 dev-util/vulkan-tools
 dev-vcs/git
 kde-apps/ark
@@ -49,7 +51,10 @@ kde-apps/yakuake
 kde-plasma/discover
 llvm-core/lldb
 llvm-core/llvmgold
+llvm-runtimes/clang-runtime
+llvm-runtimes/clang-runtime:22
 llvm-runtimes/libatomic-stub
+llvm-runtimes/libgcc
 media-fonts/harmonyos-sans
 media-fonts/nerdfonts
 media-fonts/noto
@@ -87,6 +92,7 @@ sys-firmware/intel-microcode
 sys-firmware/nvidia-gsp-firmware::gentoo-zh
 sys-fs/btrfs-progs
 sys-fs/genfstab
+sys-kernel/dracut
 sys-kernel/linux-firmware
 sys-kernel/xanmod-kernel
 sys-libs/musl-cxx-runtime::gentoo-zh

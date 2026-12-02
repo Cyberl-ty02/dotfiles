@@ -1,0 +1,11 @@
+--- a/x11-drivers/nvidia-userspace-musl/nvidia-userspace-musl-620.70.06.ebuild
++++ b/x11-drivers/nvidia-userspace-musl/nvidia-userspace-musl-620.70.06.ebuild
+@@ -11,7 +11,7 @@
+ KEYWORDS="~amd64"
+ IUSE="xlibre"
+ RESTRICT="bindist mirror strip"
+-RDEPEND="sys-libs/nvidia-musl-compat:0 media-libs/libglvnd x11-libs/libX11 x11-libs/libXext >=dev-lang/python-3.11 =x11-drivers/nvidia-drivers-${PV}[modules-only] xlibre? ( x11-base/xlibre-server )"
++RDEPEND="sys-libs/nvidia-musl-compat:0 media-libs/libglvnd x11-libs/libX11 x11-libs/libXext >=dev-lang/python-3.11 ~x11-drivers/nvidia-drivers-${PV}[modules-only] xlibre? ( x11-base/xlibre-server )"
+ BDEPEND=">=dev-util/patchelf-0.18 app-arch/tar app-arch/xz-utils app-arch/zstd"
+ src_configure() { :; }
+ src_compile() { :; }

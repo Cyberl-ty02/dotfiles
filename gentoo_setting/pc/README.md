@@ -62,8 +62,12 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
 
 - Clang／libc++、全局 ThinLTO 与 mold 保持；不默认全局 `~amd64` 或编译缓存。
   内核使用 LLD，GNU-EFI／rEFInd 保留 BFD 例外。
-- LLDB 22.1.8 已安装；原生 musl C++ 的断点、变量、表达式、继续至退出0与 Python
-  绑定最小检查通过；定向依赖预演确认只删除 GDB 后，GDB 已移除。其配方过滤 LTO，现有 LLVM 静态库含 ThinLTO，因此使用
+- LLVM／Clang／LLD／LLDB 23.1.6 已作为宿主默认工具链安装，并用 libc++、ThinLTO
+  和 mold 完成编译运行检查；LLVM 22 保留兼容槽。Mesa CLC、Eigen、Firefox 与
+  uutils 继续显式使用 22；`mesa_clc` 当前只支持 LLVM 18–22，其共享
+  `libclc` slot 因此继续留在 22，并把 `libclc-23` 以上版本暂缓到上游扩大范围。
+- LLDB 已替换 GDB；原生 musl C++ 的断点、变量、表达式、继续至退出0与 Python
+  绑定最小检查通过。其配方过滤 LTO，现有 LLVM 静态库含 ThinLTO，因此使用
   `llvm-core/lldb linker-lld`；上游配方／库构建方式改变时重新验证该例外。
 - uutils-coreutils、uutils-findutils、Toybox、Dash 已并行安装并通过最小运行检查。
   uutils 使用 `uu-`／`uutils-` 前缀，Toybox 使用自己的入口；没有覆盖系统核心命令
@@ -87,6 +91,11 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
   make.conf 保持依赖分组与国内镜像优先顺序，不按字母全局重排。
 - 规则优先按包／slot／受影响版本范围；补丁严格预检，已有相同上游修复时跳过，
   不兼容时停止。同步后先运行补丁恢复脚本预检，不新增另一套 overlay。
+- Dragonwell Standard 21 是统一宿主 JVM。官方已发布 Standard 25 LTS，但
+  `gentoo-zh` 当前只有 21.0.13 配方；不为追新手工解包上游压缩包或新增一套
+  overlay。待仓库提供版本时可整体评估 25，并同时调整 JVM mask、Maven／IDE 和
+  Flatpak glibc 运行时边界。Maven 3.10 起要求 JDK 27，因此目前暂缓
+  `dev-java/maven-bin-3.10` 以上版本，继续使用仍在维护的 Maven 3.9 slot。
 
 ## SonicDE 替代与常规更新
 
@@ -135,6 +144,29 @@ uutils 和 Krita 更新，未把任何仍有真实 KDE 实现的保留应用宣�
 替代；图形登录、Krita 窗口、声音、USB、CUPS 和锁屏仍需重新登录后人工验收。
 本轮只回收未安装的 LLVM 23 临时下载／GPKG，保留 LLVM 22 源码、日志、快照和
 必要回退包。
+
+同日接续批次将宿主默认 LLVM／Clang／LLD／LLDB 更新到 23.1.6，并完成 11 项
+构建工具更新：`cargo-c`、两套 `spirv-llvm-translator` slot、`uv-build`、
+`dnspython`、`hatchling`、`maturin`、`pydantic`、`securesystemslib`、
+`pyqt-builder` 和 Sphinx。最终完整 world 预演为零项，`@preserved-rebuild`
+为空；Clang 23 与保留的 Clang 22 均通过 libc++、ThinLTO、mold 编译运行，
+更新包的 Python 导入和命令入口通过。Mesa CLC 继续使用 LLVM 22 的共享
+`libclc`，Maven 继续停留在仍支持 Dragonwell 21 的 3.9 slot。
+
+同一批次重建并验签了 7.2.14-musl-x64v3 内核及 NVIDIA 620.70.06-r2 仅模块包。
+安装后审计发现该次 Portage 内核构建虽启用了强制模块签名，安装树中的 6,494 个
+模块却没有签名尾部。已用本机 MOK 为全部模块补签，确认每个 `.ko` 都有
+`~Module signature appended~`，并重建 dracut initramfs；其中恰好五个 NVIDIA
+视频模块均已从 initramfs 中抽出复核签名。可复用流程见
+[`kernel/secureboot/README.md`](kernel/secureboot/README.md) 和
+`sign-installed-modules.sh`。由于构建发生在当前启动之后，这些新文件尚需下一次
+计划内重启才会实际装载；不能把构建验收混同为本启动的运行时验收。
+`emerge --depclean` 审计后只移除了无依赖、且不被 rEFInd 菜单使用的旧
+`x11-themes/gentoo-artwork`。SonicDE overlay 仍没有 Ark、Filelight、Gwenview、
+KWalletManager、Yakuake、Discover 等完整替代，保留相应真实 KDE 实现。
+`revdep-rebuild` 仍把 `whiptail` 的 `libnewt.so` 报为不一致，原因是 musl 下
+`libnewt.so.0.52.25` 没有 SONAME；`ldd` 可正常解析且 `whiptail --version` 返回 0，
+因此作为已知工具误报记录，不循环重建同一包。
 
 ## 专项源码重建
 
