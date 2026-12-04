@@ -119,6 +119,24 @@ def nvidia_patch(base, repos_root, temporary):
     return target
 
 
+def nvidia_patches(base, repos_root, temporary):
+    """Retain the tested driver only when upstream removed that whole version."""
+    directory = repos_root / 'gentoo/x11-drivers/nvidia-drivers'
+    existing = [path for path in directory.glob('nvidia-drivers-620.70.06*.ebuild')
+                if re.fullmatch(r'nvidia-drivers-620\.70\.06(?:-r[0-9]+)?\.ebuild', path.name)]
+    if existing:
+        return [nvidia_patch(base, repos_root, temporary)]
+    patches = base / 'patchsets/nvidia-620.70.06/repository'
+    retained = patches / '0000-retain-tested-recipe.patch'
+    if not retained.is_file():
+        raise ValueError('Missing tested NVIDIA recipe; coordinated driver review required')
+    target = temporary / 'nvidia-retained-revision.patch'
+    target.write_text((patches / '0001-modules-only.patch').read_text().replace(
+        'nvidia-drivers-620.70.06.ebuild', 'nvidia-drivers-620.70.06-r2.ebuild'))
+    print('NVIDIA: retain tested 620.70.06-r2; newer driver recipes are not patched.')
+    return [retained, target]
+
+
 def firefox_patches(base, repos_root, temporary):
     """Keep historical imports separate from the musl fix for current ESRs."""
     directory = repos_root / 'gentoo/www-client/firefox'
@@ -252,7 +270,7 @@ def restore(ap, args, temporary):
             for path in paths:
                 repository_patches.append(path)
         if repo == 'gentoo':
-            repository_patches.append(nvidia_patch(base, args.repos_root, temporary))
+            repository_patches.extend(nvidia_patches(base, args.repos_root, temporary))
             repository_patches.extend(firefox_patches(base, args.repos_root, temporary))
         directory = temporary / repo
         directory.mkdir()
