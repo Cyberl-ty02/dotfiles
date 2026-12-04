@@ -65,6 +65,33 @@ class RepositoryPatchTests(unittest.TestCase):
             RESTORE.prepare_repository_patches(self.root, [patch], self.generated)
         self.assertEqual(manifest.read_text(), original)
 
+    def nvidia_fixture(self):
+        self.root.rename(self.root.parent / 'gentoo')
+        self.root = self.root.parent / 'gentoo'
+        directory = self.root / 'x11-drivers/nvidia-drivers'
+        directory.mkdir(parents=True)
+        return directory
+
+    def test_retired_nvidia_retention_never_retargets_newer_driver(self):
+        directory = self.nvidia_fixture()
+        newer = directory / 'nvidia-drivers-620.85.02.ebuild'
+        newer.write_text('# unrelated newer driver\n')
+        patches = RESTORE.nvidia_patches(PC, self.root.parent, self.generated)
+        self.assertEqual(patches[0].name, '0000-retain-tested-recipe.patch')
+        self.assertIn('nvidia-drivers-620.70.06-r2.ebuild', patches[1].read_text())
+        self.assertNotIn(newer.name, ''.join(p.read_text() for p in patches))
+        self.assertEqual(newer.read_text(), '# unrelated newer driver\n')
+        self.assertFalse((directory / 'nvidia-drivers-620.70.06-r2.ebuild').exists())
+
+    def test_existing_nvidia_revision_does_not_import_older_recipe(self):
+        directory = self.nvidia_fixture()
+        existing = directory / 'nvidia-drivers-620.70.06-r3.ebuild'
+        existing.write_text('# same version; strict patch applicability checked later\n')
+        patches = RESTORE.nvidia_patches(PC, self.root.parent, self.generated)
+        self.assertEqual(len(patches), 1)
+        self.assertIn(existing.name, patches[0].read_text())
+        self.assertNotIn('nvidia-drivers-620.70.06-r2.ebuild', patches[0].read_text())
+
     def firefox_fixture(self, incompatible=False):
         directory = self.root / 'www-client/firefox'
         directory.mkdir(parents=True)

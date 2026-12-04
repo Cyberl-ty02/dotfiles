@@ -91,9 +91,10 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
   make.conf 保持依赖分组与国内镜像优先顺序，不按字母全局重排。
 - 规则优先按包／slot／受影响版本范围；补丁严格预检，已有相同上游修复时跳过，
   不兼容时停止。同步后先运行补丁恢复脚本预检，不新增另一套 overlay。
-- Dragonwell Standard 21 是统一宿主 JVM。官方已发布 Standard 25 LTS，但
-  `gentoo-zh` 当前只有 21.0.13 配方；不为追新手工解包上游压缩包或新增一套
-  overlay。待仓库提供版本时可整体评估 25，并同时调整 JVM mask、Maven／IDE 和
+- Dragonwell Standard 21 是统一宿主 JVM。当前的 musl 与私有 glibc 运行时配方
+  由本仓库补丁部署到 `gentoo-zh`，不是该仓库上游原生提供；
+  同步后须由统一恢复入口补回。更高 Standard LTS 可择机整体评估，但不为追新
+  手工解包替换现用 JDK 或新增一套 overlay；切换时同时调整 JVM mask、Maven／IDE 和
   Flatpak glibc 运行时边界。Maven 3.10 起要求 JDK 27，因此目前暂缓
   `dev-java/maven-bin-3.10` 以上版本，继续使用仍在维护的 Maven 3.9 slot。
 
@@ -167,6 +168,27 @@ KWalletManager、Yakuake、Discover 等完整替代，保留相应真实 KDE 实
 `revdep-rebuild` 仍把 `whiptail` 的 `libnewt.so` 报为不一致，原因是 musl 下
 `libnewt.so.0.52.25` 没有 SONAME；`ldd` 可正常解析且 `whiptail --version` 返回 0，
 因此作为已知工具误报记录，不循环重建同一包。
+
+2026-12-04 重启后再次确认 Secure Boot 已开启、内核强制模块验签为 `Y`，
+6,494 个已安装模块均有签名尾部，NVIDIA 模块的 CMS 验签与本次实际加载通过。
+同步后的严格恢复检查发现上游已移除 `620.70.06` 配方，现仅在该版本完全消失时
+保留已验收的原版 `620.70.06-r2` 和原始 DIST 哈希，再应用原模块补丁；新版本
+不被改写，详见 NVIDIA 补丁组。统一恢复后的重复检查全部自动跳过相同补丁。
+Fontconfig 2.18.4 已从源码安装，中文字符仍匹配 HarmonyOS Sans SC；
+Clang／libc++／ThinLTO／mold 编译及 Qt 离屏中文绘制通过。VDB、保留库及普通
+更新预演通过，定向排除核心升级后的 world 为零项；完整 world 提示 Libgcc
+23.1.7 依赖的 Libunwind 23.1.7-r1 仍受 `~amd64` 限制，因此保留已验证工具链，
+不为清空提示自动放开测试关键字。SonicDE 本次只提高 Portal 的依赖下限，
+本机 PipeWire 1.6.9 与 Libei 1.6.0-r1 已满足要求，没有新的 KDE 应用替代项。
+
+同轮 Flatpak 图形运行库、SDK、LocalSend 与 QQ 更新完成；QQ 的厂商载荷下载
+曾因 CDN 断流失败，改为续传并按远端元数据复核大小与 SHA-256 后，通过
+Flatpak 原生 `extra-data/<sha256>/<name>` 本地载荷入口正常部署，随后删除
+下载副本。该目录位于调用用户的 Flatpak 数据目录；仍由 Flatpak 再次核验，
+不修改远端元数据或跳过校验。仅回收已过期的二进制包文件（逻辑约 270 MiB）
+及固定迁移残余，保留两份根快照；快照仍引用的文件以文件系统实际可用空间
+为准。没有可移除的原生依赖或未使用 Flatpak 运行库，私有运行时所需的显式
+保留项继续保留。
 
 ## 专项源码重建
 

@@ -8,6 +8,7 @@
 
 | 顺序 | 补丁 | 目标与固定基线 |
 | --- | --- | --- |
+| 0（仅旧版消失时） | `repository/0000-retain-tested-recipe.patch` | Gentoo `1f53545ca00557533272985b52a0229657466d63` 的原版 `620.70.06-r2` 与八条原始 DIST 记录 |
 | 1 | `repository/0001-modules-only.patch` | Gentoo `3d5af35677728d11439cacc1ca2165f39b1eaa3d` |
 | 2 | `repository/0002-gsp-data.patch` | Gentoo-Zh `73b502777b071c0cb934f4ad0053eec6c54a2139` |
 
@@ -62,6 +63,13 @@ persistenced、powerd、static-libs、wayland 和 dist-kernel。专用 env 明�
 initramfs，再进行真实启动与回退验证。
 
 ## 升级与撤回
+
+2026-12-04 同步后，上游已移除 `620.70.06` 全部 revision。统一恢复入口仅在
+该版本完全消失时，先由 `0000` 保留上述原版配方，再严格应用 `0001`；
+不把模块补丁套到 `620.73.04`／`620.85.02`，也不覆盖已有同版 revision。
+Manifest 按文件名合并且拒绝哈希冲突，保留上游新版本。这个补丁维持现用模块、
+GSP 与私有用户态的可重装路径，不代表旧驱动会无限期维护；完成新驱动整套
+兼容与签名验收后，一并删除旧版本保留补丁和对应旧版本适配。
 
 升级时先比较上游是否已有 modules-only 或等价拆分，以及固件的官方来源、布局、
 许可与哈希；重新验证目标内核接口和签名。上游提供等价实现后移除本地分支，不将
