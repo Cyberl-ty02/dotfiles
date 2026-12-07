@@ -54,17 +54,60 @@ foreach ($required in @("config.el", "custom.el", "init.el", "packages.el", "REA
 }
 
 $git = (Get-Command git.exe -CommandType Application -ErrorAction Stop).Source
-$emacs = (Get-Command emacs.exe -CommandType Application -ErrorAction Stop).Source
-$powershell = (Get-Command powershell.exe -CommandType Application -ErrorAction Stop).Source
+
+# The official user installer does not currently add its bin directory to PATH.
+# Resolve the installed binary from PATH, the documented installer location, or
+# the user uninstall registration instead of accepting an arbitrary GNU Emacs.
+$neomacsCandidates = @()
+$neomacsCommand = Get-Command neomacs.exe -CommandType Application -ErrorAction SilentlyContinue |
+    Select-Object -First 1
+if ($neomacsCommand) {
+    $neomacsCandidates += $neomacsCommand.Source
+}
+$neomacsCandidates += Join-Path $env:LOCALAPPDATA "Programs\NEO Emacs\bin\neomacs.exe"
+$neomacsUninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\NEO Emacs (User)"
+if (Test-Path -LiteralPath $neomacsUninstallKey) {
+    $neomacsInstallLocation = (Get-ItemProperty -LiteralPath $neomacsUninstallKey).InstallLocation
+    if ($neomacsInstallLocation) {
+        $neomacsCandidates += Join-Path $neomacsInstallLocation "bin\neomacs.exe"
+    }
+}
+$neomacs = $neomacsCandidates |
+    Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } |
+    Select-Object -First 1
+if (-not $neomacs) {
+    throw "Neomacs is missing. Install it with the official Windows user installer first."
+}
+$neomacs = (Resolve-Path -LiteralPath $neomacs).Path
+$neomacsVersion = (& $neomacs --version | Out-String)
+if ($LASTEXITCODE -ne 0 -or $neomacsVersion -notmatch "(?m)^Neomacs\s+") {
+    throw "The resolved editor is not Neomacs: $neomacs"
+}
+
+# Keep the direct binary available in new shells without shadowing it with a
+# compatibility name for GNU Emacs.
+$neomacsBin = Split-Path -Parent $neomacs
+$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+$userPathEntries = @($userPath -split ";" | Where-Object { $_ })
+if (-not ($userPathEntries | Where-Object { $_.TrimEnd("\") -ieq $neomacsBin.TrimEnd("\") })) {
+    $newUserPath = (@($neomacsBin) + $userPathEntries) -join ";"
+    [Environment]::SetEnvironmentVariable("Path", $newUserPath, "User")
+    Write-Host "Added Neomacs to the user PATH: $neomacsBin"
+}
+if (-not (($env:PATH -split ";") | Where-Object { $_.TrimEnd("\") -ieq $neomacsBin.TrimEnd("\") })) {
+    $env:PATH = "$neomacsBin;$env:PATH"
+}
+$env:EMACS = $neomacs
 $frameworkMigrated = $false
 $userBin = Join-Path $env:USERPROFILE ".local\bin"
 if ((Test-Path -LiteralPath $userBin) -and -not (($env:PATH -split ";") -contains $userBin)) {
     $env:PATH = "$userBin;$env:PATH"
 }
 
-# Native Windows Emacs uses %APPDATA%\.emacs.d when HOME is unset. Reuse that
-# upstream default and migrate a recognized older checkout instead of carrying
-# an EMACSDIR override in every shell and launcher.
+# Native Windows Neomacs keeps compatibility with Emacs' %APPDATA%\.emacs.d
+# default when HOME is unset. Reuse that upstream layout and migrate a
+# recognized older checkout instead of carrying an EMACSDIR override in every
+# shell and launcher.
 if (Test-EmptyDirectory -Path $emacsDirectory) {
     Remove-Item -LiteralPath $emacsDirectory -Force
 }
@@ -176,6 +219,61 @@ $doom = Join-Path $emacsDirectory "bin\doom.ps1"
 if (-not (Test-Path -LiteralPath $doom -PathType Leaf)) {
     throw "Doom's PowerShell launcher is missing: $doom"
 }
+$doomLisp = Join-Path $emacsDirectory "bin\doom"
+if (-not (Test-Path -LiteralPath $doomLisp -PathType Leaf)) {
+    throw "Doom's CLI entry point is missing: $doomLisp"
+}
+
+# Doom's PowerShell shim does not propagate a normal Neomacs exit code. Run its
+# Lisp entry point directly so installation failures cannot be reported as
+# success merely because the wrapping PowerShell process exited cleanly.
+function Invoke-DoomCommand {
+    param(
+        [Parameter(Mandatory = $true)][string[]]$ArgumentList,
+        [int[]]$AllowedExitCodes = @()
+    )
+
+    $invocationArguments = @(
+        "-q", "--no-site-file", "--batch",
+        "--eval", "(setq warning-inhibit-types '((files missing-lexbind-cookie)))",
+        "--load", $doomLisp, "--", "--no-color"
+    ) + $ArgumentList
+    $environmentNames = @(
+        "EMACSDIR", "__DOOMSH", "__DOOMPID", "__DOOMSTEP", "__DOOMGEOM"
+    )
+    $previousEnvironment = @{}
+    foreach ($name in $environmentNames) {
+        $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable(
+            $name, "Process"
+        )
+    }
+    $geometry = "120x40"
+    try {
+        $windowSize = (Get-Host).UI.RawUI.WindowSize
+        if ($windowSize.Width -gt 0 -and $windowSize.Height -gt 0) {
+            $geometry = "$($windowSize.Width)x$($windowSize.Height)"
+        }
+    } catch {}
+    try {
+        [Environment]::SetEnvironmentVariable("EMACSDIR", $emacsDirectory, "Process")
+        [Environment]::SetEnvironmentVariable("__DOOMSH", "ps1", "Process")
+        [Environment]::SetEnvironmentVariable("__DOOMPID", [string]$PID, "Process")
+        [Environment]::SetEnvironmentVariable("__DOOMSTEP", "0", "Process")
+        [Environment]::SetEnvironmentVariable("__DOOMGEOM", $geometry, "Process")
+        & $neomacs @invocationArguments
+        $exitCode = $LASTEXITCODE
+        if ($exitCode -ne 0 -and $AllowedExitCodes -notcontains $exitCode) {
+            throw "Doom command '$($ArgumentList -join ' ')' failed with exit code $exitCode."
+        }
+    } finally {
+        foreach ($name in $environmentNames) {
+            [Environment]::SetEnvironmentVariable(
+                $name, $previousEnvironment[$name], "Process"
+            )
+        }
+    }
+}
+
 $straightBootstrap = Join-Path $emacsDirectory ".local\straight\repos\straight.el\straight.el"
 
 if (-not (Test-Path -LiteralPath $straightBootstrap -PathType Leaf)) {
@@ -183,36 +281,33 @@ if (-not (Test-Path -LiteralPath $straightBootstrap -PathType Leaf)) {
     if (Test-Path -LiteralPath $incompleteStraight) {
         Remove-Item -LiteralPath $incompleteStraight -Recurse -Force
     }
-    Invoke-NativeCommand -FilePath $powershell -ArgumentList @(
-        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $doom,
+    $null = Invoke-DoomCommand -ArgumentList @(
         "install", "--no-config", "--env", "--force"
     )
 }
 
 if ($Upgrade) {
-    Invoke-NativeCommand -FilePath $powershell -ArgumentList @(
-        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $doom, "upgrade"
-    )
+    $null = Invoke-DoomCommand -ArgumentList @("upgrade")
 }
 if (-not $SkipSync) {
-    Invoke-NativeCommand -FilePath $powershell -ArgumentList @(
-        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $doom, "sync", "--env"
-    )
+    $null = Invoke-DoomCommand -ArgumentList @("sync", "--env")
 }
-Invoke-NativeCommand -FilePath $powershell -ArgumentList @(
-    "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $doom, "doctor"
-)
+Invoke-DoomCommand -ArgumentList @("doctor") -AllowedExitCodes @(255)
+$doctorExitCode = $LASTEXITCODE
+if ($doctorExitCode -ne 0) {
+    Write-Warning "Doom doctor reported Neomacs compatibility diagnostics (exit $doctorExitCode)."
+}
 
 if (-not (Test-Path -LiteralPath $straightBootstrap -PathType Leaf)) {
     throw "Doom's package manager was not installed: $straightBootstrap"
 }
 
-Invoke-NativeCommand -FilePath $emacs -ArgumentList @(
+Invoke-NativeCommand -FilePath $neomacs -ArgumentList @(
     "--batch", "--eval",
     "(princ (expand-file-name user-emacs-directory))"
 )
-Invoke-NativeCommand -FilePath $emacs -ArgumentList @(
+Invoke-NativeCommand -FilePath $neomacs -ArgumentList @(
     "--batch", "--load", (Join-Path $emacsDirectory "early-init.el"),
     "--eval", "(unless (and (featurep (quote doom)) (boundp (quote doom-user-dir))) (kill-emacs 1))"
 )
-Write-Host "Windows Doom Emacs is ready: framework=$emacsDirectory; config=$doomConfig"
+Write-Host "Doom on Neomacs is ready: editor=$neomacs; framework=$emacsDirectory; config=$doomConfig"

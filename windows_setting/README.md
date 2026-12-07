@@ -9,12 +9,13 @@ The managed settings cover:
 
 - Git identity through machine-local chezmoi data, plus portable Git defaults;
 - WSL networking, Git Bash, Windows PowerShell 5.1, Windows Terminal, and Yazi;
-- the shared cross-platform Doom Emacs configuration and VSCodium preferences;
+- the shared cross-platform Doom-on-Neomacs configuration and VSCodium
+  preferences;
 - domestic registries for Cargo, npm, Bun, pip, Pixi, and uv.
 
 Chezmoi copies ordinary configuration into the user profile. The generated
 PowerShell profile is rendered from the tracked source in this checkout. The Doom
-framework and generated package state remain in Emacs' native Windows default,
+framework and generated package state remain in Neomacs' native Windows default,
 `%APPDATA%\.emacs.d`, while Doom's default `%APPDATA%\.config\doom` links to
 the repository's shared
 `dot_config\doom` directory.
@@ -152,12 +153,15 @@ Get-ProxyStatus
 nproxy
 ```
 
-## Doom Emacs
+## Doom on Neomacs
 
-Scoop supplies Emacs, while the official Doom framework checkout and generated
-package state stay outside Git in `%APPDATA%\.emacs.d`. The shared private
-configuration remains `../dot_config/doom` and is linked at deployment time,
-so Windows and Gentoo consume the same reviewed files.
+Install Neomacs with the official user installer. The installer does not add
+its binary directory to PATH, so `install_doom.ps1` finds the standard
+user-install location and adds that directory to the user PATH. GNU Emacs is
+not a fallback. The official Doom framework checkout and generated package
+state stay outside Git in `%APPDATA%\.emacs.d`. The shared private configuration
+remains `../dot_config/doom` and is linked at deployment time, so Windows and
+Gentoo consume the same reviewed files.
 
 Install, repair, or resynchronize Doom with:
 
@@ -168,10 +172,20 @@ Install, repair, or resynchronize Doom with:
 Use `-SkipSync` only when updating the link or origin offline. The installer
 refuses to replace unrelated framework or private configuration directories;
 `-BackupExisting` preserves them before proceeding. PowerShell and Git Bash use
-small wrappers under `~/.local/bin`; Emacs and Doom discover their native
+small wrappers under `~/.local/bin`; Neomacs and Doom discover their native
 default paths without shell-specific directory overrides. The wrappers clear
-Git Bash's inherited `HOME` only for native Emacs processes so both shells use
+Git Bash's inherited `HOME` only for native Neomacs processes so both shells use
 the same `%APPDATA%\.emacs.d` framework and `%APPDATA%\.config\doom` config.
+
+Neomacs 0.0.22 remains a work in progress. Verify Doom's core editing, dashboard,
+Evil, Corfu, Vertico, Magit, and configured language modules after each upgrade;
+the installation does not claim compatibility for every native Emacs plugin,
+optional module, input method, or future Neomacs release.
+
+On this release, `doom doctor` reports the absence of native compilation and
+fontconfig plus Doom's unsupported Windows symbolic-link probe, then exits 255.
+The installer records that diagnostic as a warning; install, upgrade, and sync
+errors still stop provisioning.
 
 ## Windows Terminal and Yazi
 

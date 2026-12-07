@@ -30,9 +30,8 @@
 (add-hook 'window-setup-hook #'dotfiles/terminal-transparent-background)
 (add-hook 'after-make-frame-functions #'dotfiles/terminal-transparent-background)
 
-;; Windows editor launchers use emacsclient when a GUI instance is already
-;; running. Keep the server local to Windows; Linux sessions retain their
-;; existing service and daemon policy.
+;; Let Neomacs expose its local server where the implementation supports it.
+;; Linux sessions retain their existing service and daemon policy.
 (when (featurep :system 'windows)
   (require 'server)
   (unless (server-running-p)

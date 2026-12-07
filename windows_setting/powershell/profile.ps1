@@ -121,7 +121,7 @@ function Reload-PowerShellProfile {
     . $global:DotfilesPowerShellProfile
 }
 
-function Edit-WithDoomEmacs {
+function Edit-WithNeomacs {
     & doom-emacs.cmd @args
 }
 
@@ -131,7 +131,7 @@ function Invoke-DoomCli {
 
 Set-Alias -Name mkcd -Value Enter-NewDirectory -Scope Global -Force
 if (Get-Command doom-emacs.cmd -ErrorAction SilentlyContinue) {
-    Set-Alias -Name e -Value Edit-WithDoomEmacs -Scope Global -Force
+    Set-Alias -Name e -Value Edit-WithNeomacs -Scope Global -Force
     Set-Alias -Name vi -Value doom-editor.cmd -Scope Global -Force
     Set-Alias -Name vim -Value doom-editor.cmd -Scope Global -Force
     Set-Alias -Name doom -Value Invoke-DoomCli -Scope Global -Force

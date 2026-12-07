@@ -113,7 +113,14 @@ if ($DryRun) {
 
 Invoke-NativeCommand -FilePath $chezmoi.Source -ArgumentList ($commonArguments + @("apply", "--verbose"))
 
-if (Get-Command emacs.exe -ErrorAction SilentlyContinue) {
+$neomacs = Get-Command neomacs.exe -CommandType Application -ErrorAction SilentlyContinue
+if (-not $neomacs) {
+    $installedNeomacs = Join-Path $env:LOCALAPPDATA "Programs\NEO Emacs\bin\neomacs.exe"
+    if (Test-Path -LiteralPath $installedNeomacs -PathType Leaf) {
+        $neomacs = Get-Item -LiteralPath $installedNeomacs
+    }
+}
+if ($neomacs) {
     & (Join-Path $source "install_doom.ps1")
 }
 

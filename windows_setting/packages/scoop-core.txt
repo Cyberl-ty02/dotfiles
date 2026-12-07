@@ -6,7 +6,6 @@ fd
 fzf
 gh
 lazygit
-emacs
 oh-my-posh
 pixi
 ripgrep
