@@ -1,7 +1,7 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
-;; This is Doom's default theme. Terminal frames inherit their emulator's
-;; background, while graphical frames retain the complete theme.
+;; This is Doom's default theme. Let Doom render its normal opaque background
+;; on both terminal and graphical frames.
 (setq doom-theme 'doom-one)
 
 ;; Use the installed Nerd Font in GUI frames so Doom's private-use glyphs

@@ -39,8 +39,9 @@ fallback. The framework checkout and generated state stay in Neomacs' default
 then normalizes it to the latter. Shell launchers rely on the native Neomacs
 and Doom defaults and do not redefine `HOME`, `EMACSDIR`, or `DOOMDIR`.
 
-Terminal editing buffers inherit the terminal emulator's background. GUI
-frames and the dashboard keep the selected Doom theme's normal background.
+Terminal editing buffers, GUI frames, and the dashboard use the selected Doom
+theme's normal opaque background. The configuration does not override face
+backgrounds for transparency.
 
 Gentoo PC uses the native musl Neomacs with the same module selection as Windows;
 `deploy-doom.sh` selects it for the CLI when available. Current upstream core

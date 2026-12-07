@@ -14,22 +14,6 @@
 
 (global-hl-line-mode 1)
 
-;; Let every text-terminal frame inherit its terminal emulator's background,
-;; including Doom's dashboard and Fundamental-mode buffers. A TTY-specific
-;; override spec is recalculated for existing and future frames; graphical
-;; frames do not match it and retain the complete Doom theme.
-(defun dotfiles/terminal-transparent-background (&optional _frame)
-  (dolist (face '(default fringe hl-line line-number line-number-current-line))
-    (when (facep face)
-      (face-spec-set
-       face
-       '((((type tty)) . (:background "unspecified-bg")))
-       'face-override-spec))))
-
-(add-hook 'doom-load-theme-hook #'dotfiles/terminal-transparent-background)
-(add-hook 'window-setup-hook #'dotfiles/terminal-transparent-background)
-(add-hook 'after-make-frame-functions #'dotfiles/terminal-transparent-background)
-
 ;; Let Neomacs expose its local server where the implementation supports it.
 ;; Linux sessions retain their existing service and daemon policy.
 (when (featurep :system 'windows)
