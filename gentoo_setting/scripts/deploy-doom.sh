@@ -20,6 +20,12 @@ repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 doom_source="$repo_root/dot_config/doom"
 doom_remote=https://github.com/doomemacs/core
 
+# Select the runtime before upgrade as well as sync.
+if [ -z "${EMACS:-}" ] && command -v neomacs >/dev/null 2>&1; then
+  EMACS=$(command -v neomacs)
+  export EMACS
+fi
+
 if "$target_root" && [ "$(id -u)" -ne 0 ]; then
   if "$upgrade"; then
     exec doas "$0" --root --upgrade
@@ -73,10 +79,6 @@ fi
 # Respect its recorded revision; do not use --remote or silently run core only.
 if [ -f "$doom_emacs/.gitmodules" ]; then
   git -C "$doom_emacs" submodule update --init --depth 1
-fi
-if [ -z "${EMACS:-}" ] && command -v neomacs >/dev/null 2>&1; then
-  EMACS=$(command -v neomacs)
-  export EMACS
 fi
 "$doom_emacs/bin/doom" sync --env
 

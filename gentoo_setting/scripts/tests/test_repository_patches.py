@@ -1,5 +1,8 @@
 """Safety checks for repository restoration; no live repositories are changed."""
 import importlib.util
+import os
+import stat
+import sys
 from pathlib import Path
 import subprocess
 import tempfile
@@ -40,6 +43,24 @@ class RepositoryPatchTests(unittest.TestCase):
             command.extend(['--patch', str(patch)])
         result = subprocess.run(command, capture_output=True, text=True)
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+
+    def test_private_caller_umask_does_not_hide_repository_files(self):
+        patch = Path(self.directory.name) / 'readable.patch'
+        patch.write_text('--- /dev/null\n+++ b/app-test/example/example-1.ebuild\n'
+                         '@@ -0,0 +1 @@\n+EAPI=8\n')
+        command = [sys.executable, str(PC / 'scripts/apply-patch-if-needed.py'),
+                   '--root', str(self.root), '--patch', str(patch)]
+        original = os.umask(0o077)
+        try:
+            RESTORE.apply_repository_command(command)
+            target = self.root / 'app-test/example/example-1.ebuild'
+            self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o644)
+            self.assertEqual(stat.S_IMODE(target.parent.stat().st_mode), 0o755)
+            private = Path(self.directory.name) / 'private-backup'
+            private.write_text('private')
+            self.assertEqual(stat.S_IMODE(private.stat().st_mode), 0o600)
+        finally:
+            os.umask(original)
 
     def test_manifest_preserves_new_versions_and_is_idempotent(self):
         manifest = self.root / 'app-test/example/Manifest'

@@ -3,7 +3,7 @@
 源码基线：`aacf29294ab30aed5736e1eabcb3b83122593fce`；Gentoo-Zh 配方基线见
 `../../portage/repository-baseline.tsv`。这是验收记录，不是永久提交锁。
 日常配置已取消 EGIT_OVERRIDE_COMMIT，live 包可跟随上游；更新前用补丁索引的
-检查入口逐份复核，已包含相同修复则跳过，不兼容则停止。当前安装仍是此处记录的基线。
+检查入口逐份复核，已包含相同修复则跳过，不兼容则停止。后续实际安装版本以 Portage 登记与 `neomacs --version` 为准。
 
 ## 补丁内容
 
@@ -77,3 +77,12 @@ Symbola 提示。没有关闭检查、安装 GCC 或运行原生编译来消除�
 这只复用命令名，不代表 GNU Emacs 全部 Lisp API、Doom 插件或 emacsclient 兼容；
 没有创建 emacsclient 替代。以后安装 GNU Emacs 时，须先移除这条本地链接，避免 PATH
 优先级使 GNU 入口被遮蔽。默认 EDITOR 仍为 Neomacs。
+
+2026-12-08 双账户配置同步：现用 Neomacs 0.0.21（运行时报告源码
+`8471a2c0d179920675da4b43e04b80c1aca6fe47`）保留，本轮未重编 live 包。
+普通用户和 root 各自通过官方 Doom upgrade／sync 更新，core 为
+`8f3d0d4b99f0002595f0e99dea68933834c62660`；这是验收记录，不是版本锁。
+两账户部署同一套仓库配置，跟随 Windows 端恢复主题默认不透明背景，框架、插件
+和环境快照仍各自独立。两账户 doctor 通过，保留可选 Symbola 提示；普通用户
+独立 TTY 的 Evil／Corfu／Vertico／Magit／Org 加载及新 `+dashboard/open` 欢迎页
+模式、非空内容检查通过。未把 root 的 doctor 结果宣称为完整交互或 GUI 验收。

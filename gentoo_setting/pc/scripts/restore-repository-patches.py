@@ -179,6 +179,12 @@ def firefox_patches(base, repos_root, temporary):
     return result
 
 
+def apply_repository_command(command):
+    # Repository sources must remain readable by Portage's unprivileged user.
+    # Keep the caller's private backup umask out of git apply.
+    subprocess.run(command + ['--apply'], check=True, umask=0o022)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--repos-root', type=Path, default=Path('/var/db/repos'))
@@ -281,7 +287,7 @@ def restore(ap, args, temporary):
         subprocess.run(command, check=True)
     if args.apply:
         for command in commands:
-            subprocess.run(command + ['--apply'], check=True)
+            apply_repository_command(command)
 
 
 if __name__ == '__main__':
