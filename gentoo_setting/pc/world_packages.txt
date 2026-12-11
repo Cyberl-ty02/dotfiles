@@ -14,12 +14,14 @@ app-i18n/fcitx-rime:5
 app-i18n/fcitx:5
 app-misc/fastfetch
 app-misc/resolve-march-native
+app-misc/wayland-utils
 app-misc/yazi
 app-portage/eix
 app-portage/gentoolkit
 app-shells/dash
 app-shells/thefuck
 app-shells/zsh
+app-text/aha
 app-text/discount
 app-text/tree
 app-text/typst
@@ -61,6 +63,8 @@ media-fonts/noto
 media-fonts/noto-cjk
 media-fonts/noto-emoji
 media-gfx/krita
+media-libs/libva-intel-media-driver
+media-video/libva-utils
 media-video/pipewire
 media-video/vlc
 net-firewall/firewalld
@@ -76,10 +80,12 @@ sonicde-base/sonic-ecco
 sonicde-base/sonic-partition-manager
 sonicde-base/sonic-print-management
 sonicde-base/sonicde-meta
+sys-apps/dmidecode
 sys-apps/fd
 sys-apps/flatpak
 sys-apps/ripgrep
 sys-apps/toybox
+sys-apps/usbutils
 sys-apps/uutils-coreutils
 sys-apps/uutils-findutils
 sys-apps/xdg-desktop-portal
@@ -91,6 +97,7 @@ sys-devel/mold
 sys-firmware/intel-microcode
 sys-firmware/nvidia-gsp-firmware::gentoo-zh
 sys-fs/btrfs-progs
+sys-fs/dosfstools
 sys-fs/genfstab
 sys-kernel/dracut
 sys-kernel/linux-firmware
@@ -103,6 +110,7 @@ sys-process/cronie
 virtual/dist-kernel
 virtual/jdk:21
 www-client/firefox:esr::gentoo
+x11-apps/mesa-progs
 x11-apps/xdpyinfo
 x11-base/xlibre-server
 x11-base/xorg-server::xlibre

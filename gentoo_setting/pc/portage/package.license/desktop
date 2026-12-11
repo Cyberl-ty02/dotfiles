@@ -9,6 +9,9 @@ dev-util/cuda-sdk-flatpak::gentoo-zh NVIDIA-CUDA
 # 系统与 Flatpak 共用的 HarmonyOS 中文界面字体。
 media-fonts/harmonyos-sans::gentoo-zh HarmonyOS-Sans
 
+# Intel VA-API 驱动默认包含可再分发但无源码的 GPU 内核，限定到此包。
+media-libs/libva-intel-media-driver no-source-code
+
 # Intel early microcode data for this machine.
 sys-firmware/intel-microcode intel-ucode
 

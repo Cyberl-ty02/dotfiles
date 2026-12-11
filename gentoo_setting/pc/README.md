@@ -203,6 +203,44 @@ SonicDE／XLibre 仓库无新提交，不据兼容包名称卸载实际应用。
 核心回退包；33个受保护缓存文件的摘要未变。删除最旧根快照后保留12月4日和
 12月8日两份，现用根／HOME 不在删除范围内。结束时根可用约32.3GiB。
 
+### 系统信息查询工具
+
+系统信息中心的部分页面使用可选命令；安装桌面本体不一定安装这些工具。
+`world_packages.txt` 将主动使用的查询工具列为直接选择，避免后续 depclean
+移除。新增机器先预演，再安装：
+
+```sh
+emerge --ask --verbose app-text/aha x11-apps/mesa-progs \
+  media-video/libva-utils sys-apps/usbutils sys-apps/dmidecode \
+  app-misc/wayland-utils
+```
+
+| 页面／用途 | 命令与软件包 | 验收条件 |
+| --- | --- | --- |
+| 固件安全报告的彩色文本转换 | `aha`：`app-text/aha`；报告来自已有的 `sys-apps/fwupd` | 缺少硬件安全属性不等于转换工具损坏 |
+| OpenGL EGL／GLX | `eglinfo`、`glxinfo`：`x11-apps/mesa-progs` | 在真实图形会话检查；无 Wayland 会话时不要求该平台初始化成功 |
+| VA-API | `vainfo`：`media-video/libva-utils[vainfo]` | 查询工具、对应 GPU 的 VA-API 驱动和设备权限均需可用 |
+| USB | `lsusb`：`sys-apps/usbutils` | 查询不需要启用 USB reset 功能 |
+| 内存／DMI | `dmidecode`：`sys-apps/dmidecode` | 使用桌面已有授权入口；不要给整个信息中心 root 权限 |
+| Wayland | `wayland-info`：`app-misc/wayland-utils` | 仅有 Wayland compositor 时可查询，XLibre 会话不适用 |
+| EDID | `di-edid-decode`：`media-libs/libdisplay-info` | 当前信息中心脚本使用此入口，不依赖同名旧工具 `edid-decode` |
+| OpenCL／Vulkan | `clinfo`、`vulkaninfo`：`dev-util/clinfo`、`dev-util/vulkan-tools` | 命令存在不等于每块 GPU 都有可用计算／图形实现 |
+| PCI／CPU／磁盘／传感器／X Server | `lspci`、`lscpu`、`smartctl`、`sensors`、`xdpyinfo` | 分别核对 pciutils、util-linux、smartmontools、lm-sensors、xdpyinfo；不要重复安装已有包 |
+
+可在 chroot 中安装工具和检查文件；EGL／GLX、VA-API、音频及桌面页面留到实际登录
+后验证。原生 musl 查询与 NVIDIA 私有 glibc 运行入口仍分开，不能为显示信息将私有
+驱动库加入全局库路径。不要把含设备序列号、网络地址或 EDID 原文的报告提交到仓库。
+
+本机 Intel 核显还需 `media-libs/libva-intel-media-driver`；仅安装 `libva` 和
+`vainfo` 不会提供 `iHD_drv_video.so`。该驱动的默认 `redistributable` 功能包含
+可再分发、无源码的 GPU 内核，因此仅对此包登记 `no-source-code` 许可分类。
+这是当前 Intel PC 的选择，其他 GPU／架构应按驱动实际支持调整，不照搬 Intel
+驱动，也不把 VA-API 驱动支持与通用内核固件支持混为一谈。
+
+系统监视器“部分进程身份不可访问”的警告与上述缺少命令不是同一问题。
+它的蓝色提示说明应用汇总包含辅助进程；黄色提示需要核对具体后端和权限，
+不以关闭 `/proc` 保护、扩大免密码授权或隐藏警告作为修复。
+
 ### USB 蓝牙固件与启动时序
 
 若蓝牙服务已启动、rfkill 未禁用，但 `bluetoothctl list` 为空，应先检查内核
