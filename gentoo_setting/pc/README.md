@@ -203,6 +203,16 @@ SonicDE／XLibre 仓库无新提交，不据兼容包名称卸载实际应用。
 核心回退包；33个受保护缓存文件的摘要未变。删除最旧根快照后保留12月4日和
 12月8日两份，现用根／HOME 不在删除范围内。结束时根可用约32.3GiB。
 
+2026-12-11 完成七项普通更新及 `gocryptfs` 的 Go 子槽源码重建：
+Firefox ESR 153.9.0、对应中文语言包、dnsPython 2.9.2、Pydantic 2.14.3、
+Cython 3.3.1、fastjsonschema 2.22.3 与 scikit-build-core 1.1.2。
+Python 模块的实际导入版本、`firefox --version`、VDB、保留库及排除已知
+LLVM／JRE 门控后的 world 预演均通过。Firefox 本体继续使用 Clang/LLD/
+LLVM 22、Rust 1.98.1、musl rustc wrapper、ThinLTO 和 mold 从源码构建；
+固定 153.7 补丁没有向 153.9 静默重放。独立无头截图测试因软件合成器等待
+超时，故本轮只确认构建、安装和版本入口，不宣称新版浏览器的无头渲染、
+GPU、输入法或旧 profile 已验收。
+
 ### 系统信息查询工具
 
 系统信息中心的部分页面使用可选命令；安装桌面本体不一定安装这些工具。
@@ -267,7 +277,7 @@ Secure Boot、UEFI 密钥库和 Intel BootGuard 等本机属性；VDB 检查通�
 实际调整后的 ESP 为 1GiB，根分区与 Btrfs 设备容量一致，GPT 检查及 Btrfs
 只读 scrub 通过。ESP 的状态位／卷标差异在完整私有镜像备份后修复，
 离线 FAT 复查通过，现用内核、initramfs 与 EFI／菜单文件摘要不变。
-保留最近两份根快照与本次 ESP 备份；这不代表新内核已经构建或启动验收。
+保留最近两份根快照与本次 ESP 备份。
 
 ### USB 蓝牙固件与启动时序
 
@@ -283,11 +293,45 @@ BlueZ 恢复已开启、允许配对的适配器，短时扫描也通过；这�
 这不是系统级驱动黑名单，也不需要固定某台机器的蓝牙地址或固件版本。
 部署前核对本机差异，备份原镜像，重建后检查 NVMe、显卡、无线网卡及模块签名；
 内建的文件系统驱动不应误列为必须存在的 `.ko` 文件。
-本机已备份原镜像并应用新镜像，674个模块的签名尾部及其与已安装模块的摘要
+历史镜像重建时已备份原镜像并应用新镜像，674个模块的签名尾部及其与已安装模块的摘要
 一致性通过，关键驱动和 NVIDIA 固件齐全，早期镜像不再包含 USB 蓝牙驱动。
 该方案不提供早期解锁磁盘时的蓝牙键鼠；需要此功能的机器应改为明确收录相应
 驱动和动态固件，并单独验证。用户随后确认鼠标已配对，系统侧同时核验鼠标
 已连接、HID 服务解析完成。下一次正常开机的自动恢复仍待验收，不自动重启。
+
+### 内核固件与硬件配方边界
+
+`sys-kernel/linux-firmware` 作为系统级全量固件包保留，覆盖 Intel、AMD、
+NVIDIA 及网卡、蓝牙等可按设备动态选择的文件；不把全部固件复制进每个
+initramfs。`50-musl-migration.conf` 从当前绑定的 PCI 驱动生成，不是跨机器
+固定列表。更换存储、显卡、Wi-Fi 或以太网设备后先生成并审核：
+
+```sh
+python3 gentoo_setting/pc/scripts/configure-dracut-hardware.py
+python3 gentoo_setting/pc/scripts/configure-dracut-hardware.py --apply
+```
+
+生成器允许 Intel i915／xe、AMD amdgpu／radeon、NVIDIA、常见 NVMe／AHCI、
+Intel／AMD／Realtek 网络和 USB 控制器，并自动补齐 iwlmvm、nvme-core 和 NVIDIA
+模块依赖；未知 PCI 驱动不会被盲目加入。它仍使用 `hostonly="yes"`，因此同一
+配方可在新机重新运行，但生成出的镜像不宣称可跨机器直接复制。当前 amd64
+Intel＋NVIDIA 实机已验证；AMD 映射和混合显卡在对应硬件上的启动仍未验收。
+
+2026-12-11 已用全量 `linux-firmware-20261124` 和同一硬件配方完成
+XanMod 7.3.8-musl-x64v3、配套 NVIDIA 620.70.06-r2 模块、模块补签及
+initramfs。6,590 个模块签名尾部、五个 NVIDIA 模块 CMS 签名和 vermagic、
+内核 Secure Boot 签名均通过；暂存 initramfs 含 NVMe、Intel 无线、
+i915、r8169 与 NVIDIA 驱动及 201 个固件文件，USB 蓝牙仍按设计由真实根
+加载。新内核、initramfs、System.map 与 config 已逐字节发布到 1GiB ESP，
+rEFInd 同时保留 7.3.8 和 7.2.14 独立入口。当前启动仍为 7.2.14；
+只有下一次计划内重启后实际核验 Secure Boot、显卡、Wi-Fi、蓝牙、音频和
+CUDA 成功，才可把 7.3.8 记为运行时通过。
+
+发布前运行 `scripts/audit-staged-initramfs.py`，核对镜像与安装树中的模块字节、
+模块签名、NVIDIA 五模块、关键固件、Zstd 固件支持以及蓝牙真实根加载策略。
+audit 按 `.config` 区分内建与模块驱动，不会要求内建 Btrfs 以 `.ko` 形式出现。
+ARM64、LoongArch 等架构需要独立内核 profile、硬件映射、内核配置和实机启动
+验收；当前 x86_64 生成器会明确拒绝其他架构，不把“预留接口”报告为已支持。
 
 ## 专项源码重建
 

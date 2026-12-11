@@ -12,6 +12,14 @@ GPU、输入法、旧 profile 和 Widevine DRM 尚未验收，不切换到 rapid
 运行验收另记，不能将预检当作安全更新已安装。下面的固定版本导入命令属于历史基线，
 当前维护及新机安装应使用 PC README 中的 `restore-repository-patches.py`。
 
+2026-12-11 Firefox ESR 153.9.0 已复用动态 musl rustc wrapper，在正常 Portage
+沙箱中由 Clang/LLD/LLVM 22、Rust 1.98.1、ThinLTO 和 mold 从源码完整构建并
+安装，对应 153.9 中文语言包也同步安装。统一恢复入口没有向新配方重放本目录的
+固定 153.7 补丁；wrapper 仍对实际存在的每个 ESR 配方完整应用并支持幂等检查。
+`firefox --version`、VDB、保留库和 world 预演通过。独立空白 profile 的无头截图
+因软件合成器等待超时，不能据此宣称新版 GPU、输入法、旧 profile 或 DRM 已验收；
+运行中的旧 Firefox 进程需在用户正常重启浏览器后另行检查。
+
 2026-11-19 当前仓库维护复查：`rust.eclass` 已继承 `llvm-r2`，而下面的
 `0002-use-baseline-llvm-eclass.patch` 仍把旧配方改为 `llvm-r1`。`eclean` 重新生成
 元数据时已复现只读变量及 helper 导出冲突。历史安装结果仍保留，但当前配方复用
