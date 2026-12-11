@@ -238,8 +238,24 @@ emerge --ask --verbose app-text/aha x11-apps/mesa-progs \
 驱动，也不把 VA-API 驱动支持与通用内核固件支持混为一谈。
 
 系统监视器“部分进程身份不可访问”的警告与上述缺少命令不是同一问题。
-它的蓝色提示说明应用汇总包含辅助进程；黄色提示需要核对具体后端和权限，
+6.8.2 的 `application_process_model.cpp` 在进程身份受限时生成黄色提示；
+蓝色提示说明应用汇总包含辅助进程。应核对具体后端和权限，
 不以关闭 `/proc` 保护、扩大免密码授权或隐藏警告作为修复。
+
+公开补丁目录的创建显式使用 `umask 022`，创建结束立即恢复调用者的 umask；
+回归检查同时确认公开父目录为 `755`、后续私有备份仍为 `700`。这修复了
+私有维护进程继承 `077` 后，Portage 构建用户看不到新增用户补丁的问题。
+模块签名脚本也在 `022` 下运行 `depmod`，使普通用户可查询生成的模块索引；
+不改变私钥权限。独立临时模块树的索引重建检查通过。
+
+2026-12-11 已安装上述六个新增查询工具，并补齐 Intel iHD 26.3.5 和 gmmlib。
+Intel 驱动在正常 Portage 沙箱中构建安装通过，所需的单行 `errno` 头文件修复见
+[Intel VA-API 补丁组](patchsets/intel-media-driver/)。真实 XLibre 会话中
+`glxinfo -B`、`eglinfo -B -p x11`、`vainfo --display x11` 及 Intel Vulkan
+查询均成功；VA-API 能力列表不等于所有应用的视频编解码场景验收。
+USB／DMI 的版本入口、Wayland 工具帮助入口已检查，Wayland 会话未验收。
+原生 `clinfo -l` 未发现平台，当前 NVIDIA 私有目录也没有 OpenCL 库；
+这是计算运行时支持缺口，不能以命令退出成功报告 OpenCL 硬件可用。
 
 ### USB 蓝牙固件与启动时序
 

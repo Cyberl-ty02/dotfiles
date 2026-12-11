@@ -141,6 +141,15 @@ def review(plan, stage):
     return changes
 
 
+def ensure_public_directory(path):
+    """Create readable Portage directories without changing the caller's umask."""
+    previous = os.umask(0o022)
+    try:
+        path.mkdir(mode=0o755, parents=True, exist_ok=True)
+    finally:
+        os.umask(previous)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("route", choices=PROFILES)
@@ -168,7 +177,7 @@ def main():
             print(f"Backup: {backup / 'portage'}", flush=True)
             for path in sorted(changes, key=lambda p: p == PORTAGE / "make.conf"):
                 content = changes[path]
-                path.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+                ensure_public_directory(path.parent)
                 with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
                     temporary = Path(stream.name)
                 try:

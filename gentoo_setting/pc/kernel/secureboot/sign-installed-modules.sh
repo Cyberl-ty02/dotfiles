@@ -56,6 +56,13 @@ done < <(find "$MODULES" -type f -name '*.ko' -print0)
 
 (( unsigned == 0 )) || die "$unsigned module signatures are still missing"
 
+# 私有维护进程可能采用 umask 077；公开的模块索引必须可被普通用户查询。
+# 仅重建索引，不改变签名密钥或模块文件的权限。
+(
+  umask 022
+  depmod -a "$KVER"
+)
+
 printf 'All modules under %s have kernel signature trailers.\n' "$MODULES"
 printf 'Rebuild the initramfs before restarting into this kernel:\n'
 printf '  dracut --force --kver %q\n' "$KVER"
