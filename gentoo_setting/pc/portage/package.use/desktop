@@ -63,6 +63,7 @@ sonicde-frameworks/sonic-frameworks-image-formats avif
 sonicde-frameworks/sonic-frameworks-io acl
 sonicde-frameworks/sonic-frameworks-settings qml
 sonicde-frameworks/sonic-frameworks-spell-check qml
+sys-apps/fwupd tpm
 sys-apps/uutils-coreutils llvm_slot_22 -llvm_slot_23
 sys-apps/xdg-desktop-portal flatpak
 
@@ -75,7 +76,7 @@ sys-kernel/installkernel dracut -refind -efistub -grub -systemd -systemd-boot -u
 
 # Match FW_LOADER_COMPRESS_ZSTD; dracut assembles the candidate initramfs later.
 sys-kernel/linux-firmware compress-zstd -compress-xz -initramfs -dist-kernel
-=sys-kernel/xanmod-kernel-7.2.14 clang cjk cjk32 -debug modules-sign secureboot
+>=sys-kernel/xanmod-kernel-7.3.8 clang cjk cjk32 -debug modules-sign secureboot
 sys-libs/zlib minizip
 www-client/firefox:esr llvm_slot_22 -llvm_slot_23
 x11-base/xlibre-server xvfb

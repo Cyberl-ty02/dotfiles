@@ -36,7 +36,7 @@ sudo /etc/kernel/secureboot/generate_mok.sh
 sudo /etc/kernel/secureboot/import_mok.sh
 ```
 
-The certificate Common Name defaults to the privacy-neutral label `local-secureboot`. Override
+The certificate Common Name defaults to the neutral label `local-secureboot`. Override
 it with an ASCII label when generating a new key:
 
 ```bash

@@ -40,6 +40,8 @@ sys-apps/uutils-findutils ~amd64
 # Exact GSP firmware data for the accepted open NVIDIA modules.
 sys-firmware/nvidia-gsp-firmware::gentoo-zh ~amd64
 sys-kernel/gentoo-kernel-modprep ~amd64
+# Accept the reviewed general firmware baseline and later upstream updates.
+>=sys-kernel/linux-firmware-20261124 ~amd64
 sys-kernel/xanmod-kernel::gentoo-zh ~amd64
 sys-libs/gcompat ~amd64
 sys-libs/kpmcore ~amd64

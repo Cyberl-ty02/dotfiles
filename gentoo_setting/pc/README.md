@@ -256,6 +256,18 @@ Intel 驱动在正常 Portage 沙箱中构建安装通过，所需的单行 `err
 USB／DMI 的版本入口、Wayland 工具帮助入口已检查，Wayland 会话未验收。
 原生 `clinfo -l` 未发现平台，当前 NVIDIA 私有目录也没有 OpenCL 库；
 这是计算运行时支持缺口，不能以命令退出成功报告 OpenCL 硬件可用。
+`fwupd` 的 HSI 页面需要包的 `tpm` USE 功能；仅存在 `/dev/tpm0` 不会让
+未启用该功能的构建提供 HSI 数据。启用后仍只做本机只读查询，不上传硬件报告，
+也不自动应用固件安全修复。2026-12-11 重建后 HSI 已能读取 TPM 2.0、PCR、
+Secure Boot、UEFI 密钥库和 Intel BootGuard 等本机属性；VDB 检查通过，
+`@preserved-rebuild` 为空。
+
+同轮同步后，SonicDE 和 XLibre 的上游提交与上一基线相同，未出现新的完整应用
+替代；其余仓库基线见 `portage/repository-baseline.tsv`。
+实际调整后的 ESP 为 1GiB，根分区与 Btrfs 设备容量一致，GPT 检查及 Btrfs
+只读 scrub 通过。ESP 的状态位／卷标差异在完整私有镜像备份后修复，
+离线 FAT 复查通过，现用内核、initramfs 与 EFI／菜单文件摘要不变。
+保留最近两份根快照与本次 ESP 备份；这不代表新内核已经构建或启动验收。
 
 ### USB 蓝牙固件与启动时序
 

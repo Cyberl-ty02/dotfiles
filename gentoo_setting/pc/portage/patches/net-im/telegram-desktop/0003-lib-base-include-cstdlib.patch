@@ -1,0 +1,15 @@
+From: Gentoo musl local compatibility
+Subject: [PATCH] lib_base: include cstdlib for std::abort
+
+Declare std::abort directly instead of relying on another standard library
+header to include <cstdlib> transitively.
+
+--- a/Telegram/lib_base/base/unique_function.h
++++ b/Telegram/lib_base/base/unique_function.h
+@@ -7,5 +7,6 @@
+ #pragma once
+ 
++#include <cstdlib>
+ #include <functional>
+ 
+ #ifndef Unexpected

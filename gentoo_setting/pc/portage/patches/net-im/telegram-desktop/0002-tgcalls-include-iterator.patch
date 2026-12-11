@@ -1,0 +1,16 @@
+From: Gentoo musl local compatibility
+Subject: [PATCH] tgcalls: include the iterator header for back_inserter
+
+libc++ exposes std::back_inserter through <iterator>; do not rely on another
+standard library header to include it transitively.
+
+--- a/Telegram/ThirdParty/tgcalls/tgcalls/group/GroupJoinPayloadInternal.cpp
++++ b/Telegram/ThirdParty/tgcalls/tgcalls/group/GroupJoinPayloadInternal.cpp
+@@ -1,6 +1,7 @@
+ #include "GroupJoinPayloadInternal.h"
+ 
+ #include "third-party/json11.hpp"
++#include <iterator>
+ #include <sstream>
+ 
+ namespace tgcalls {

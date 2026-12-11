@@ -77,7 +77,7 @@ install the selected atoms with `emerge --ask`. Follow the
 [WSL setup notes](https://kagaranakaki.top/posts/gentoo-wsl-migration-notes/gentoo-wsl-migration-notes/)
 for the initial import sequence and the desktop/GPU boundaries.
 
-The repository's `wsl.conf` uses `example-user` as an anonymous public-template identity.
+The repository's `wsl.conf` uses `example-user` as a public-template identity.
 Set the actual default account in the target's `/etc/wsl.conf`.
 
 For a new public-template installation, create the anonymous default user before

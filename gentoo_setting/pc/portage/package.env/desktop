@@ -18,7 +18,7 @@ sys-boot/refind linker-bfd
 
 # 所有 XanMod 使用 LLD；仅此精确版本保留签名构建的 root 权限例外。
 sys-kernel/xanmod-kernel linker-lld
-=sys-kernel/xanmod-kernel-7.2.14 kernel-signing-local
+=sys-kernel/xanmod-kernel-7.3.8 kernel-signing-local
 
 # NVIDIA 仅构建与已验收内核配套的模块，不安装普通用户态。
 ~x11-drivers/nvidia-drivers-620.70.06::gentoo nvidia-modules-only-local

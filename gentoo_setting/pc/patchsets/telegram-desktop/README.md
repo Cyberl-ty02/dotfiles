@@ -1,4 +1,4 @@
-# Telegram Desktop：musl 的 x32 系统调用标记
+# Telegram Desktop：musl／libc++ 兼容补丁
 
 2026-11-30 在 Gentoo-Zh `a2d27719a0950ceab5316d25952f2e46d1e4db32`
 的 7.4.7 配方编译时，Linux widget helper 的 seccomp 过滤代码引用
@@ -14,6 +14,12 @@ UAPI `<asm/unistd.h>`。
 本组不重复保存副本、不修改配方或另建 overlay。常规 `deploy-portage.py musl config`
 会部署它，新机 chroot 与现机采用相同入口。升级前在新版源码上使用现有
 `scripts/apply-patch-if-needed.py` 严格检查；不兼容时停止。
+
+2026-12-11 在同一版本的 Telegram 7.4.7 主体中，第三方 `tgcalls` 调用
+`std::back_inserter` 却未包含 `<iterator>`；`lib_base` 使用 `std::abort()`
+却未包含 `<cstdlib>`。Clang 23／libc++ 不再从当前传递包含的头文件提供这些
+声明，因此增加两份单行头文件补丁。三份补丁均按顺序检查；它们不关闭警告、
+不改变 C++ 标准，也不修改 Telegram 的运行时功能。
 
 未修改源码的单个翻译单元已重现错误；修复后在原生 musl／Clang 22 中以
 `-Werror=macro-redefined -fsyntax-only` 编译通过，严格应用、重复识别及撤回检查通过。
