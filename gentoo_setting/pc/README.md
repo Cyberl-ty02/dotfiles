@@ -122,7 +122,7 @@ musl 宿主构建脚本修复仍独立预检。Bun／FlClash 私有运行时和 
 升级完成再查保留库、配置保护文件和实际入口；长构建保持单个 Portage 写入者
 及20GiB根分区余量。当前运行的桌面进程不强制关闭，重新登录验收另行记录。
 
-常规入口 `scripts/upgrade-sonicde.sh` 默认只执行 `desktop`，不再默认更新图形栈。
+常规入口 `../scripts/upgrade-sonicde.sh` 默认只执行 `desktop`，不再默认更新图形栈。
 它在同步前分别保存 root／home 只读快照、`/etc/portage`、五个仓库的 HEAD、二进制
 差异和未跟踪文件，并在无仓库嵌套子卷的根快照之外独立保全仓库差异。日常同步不会
 把配置仓库中的 `/etc/portage` 整树复制到活动配置；策略变更仍走
@@ -212,6 +212,36 @@ LLVM 22、Rust 1.98.1、musl rustc wrapper、ThinLTO 和 mold 从源码构建；
 固定 153.7 补丁没有向 153.9 静默重放。独立无头截图测试因软件合成器等待
 超时，故本轮只确认构建、安装和版本入口，不宣称新版浏览器的无头渲染、
 GPU、输入法或旧 profile 已验收。
+
+2026-12-13 同步后完成两项普通更新：`uv 0.13.8` 与 `kpmcore 26.12.0`。
+后者改变了共享库 ABI，按提示源码重建 `sonic-partition-manager 26.08.3`；
+该重建由 xmake→Ninja 兼容层驱动，并链接新的 `libkpmcore.so.14`。
+三项包的 VDB 文件检查、命令入口及 `@preserved-rebuild` 空计划均通过；
+按 `desktop` 范围排除核心组件并暂缓 Telegram 后，world 预演为零项。SonicDE 登录、电源、网络和
+蓝牙服务保持 started，NetworkManager 为 `connected:full`。
+
+Telegram 7.5.3 暂缓：它依赖 `abseil-cpp 20260107.1`，而该配方仍为
+`~amd64`。没有为清空提示放宽关键字，继续保留已验证的 Telegram 7.4.7 和
+Abseil 20250814.1。XLibre 上游已到 25.1.12，但它仍由日常 `desktop` 模式
+明确排除，留给图形栈独立预演和重新登录后的硬件验收。SonicDE overlay 本次
+没有新提交，也没有新的完整 KDE 应用替代，因此不按兼容包名称卸载 Ark、
+Filelight、Gwenview、KWalletManager、Yakuake 或 Discover。
+
+同步时 Git 会清除仓库内的本地配方，统一恢复入口随后严格预检并恢复全部补丁；
+第二次只读检查均为 `ALREADY_APPLIED`。本机 `eselect news list` 在输出非空列表后，
+末尾“列表是否为空”的条件表达式会返回 1，并不表示未读状态或同步失败。
+升级入口先恢复仓库补丁，再列出新闻；仅容许返回 1 且已输出标题与编号的情况，
+其他错误仍中止。新闻完整输出并提示审核，不自动标记为已读。
+
+同轮系统与用户 Flatpak 更新已完成，回查两侧均无待更新项；实际部署的 QQ 为
+3.2.36-55539、微信为 4.1.13.29、LocalSend 为 1.19.0、Thunderbird ESR 为
+153.9.0，NVIDIA 扩展仍使用与宿主匹配的 620.70.06 分支。远端 AppStream
+版本字段曾滞后，验收以部署后版本和提交为准，不凭旧显示字段推断降级。
+通过 `pkexec` 运行下载工具时，代理变量应在提权之后显式设置；放在
+`pkexec` 前面可能被清除。仅影响该维护进程，本地地址继续绕过代理。
+原生 `depclean` 无候选，1394 个包均被依赖；`revdep-rebuild` 仍有上述
+musl／Newt 已知提示，普通用户扫描另有 cron 私有目录权限限制，不能宣称完整
+扫描无误。保留本轮配套 root／HOME 只读快照及两项普通包的回退包。
 
 ### 系统信息查询工具
 

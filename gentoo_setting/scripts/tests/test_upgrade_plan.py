@@ -1,3 +1,4 @@
+import os
 import subprocess
 import tempfile
 import unittest
@@ -31,3 +32,34 @@ class DesktopPlan(unittest.TestCase):
                      "[uninstall ] kde-apps/dolphin-26.08.3\nTotal: 0 packages"):
             with self.subTest(plan=plan):
                 self.assertFalse(self.accepts(plan))
+
+
+class NewsListing(unittest.TestCase):
+    def run_listing(self, output, status):
+        script = Path(__file__).resolve().parents[1] / "upgrade-sonicde.sh"
+        definitions = script.read_text().split('case "$mode" in', 1)[0]
+        command = definitions + """
+eselect() { printf '%s\\n' "$NEWS_OUTPUT"; return "$NEWS_STATUS"; }
+list_news
+"""
+        environment = dict(os.environ, NEWS_OUTPUT=output, NEWS_STATUS=str(status))
+        return subprocess.run(
+            ["bash", "-c", command], env=environment, capture_output=True, text=True
+        )
+
+    def test_rendered_entries_may_return_one(self):
+        result = self.run_listing("News items:\n  [1]  Test news", 1)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Test news", result.stdout)
+        self.assertIn("review relevant news", result.stdout)
+
+    def test_successful_empty_listing(self):
+        self.assertEqual(self.run_listing("News items:\n(none found)", 0).returncode, 0)
+
+    def test_other_failures_remain_fatal(self):
+        for output, status in (
+            ("", 1), ("ERROR: unable to list repositories", 1),
+            ("News items:\n  [1]  Partial result", 2),
+        ):
+            with self.subTest(output=output, status=status):
+                self.assertEqual(self.run_listing(output, status).returncode, status)

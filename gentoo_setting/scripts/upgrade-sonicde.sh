@@ -16,6 +16,22 @@ sensitive_exclude='dev-db/postgresql dev-lang/rust dev-lang/rust-bin dev-java/*j
 common=(--verbose --update --deep --newuse --backtrack=100 --autounmask=n --keep-going=n --color=n)
 targets=(@world '>=sonicde-base/sonicde-meta-6.8.0' sonicde-base/sonic-print-management)
 
+list_news() {
+  local output status
+  if output=$(eselect news list); then
+    printf '%s\n' "$output"
+    return 0
+  else
+    status=$?
+  fi
+  printf '%s\n' "$output"
+  if [[ $status == 1 && $output == *'News items:'* && $output =~ \[[0-9]+\] ]]; then
+    printf '%s\n' 'News listing returned 1 after rendering entries; review relevant news before upgrading.'
+    return 0
+  fi
+  return "$status"
+}
+
 check_plan() {
   python3 - "$1" "${2:?missing excluded atoms}" <<'PY'
 from fnmatch import fnmatchcase
@@ -187,11 +203,11 @@ PY
     echo 'Using official source addresses for this process only; on-disk defaults stay domestic.'
   fi
   emerge --sync
-  eselect news list
   # Portage may clean tracked and untracked overlay changes during sync.
   # Recheck every recorded recipe patch as a group before restoring any of them.
   python3 "$repo_root/gentoo_setting/pc/scripts/restore-repository-patches.py"
   python3 "$repo_root/gentoo_setting/pc/scripts/restore-repository-patches.py" --apply
+  list_news
   config_updates
   run_stage desktop "$boot_exclude $graphics_exclude $sensitive_exclude"
   # Both desktop targets were included in the plan. Keep the user's world choices.
