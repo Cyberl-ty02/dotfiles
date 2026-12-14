@@ -1,8 +1,10 @@
+ccls-project.ccls
 ddylvianen.python-extensions
 donjayamanne.python-environment-manager
 donjayamanne.python-extension-pack
 edwinkofler.vscode-hyperupcall-pack-rust
 hbenl.vscode-test-explorer
+llvm-vs-code-extensions.vscode-clangd
 ms-python.flake8
 ms-python.isort
 ms-vscode.test-adapter-converter

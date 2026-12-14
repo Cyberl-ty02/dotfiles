@@ -18,12 +18,18 @@ Windows 设置在 `../windows_setting/AppData/Roaming/VSCodium/User/settings.jso
 | 项目模板 | `Maven: Generate from Maven Archetype`、`Gradle: Create a Gradle Java Project...`／Advanced、`Spring Initializr: Create a Spring Boot Project...`，不局限于 Oracle 自带模板 |
 | Python | Python、Pyright、Ruff、Black、debugpy、原生环境管理与 Jupyter；保留 Django/Jinja、docstring 与缩进功能 |
 | Rust | rust-analyzer 原生测试视图、补全与运行入口，保留 TOML 支持；移除旧测试适配器／转换器组合 |
-| C/C++、构建与文档 | 保留现有 Clice、CMake／xmake、Typst、Markdown、Office 等组件；不因名称相似删除有独立功能的插件 |
+| C/C++、构建与文档 | Clice 接管 C/C++／CUDA 语言服务；排除功能完全重合的独立 clangd／ccls，保留 C/C++ 语法着色、CMake／xmake、Typst、Markdown、Office 等独立组件 |
 
 Red Hat Java 1.58 语言服务器要求并自带 JDK25，与本机策略冲突，因此排除其 Java
 大包及 JDT 专用调试／测试后端，使用 Oracle 的编译、调试、测试功能。Kotlin 本轮暂缓。
 Python 的独立 Flake8／isort 功能由 Ruff 覆盖；格式化继续使用 Black。
 Jupyter 子组件和各语言必要依赖仍保留，不将扩展包成员简单视为重复插件。
+`jeff-hykin.better-cpp-syntax` 提供 Clice 未贡献的 C/C++ TextMate 语法，
+构建工具负责配置、构建与运行，因此三者不构成完全重合。
+[Clice 官方编辑器说明](https://docs.clice.io/clice/guide/editors)指出，
+clangd、ccls 与 Clice 同时运行会重复补全和诊断；cpptools 可保留调试器，
+但必须关闭其 IntelliSense。因此清单排除独立 clangd／ccls，并通过
+`C_Cpp.intelliSenseEngine: disabled` 为将来安装 cpptools 保留调试能力。
 
 ## 执行同步
 
