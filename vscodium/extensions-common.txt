@@ -1,5 +1,4 @@
 alefragnani.project-manager
-aminer.codegeex
 batisteo.vscode-django
 charliermarsh.ruff
 clice-io.clice
@@ -48,7 +47,6 @@ remisa.shellman
 rust-lang.rust-analyzer
 tamasfe.even-better-toml
 tboox.xmake-vscode
-twxs.cmake
 vscjava.vscode-gradle
 vscjava.vscode-maven
 vscjava.vscode-spring-initializr

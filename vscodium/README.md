@@ -18,7 +18,7 @@ Windows 设置在 `../windows_setting/AppData/Roaming/VSCodium/User/settings.jso
 | 项目模板 | `Maven: Generate from Maven Archetype`、`Gradle: Create a Gradle Java Project...`／Advanced、`Spring Initializr: Create a Spring Boot Project...`，不局限于 Oracle 自带模板 |
 | Python | Python、Pyright、Ruff、Black、debugpy、原生环境管理与 Jupyter；保留 Django/Jinja、docstring 与缩进功能 |
 | Rust | rust-analyzer 原生测试视图、补全与运行入口，保留 TOML 支持；移除旧测试适配器／转换器组合 |
-| C/C++、构建与文档 | Clice 接管 C/C++／CUDA 语言服务；排除功能完全重合的独立 clangd／ccls，保留 C/C++ 语法着色、CMake／xmake、Typst、Markdown、Office 等独立组件 |
+| C/C++、构建与文档 | Clice 接管 C/C++／CUDA 语言服务；排除功能完全重合的独立 clangd／ccls 与重复 CMake 插件，保留 C/C++ 语法着色、CMake Tools／xmake、Typst、Markdown、Office 等独立组件 |
 
 Red Hat Java 1.58 语言服务器要求并自带 JDK25，与本机策略冲突，因此排除其 Java
 大包及 JDT 专用调试／测试后端，使用 Oracle 的编译、调试、测试功能。Kotlin 本轮暂缓。
@@ -30,6 +30,28 @@ Jupyter 子组件和各语言必要依赖仍保留，不将扩展包成员简单
 clangd、ccls 与 Clice 同时运行会重复补全和诊断；cpptools 可保留调试器，
 但必须关闭其 IntelliSense。因此清单排除独立 clangd／ccls，并通过
 `C_Cpp.intelliSenseEngine: disabled` 为将来安装 cpptools 保留调试能力。
+
+`twxs.cmake` 与 `ms-vscode.cmake-tools` 都声明 `cmake`／`cmake-cache`
+语言和语法；前者只额外提供“在线帮助”命令，因此由功能完整的 CMake Tools
+取代并从清单移除。`aminer.codegeex` 使用 `activationEvents: ["*"]` 常驻启动，
+同时提供补全与聊天，和 CLICE 的编辑体验及现有 Codex 扩展职责重叠；它没有
+仓库设置或反向依赖，因此也一并移除。两者加入排除清单，防止扩展包或依赖
+重新带回。
+
+CLICE 会读取项目根目录及一级子目录中的 `compile_commands.json`。xmake
+扩展现在将编译数据库直接生成到 `build/compile_commands.json`，并在
+`xmake.lua` 变化时更新；CMake Tools 继续按现有设置在项目构建目录导出。
+CLICE 本身不提供 DAP 调试器。以后若确需 C/C++ 调试，可以安装 cpptools
+并保持 `C_Cpp.intelliSenseEngine: disabled`，只使用其调试能力；不得在未经
+配置隔离时重新加入 clangd 或 ccls。
+
+供 Linux Codium 和编辑器内 Codex 线程执行的固定规则：
+
+- `clice-io.clice` 是唯一的 C/C++／CUDA 语言服务。
+- `jeff-hykin.better-cpp-syntax` 只负责 TextMate 语法着色。
+- CMake Tools、xmake 与 Makefile Tools 分别负责对应构建系统，Code Runner
+  仅提供显式运行入口。
+- `aminer.codegeex`、独立 clangd、ccls 与 `twxs.cmake` 不重新启用。
 
 ## 执行同步
 

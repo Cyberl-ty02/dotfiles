@@ -1,3 +1,4 @@
+aminer.codegeex
 ccls-project.ccls
 ddylvianen.python-extensions
 donjayamanne.python-environment-manager
@@ -11,6 +12,7 @@ ms-vscode.test-adapter-converter
 redhat.java
 swellaby.rust-pack
 swellaby.vscode-rust-test-adapter
+twxs.cmake
 vscjava.vscode-java-debug
 vscjava.vscode-java-dependency
 vscjava.vscode-java-pack

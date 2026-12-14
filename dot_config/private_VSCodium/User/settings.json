@@ -182,6 +182,8 @@
     },
     "workbench.iconTheme": "material-icon-theme",
     "workbench.startupEditor": "none",
+    "xmake.autoGenerateCompileCommands": "onFileChange",
+    "xmake.compileCommandsDirectory": "build",
     "yaml.disableSchemaDetection": [
         "**/.github/workflows/*.yml",
         "**/.github/workflows/*.yaml",
