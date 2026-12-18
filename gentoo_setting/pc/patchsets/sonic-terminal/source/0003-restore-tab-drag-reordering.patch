@@ -1,0 +1,106 @@
+From: Local Sonic Terminal compatibility maintenance
+Subject: Restore mouse drag reordering in the QML tab bar
+Upstream-Status: Not submitted; scoped to 26.08.3
+
+The QML facade forwards clicks but never moves a tab. Use the Qt drag
+threshold and the existing QTabBar move API on drop, keeping session
+ownership and tab-order notifications in the compatibility widget.
+
+diff --git a/src/qml/TabBar.qml b/src/qml/TabBar.qml
+--- a/src/qml/TabBar.qml
++++ b/src/qml/TabBar.qml
+@@ -133,6 +133,7 @@ Item {
+         anchors.fill: parent
+         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+         property int pressedIndex: -1
++        property point pressPosition
+         onPressed: mouse => {
+             if (mouse.button === Qt.RightButton) {
+                 tabs.contextMenu(Qt.point(mouse.x, mouse.y));
+@@ -141,12 +142,14 @@ Item {
+             }
+             if (mouse.button === Qt.LeftButton) {
+                 pressedIndex = tabs.tabAt(Qt.point(mouse.x, mouse.y));
++                pressPosition = Qt.point(mouse.x, mouse.y);
+             }
+             tabs.press(Qt.point(mouse.x, mouse.y), mouse.button);
+         }
+         onReleased: mouse => {
+-            tabs.release(Qt.point(mouse.x, mouse.y), mouse.button, pressedIndex);
++            tabs.release(Qt.point(mouse.x, mouse.y), mouse.button, pressedIndex, pressPosition);
+             pressedIndex = -1;
+         }
++        onCanceled: pressedIndex = -1
+         onDoubleClicked: mouse => tabs.doubleClick(Qt.point(mouse.x, mouse.y), mouse.button)
+         onWheel: wheel => tabs.wheel(wheel.angleDelta)
+     }
+diff --git a/src/quick/TabBarAdapter.h b/src/quick/TabBarAdapter.h
+--- a/src/quick/TabBarAdapter.h
++++ b/src/quick/TabBarAdapter.h
+@@ -57,7 +57,7 @@ public:
+ 
+     Q_INVOKABLE int tabAt(QPointF position) const;
+     Q_INVOKABLE void press(QPointF position, int button);
+-    Q_INVOKABLE void release(QPointF position, int button, int pressedIndex);
++    Q_INVOKABLE void release(QPointF position, int button, int pressedIndex, QPointF pressPosition);
+     Q_INVOKABLE void doubleClick(QPointF position, int button);
+     Q_INVOKABLE void wheel(QPointF angleDelta);
+     Q_INVOKABLE void contextMenu(QPointF position);
+diff --git a/src/quick/TabBarAdapter.cpp b/src/quick/TabBarAdapter.cpp
+--- a/src/quick/TabBarAdapter.cpp
++++ b/src/quick/TabBarAdapter.cpp
+@@ -11,6 +11,7 @@
+ #include "widgets/ViewContainer.h"
+ 
+ #include <QAbstractButton>
++#include <QApplication>
+ #include <QEvent>
+ #include <QMainWindow>
+ #include <QPainter>
+@@ -257,7 +258,7 @@ void TabBarAdapter::press(QPointF position, int button)
+     }
+ }
+ 
+-void TabBarAdapter::release(QPointF position, int button, int pressedIndex)
++void TabBarAdapter::release(QPointF position, int button, int pressedIndex, QPointF pressPosition)
+ {
+     if (!_tabBar) {
+         return;
+@@ -276,6 +277,15 @@ void TabBarAdapter::release(QPointF position, int button, int pressedIndex)
+     if (button != Qt::LeftButton) {
+         return;
+     }
++    if (pressedIndex >= 0 && pressedIndex < _tabBar->count()
++        && (position - pressPosition).manhattanLength() >= QApplication::startDragDistance()) {
++        if (_tabBar->isMovable() && index >= 0 && index != pressedIndex
++            && _tabBar->isTabEnabled(pressedIndex)) {
++            _tabBar->moveTab(pressedIndex, index);
++            _tabBar->setCurrentIndex(index);
++        }
++        return;
++    }
+     QStyleOptionTabBarBase option;
+     option.initFrom(_tabBar);
+     option.documentMode = _tabBar->documentMode();
+diff --git a/src/autotests/QmlWindowTest.cpp b/src/autotests/QmlWindowTest.cpp
+--- a/src/autotests/QmlWindowTest.cpp
++++ b/src/autotests/QmlWindowTest.cpp
+@@ -321,6 +321,18 @@ void QmlWindowTest::testChromeFollowsTheCompatWindow()
+     QTest::mouseClick(qml, Qt::LeftButton, Qt::NoModifier, first);
+     QTRY_COMPARE(tabBar->currentIndex(), 0);
+     QTRY_COMPARE(qmlTabBar->property("currentIndex").toInt(), 0);
++
++    auto* container = qobject_cast<QTabWidget*>(_compatWindow->centralWidget());
++    QWidget* firstPage = container->widget(0);
++    QWidget* secondPage = container->widget(1);
++    const QPoint second = tabBar->tabRect(1).translated(tabBarInWindow).center();
++    QTest::mousePress(qml, Qt::LeftButton, Qt::NoModifier, first);
++    QTest::mouseMove(qml, second);
++    QTest::mouseRelease(qml, Qt::LeftButton, Qt::NoModifier, second);
++    QTRY_COMPARE(container->widget(1), firstPage);
++    QCOMPARE(container->widget(0), secondPage);
++    QCOMPARE(container->count(), 3);
++    QTRY_COMPARE(qmlTabBar->property("currentIndex").toInt(), 1);
+ }
+ 
+ void QmlWindowTest::testKeys()

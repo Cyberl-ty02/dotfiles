@@ -1,0 +1,76 @@
+From: Local Sonic Terminal compatibility maintenance
+Subject: Show source highlight and insertion edge during tab drag
+Upstream-Status: Not submitted; scoped to 26.08.3
+
+--- a/src/qml/TabBar.qml
++++ b/src/qml/TabBar.qml
+@@ -131,10 +131,28 @@
+     // Presses, drags, the context menu and the wheel go through the hidden bar's handlers;
+     // hover passes on to the tabs.
+     MouseArea {
++        id: tabPointer
+         anchors.fill: parent
+         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+         property int pressedIndex: -1
+         property point pressPosition
++        property bool dragging: false
++        property int dropIndex: -1
++        cursorShape: dragging ? Qt.ClosedHandCursor : Qt.ArrowCursor
++        function resetDrag() {
++            pressedIndex = -1;
++            dragging = false;
++            dropIndex = -1;
++        }
++        onPositionChanged: mouse => {
++            if (pressedIndex < 0 || !(mouse.buttons & Qt.LeftButton)) {
++                return;
++            }
++            if (Math.abs(mouse.x - pressPosition.x) + Math.abs(mouse.y - pressPosition.y) >= Qt.styleHints.startDragDistance) {
++                dragging = true;
++            }
++            dropIndex = dragging ? tabs.tabAt(Qt.point(mouse.x, mouse.y)) : -1;
++        }
+         onPressed: mouse => {
+             if (mouse.button === Qt.RightButton) {
+                 tabs.contextMenu(Qt.point(mouse.x, mouse.y));
+@@ -148,11 +166,37 @@
+         }
+         onReleased: mouse => {
+             tabs.release(Qt.point(mouse.x, mouse.y), mouse.button, pressedIndex, pressPosition);
+-            pressedIndex = -1;
+-        }
+-        onCanceled: pressedIndex = -1
++            resetDrag();
++        }
++        onCanceled: resetDrag()
+         onDoubleClicked: mouse => tabs.doubleClick(Qt.point(mouse.x, mouse.y), mouse.button)
+         onWheel: wheel => tabs.wheel(wheel.angleDelta)
++    }
++
++    // Keep the widget order unchanged until release; show the source and insertion edge
++    // while the pointer moves through the QML representation.
++    Rectangle {
++        readonly property rect tabRect: tabs.tabs[tabPointer.pressedIndex]?.rect ?? Qt.rect(0, 0, 0, 0)
++        x: tabRect.x
++        y: tabRect.y
++        width: tabRect.width
++        height: tabRect.height
++        color: Kirigami.Theme.highlightColor
++        opacity: tabPointer.dragging ? 0.22 : 0
++        visible: tabPointer.dragging
++        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
++    }
++    Rectangle {
++        readonly property rect tabRect: tabs.tabs[tabPointer.dropIndex]?.rect ?? Qt.rect(0, 0, 0, 0)
++        readonly property bool validTarget: tabPointer.dragging && tabPointer.dropIndex >= 0 && tabPointer.dropIndex !== tabPointer.pressedIndex
++        width: 3
++        height: tabRect.height
++        x: Math.max(0, Math.min(root.width - width, tabPointer.dropIndex > tabPointer.pressedIndex ? tabRect.x + tabRect.width - width : tabRect.x))
++        y: tabRect.y
++        color: Kirigami.Theme.highlightColor
++        opacity: validTarget ? 1 : 0
++        visible: validTarget
++        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+     }
+ 
+     // Close buttons, then scroll buttons (TabBarAdapter's button order).

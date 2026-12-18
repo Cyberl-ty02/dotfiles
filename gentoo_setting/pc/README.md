@@ -243,6 +243,15 @@ Filelight、Gwenview、KWalletManager、Yakuake 或 Discover。
 musl／Newt 已知提示，普通用户扫描另有 cron 私有目录权限限制，不能宣称完整
 扫描无误。保留本轮配套 root／HOME 只读快照及两项普通包的回退包。
 
+2026-12-18 五仓已同步并完成仓库补丁严格预检、恢复。SonicDE 上游提交未变，
+现有真实 KDE 保留应用与空兼容包继续保留。Qt 6.12.1 的完整预演为 74 项
+（32 升级、42 重建），涉及同版本 Qt 模块软阻塞及 SonicDE 私有 Qt ABI 联动；
+KPlotting 6.32.0 需要仍受关键字限制的 ECM，Telegram 7.5.3 的 Abseil 门槛未解除。
+因此先独立处理普通更新，Qt 联动升级待单独验收。系统与用户 Flatpak 更新均完成，
+QQ 3.2.36-55723、LocalSend 1.19.1 已部署，两侧更新查询为空。
+Sonic Terminal 26.08.3 新增标签拖动重排和视觉反馈两项源码补丁，正常沙箱重建、
+399/399 文件检查通过，用户确认拖动与高亮正常；见 `patchsets/sonic-terminal/`。
+
 ### 系统信息查询工具
 
 系统信息中心的部分页面使用可选命令；安装桌面本体不一定安装这些工具。
