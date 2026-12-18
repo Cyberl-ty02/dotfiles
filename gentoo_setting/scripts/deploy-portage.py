@@ -24,7 +24,7 @@ SOURCE_PATCHES = {
     "clamtk-6.18": "app-antivirus/clamtk-6.18-r2",
     "neomacs-aacf292": "app-editors/neomacs-9999",
     "lowdown-3.1.1": "app-text/lowdown-3.1.1",
-    "xmake-trybuild": "dev-build/xmake-3.1.2",
+    "xmake-trybuild": "dev-build/xmake-3.1.3",
     "kwayland-sonic-ecm": "kde-plasma/kwayland",
     "ipset-7.24": "net-firewall/ipset-7.24-r1",
     "nftables-1.1.7": "net-firewall/nftables-1.1.7",

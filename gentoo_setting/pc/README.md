@@ -251,6 +251,11 @@ KPlotting 6.32.0 需要仍受关键字限制的 ECM，Telegram 7.5.3 的 Abseil 
 QQ 3.2.36-55723、LocalSend 1.19.1 已部署，两侧更新查询为空。
 Sonic Terminal 26.08.3 新增标签拖动重排和视觉反馈两项源码补丁，正常沙箱重建、
 399/399 文件检查通过，用户确认拖动与高亮正常；见 `patchsets/sonic-terminal/`。
+独立普通批次已完成九项升级：Snowball 3.2.0、Platformdirs 4.15.1、urllib3 2.8.1、
+PAM 1.7.4、Shadow 4.20.5、Pixi 0.87.0、Ghostscript 10.08.1、WirePlumber 0.5.21
+和 xmake 3.1.3。对应 VDB 文件检查通过，前八项完成后保留库重建预演为空。
+xmake 新版继续使用已严格验证的探测补丁，见 `patchsets/xmake-trybuild/`。
+保留当前批次的回退包；源码过期缓存预演为空。运行中的 PAM 与桌面进程待重新登录验收。
 
 ### 系统信息查询工具
 

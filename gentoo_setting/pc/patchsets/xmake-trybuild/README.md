@@ -1,6 +1,6 @@
 # xmake：Portage 兼容优先入口与日常开发
 
-本机基线为 GURU `dev-build/xmake-3.1.2`。源码归档由现有 Manifest 的大小、
+初次验证基线为 GURU `dev-build/xmake-3.1.2`。现用 `3.1.3`，仍需同一探测补丁。源码归档由现有 Manifest 的大小、
 SHA512 校验；Makefile 探测源文件 SHA256 为
 `0be2dae53c0b398be6986cfd3c741ee898f6e20c66086154f48549e2d112908b`。
 xmake 已在 world 中，无须通过上游
@@ -91,7 +91,7 @@ GURU 的原配方已有 `default`，无需修改配方或新增 overlay；只部
 ```sh
 # 在本目录的上两级 PC 配置根执行；以下部署与安装命令需要 root。
 install -Dm0644 patchsets/xmake-trybuild/source/0001-detect-makefile-names-explicitly.patch \
-  /etc/portage/patches/dev-build/xmake-3.1.2/0001-detect-makefile-names-explicitly.patch
+  /etc/portage/patches/dev-build/xmake-3.1.3/0001-detect-makefile-names-explicitly.patch
 emerge --ask --usepkg=n --oneshot dev-build/xmake
 ```
 
@@ -155,3 +155,7 @@ jobserver 的 GNU Make 仍绕开 Lua 转发。出现构建错误时保留原始�
 全量复建按清单逐项核对，1353 项均完成合并。其中 774 项合并包的日志
 可见 Make 或 Ninja 转发命令。该数字是日志可观察到的覆盖量，适配器就绪日志
 不计入。原生 xmake 仅做过隔离试验。整机批次采用各包上游构建规则。
+
+2026-12-18 已按 GURU Manifest 验证 3.1.3 原始归档，仍含原先的探测实现。
+同一补丁严格应用与撤回、正常源码安装、2684/2684 文件检查及三种 Makefile
+文件名的构建和清理均通过。新机部署目录随已验证版本更新，后续仍须逐版核对。
