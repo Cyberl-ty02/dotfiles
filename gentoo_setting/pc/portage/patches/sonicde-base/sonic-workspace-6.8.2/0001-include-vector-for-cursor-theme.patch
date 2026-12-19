@@ -1,0 +1,13 @@
+From: Gentoo musl local compatibility
+Subject: [PATCH] Include vector for cursor theme declarations
+
+--- a/kcms/cursortheme/xcursor/cursortheme.h
++++ b/kcms/cursortheme/xcursor/cursortheme.h
+@@ -11,6 +11,7 @@
+ 
+ #include <chrono>
+ #include <optional>
++#include <vector>
+ 
+ /**
+  * This is the abstract base class for all cursor themes stored in a

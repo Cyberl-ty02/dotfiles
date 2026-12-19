@@ -1,0 +1,24 @@
+From: Gentoo musl local compatibility
+Subject: [PATCH] Include standard headers used by X11 compositor helpers
+
+--- a/include/vlc_cxx_helpers.hpp
++++ b/include/vlc_cxx_helpers.hpp
+@@ -30,6 +30,7 @@
+ #if defined(__cplusplus) || defined(DOC)
+ 
++#include <cstdlib>
+ #include <memory>
+ #include <utility>
+ #include <type_traits>
+ #include <string>
+--- a/modules/gui/qt/maininterface/compositor_x11_utils.cpp
++++ b/modules/gui/qt/maininterface/compositor_x11_utils.cpp
+@@ -18,7 +18,8 @@
+ #include <vector>
+ #include <algorithm>
+ #include <cstring>
++#include <iterator>
+ 
+ #include <vlc_cxx_helpers.hpp>
+ 
+ #include <xcb/xfixes.h>
