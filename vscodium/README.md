@@ -164,6 +164,8 @@ Magpie 的 **Codex** 行对应 OpenAI 扩展；开放共享 Codex 目录，并�
 install -d -m 0700 "$HOME/.codex"
 flatpak override --user --filesystem="$HOME/.codex" \
   --filesystem="$HOME/.vscode-oss/extensions:ro" \
+  --filesystem="$HOME/.local/bin/codex:ro" \
+  --env=PATH="/app/bin:/usr/bin:$HOME/.local/bin" \
   --unset-env=CODEX_HOME --env=MAGPIE_ADDR=127.0.0.1:3425 \
   local.yetone.Magpie
 ```
@@ -175,6 +177,7 @@ flatpak override --user --filesystem="$HOME/.codex" \
 ```sh
 install -d -m 0755 "$HOME/.local/bin"
 install -m 0755 gentoo_setting/pc/scripts/launch-codium.py "$HOME/.local/bin/codium"
+install -m 0755 private_dot_local/bin/executable_codex "$HOME/.local/bin/codex"
 ```
 
 从旧适配器升级时，在用户设置中仅删除指向 `~/.local/bin/codex-runtime` 的
@@ -189,6 +192,46 @@ install -m 0755 gentoo_setting/pc/scripts/launch-codium.py "$HOME/.local/bin/cod
 不把规范化后的文件覆盖回旧格式。本机已于2026-11-29完成对照核验，并在 Magpie
 重开、确认无旧路径占用及现用配置引用后，删除旧 `codex-staging`。必要的原始会话、
 配置和数据库备份仍集中保留，现用主目录不受影响。
+
+### Magpie Flatpak、自更新与 Linux Codex
+
+本机 Magpie 是用户级 Flatpak `local.yetone.Magpie`，当前来源为本地 bundle
+`magpie1-origin`（没有远程 URL，不在 Flathub），最初版本为 0.1.4984；2026-12-21
+改用上游 v0.1.7038 的 `magpie-linux-amd64` 重新打包安装。宿主机是 musl，上游
+不提供原生 Flatpak 包，不能直接运行其 glibc 桌面二进制，因此继续以 GNOME 49
+运行时提供 GTK／WebKitGTK。
+
+本地包在 `/app/share/magpie/magpie` 放官方种子二进制，入口脚本
+[`gentoo_setting/pc/scripts/magpie-flatpak-entrypoint.sh`](../gentoo_setting/pc/scripts/magpie-flatpak-entrypoint.sh)
+首次启动时复制到 `~/.var/app/local.yetone.Magpie/data/magpie/magpie` 并执行。
+Magpie 自带更新因此能替换可写副本，自动更新可在 Flatpak 内工作；种子版本记录在
+`/app/share/magpie/seed-version`，以后手动更新本地包时据此刷新副本。包内还带有
+`/app/bin/node` 24.24.0，满足新版 context-mode 对 Node.js >= 24.15.0 的要求，
+不再需要宿主 shell 或 Flatpak 环境变量中的 Node／Bun 路径。已开启 6 小时间隔的
+自动更新（保留 stable 通道）；检查与切换方式：
+
+```sh
+flatpak run --command=magpie local.yetone.Magpie update auto
+flatpak run --command=magpie local.yetone.Magpie update check --proxy http://127.0.0.1:7890
+# 如需每个版本立即跟进，可切换为 every；默认 stable 会延迟数日
+flatpak run --command=magpie local.yetone.Magpie update channel every
+```
+
+Linux 的 `private_dot_local/bin/executable_codex` 对应 Windows 的
+`windows_setting/private_dot_local/bin/executable_codex.cmd`，部署到
+`~/.local/bin/codex`。它按修改时间选择
+`~/.vscode-oss/extensions/openai.chatgpt-*/bin/linux-x86_64/codex`
+（保留 `linux-aarch64` 分支，并回退到 `~/.vscode/extensions`），不固定扩展版本。
+Magpie Flatpak 只读挂载该文件及扩展目录后，沙箱内的 `codex --version` 与
+`codex plugin --help` 已验证可用。原装扩展、共享 `~/.codex` 与
+`chatgpt.cliExecutable` 不设置的约束保持不变。
+
+新版 Magpie 的 context-mode 需要 Node.js 与 Codex 命令，以上环境已满足；但切换
+Codex 的 context-mode 时，Codex 执行 `codex plugin marketplace add` 需要 `git`。
+GNOME 运行时没有 `git`，宿主 musl 的 `git` 也不能直接在 glibc Flatpak 中执行，
+因此该步骤尚未在本机完成端到端验收；不要把页面可见或 NodeOK 当作 context-mode
+已安装。VSCodium Flatpak 若运行 context-mode hook，也需要在自身沙箱可见
+Node.js >= 24.15.0。
 
 ### Magpie 同步自动选代理
 
