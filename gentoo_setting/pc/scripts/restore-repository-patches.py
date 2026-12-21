@@ -204,10 +204,19 @@ def restore(ap, args, temporary):
                    ('sec-keys-short-gnupghome', '*')],
         'gentoo-zh': [('bun-1.4.4', '*'), ('dragonwell-21.0.13', '0001'),
                       ('dragonwell-21.0.13', '0003'), ('neomacs-aacf292', '0001'),
-                      ('flclash-private-runtime', '*'), ('cuda-13.4', '*')]
+                      ('flclash-private-runtime', '*'), ('cuda-13.4', '*'),
+                      ('magpie-native-0.1.7041', '*')]
                       + [('nvidia-620.70.06', f'{i:04}') for i in range(2, 9)],
         'sonicde': [('sonic-quick-image-editor', '*')],
     }
+    magpie_recipes = [
+        path for repo in ('gentoo', 'gentoo-zh')
+        for path in (args.repos_root / repo / 'app-misc/magpie').glob('magpie-*.ebuild')
+        if repo == 'gentoo' or path.name != 'magpie-0.1.7041.ebuild'
+    ]
+    if magpie_recipes:
+        groups['gentoo-zh'].remove(('magpie-native-0.1.7041', '*'))
+        print('Magpie: another source recipe exists; review it before upgrading, skip historical import.')
     bun = args.repos_root / 'gentoo-zh/dev-lang/bun-bin/bun-bin-1.4.4.ebuild'
     bun_runtime = args.repos_root / 'gentoo-zh/sys-libs/musl-cxx-runtime'
     if (bun.exists() and

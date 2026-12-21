@@ -444,6 +444,10 @@ VSCodium 启动器同时为 Chromium 和 Node 扩展转发调用 shell 的 HTTP(
 模型默认值、登录及历史。插件使用扩展自带后端，不配置 `chatgpt.cliExecutable`，
 不额外注入模型目录或路由参数；配置、重载与旧目录的保留边界见
 [VSCodium 说明](../../vscodium/README.md#gentoo-codex共享配置与可选-magpie-路由)。
+Magpie 的原生 musl GUI 采用 [Gentoo-Zh 源码配方](patchsets/magpie-native-0.1.7041/)；
+当前已验证发布源码及离线 Go 依赖，WebKitGTK 4.1 和整包安装验收进行中。
+RTK 使用原生用户级入口，context-mode 的 CLI 使用 Bun 全局安装，并保留 Codex
+自身的插件市场注册与缓存。完成原生网关验证后再卸载旧 Magpie Flatpak。
 Sonic Terminal 26.08.3 已回补上游最小化修复，新窗口的最小化／恢复与最大化状态
 保持回归通过，见 `patchsets/sonic-terminal/`。旧终端任务不自动关闭，新开独立
 窗口可使用 `konsole --separate`；已有进程仍需方便时正常退出后再开。

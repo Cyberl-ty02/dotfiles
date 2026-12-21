@@ -3,6 +3,7 @@
 */*::xlibre ~amd64
 app-admin/chezmoi ~amd64
 =app-editors/neomacs-9999 **
+app-misc/magpie ~amd64
 app-misc/yazi ~amd64
 app-shells/thefuck ~amd64
 app-text/typst ~amd64

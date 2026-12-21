@@ -114,8 +114,8 @@ Flatpak 的原生 Zsh 终端也使用包内 `/app/bin/host-spawn`，保持 PTY�
 
 ## Gentoo Codex：共享配置与可选 Magpie 路由
 
-Magpie 的 Linux 图形版在 musl PC 上使用用户级 Flatpak `local.yetone.Magpie`，
-以 GNOME 运行时提供 GTK／WebKitGTK。使用时保持 Magpie 在运行，网关仅监听
+Magpie 的 Linux 图形版在 musl PC 上正由用户级 Flatpak 迁移到 Portage 原生
+源码包 `app-misc/magpie`。使用时保持 Magpie 在运行，网关仅监听
 `127.0.0.1:3425`。Magpie 的出站代理在 Settings 中选自动，配置见下文；VSCodium 按
 现有 `proxy` → `codium` 流程启动。启动器将回环地址补入
 `NO_PROXY`／`no_proxy`，同时保留原有排除项，让编辑器直连本机网关。
@@ -165,7 +165,7 @@ install -d -m 0700 "$HOME/.codex"
 flatpak override --user --filesystem="$HOME/.codex" \
   --filesystem="$HOME/.vscode-oss/extensions:ro" \
   --filesystem="$HOME/.local/bin/codex:ro" \
-  --env=PATH="/app/bin:/usr/bin:$HOME/.local/bin" \
+  --env=PATH="/app/bin:/usr/bin:$HOME/.local/bin:$HOME/.var/app/local.yetone.Magpie/data/git/bin" \
   --unset-env=CODEX_HOME --env=MAGPIE_ADDR=127.0.0.1:3425 \
   local.yetone.Magpie
 ```
@@ -193,13 +193,24 @@ install -m 0755 private_dot_local/bin/executable_codex "$HOME/.local/bin/codex"
 重开、确认无旧路径占用及现用配置引用后，删除旧 `codex-staging`。必要的原始会话、
 配置和数据库备份仍集中保留，现用主目录不受影响。
 
-### Magpie Flatpak、自更新与 Linux Codex
+### Magpie 原生安装与更新
 
 本机 Magpie 是用户级 Flatpak `local.yetone.Magpie`，当前来源为本地 bundle
 `magpie1-origin`（没有远程 URL，不在 Flathub），最初版本为 0.1.4984；2026-12-21
 改用上游 v0.1.7038 的 `magpie-linux-amd64` 重新打包安装。宿主机是 musl，上游
 不提供原生 Flatpak 包，不能直接运行其 glibc 桌面二进制，因此继续以 GNOME 49
 运行时提供 GTK／WebKitGTK。
+
+`gentoo-zh` 的 `app-misc/magpie-bin` 是同一上游 GUI 的预编译包（本机 overlay
+为 0.1.6649），但下载的 `magpie-linux-amd64` 解释器为 glibc
+`/lib64/ld-linux-x86-64.so.2`，并依赖 GTK3／WebKitGTK 4.1。本机是 musl 宿主，
+没有该 glibc loader；直接安装还会引入 musl WebKitGTK，却不能让 glibc 主程序加载
+这些 musl 库。采用[源码配方](../gentoo_setting/pc/patchsets/magpie-native-0.1.7041/)，
+使用原生 WebKitGTK 4.1、GTK3 和 Go 构建 v0.1.7041；标签源码及离线依赖检查
+已通过，整包安装与图形验收尚待完成。原生安装后运行 `magpie update auto off`，
+通过同步 Portage 仓库、更新源码配方和 `emerge --update app-misc/magpie`
+管理更新。切换网关前保持现用 Flatpak 进程，结束活动请求、验证原生网关及已有
+Codex 配置后再卸载旧应用和无引用运行时。
 
 本地包在 `/app/share/magpie/magpie` 放官方种子二进制，入口脚本
 [`gentoo_setting/pc/scripts/magpie-flatpak-entrypoint.sh`](../gentoo_setting/pc/scripts/magpie-flatpak-entrypoint.sh)
@@ -226,12 +237,46 @@ Magpie Flatpak 只读挂载该文件及扩展目录后，沙箱内的 `codex --v
 `codex plugin --help` 已验证可用。原装扩展、共享 `~/.codex` 与
 `chatgpt.cliExecutable` 不设置的约束保持不变。
 
-新版 Magpie 的 context-mode 需要 Node.js 与 Codex 命令，以上环境已满足；但切换
-Codex 的 context-mode 时，Codex 执行 `codex plugin marketplace add` 需要 `git`。
-GNOME 运行时没有 `git`，宿主 musl 的 `git` 也不能直接在 glibc Flatpak 中执行，
-因此该步骤尚未在本机完成端到端验收；不要把页面可见或 NodeOK 当作 context-mode
-已安装。VSCodium Flatpak 若运行 context-mode hook，也需要在自身沙箱可见
-Node.js >= 24.15.0。
+### context-mode、Bun 与 VSCodium Node
+
+Magpie 的 Codex context-mode 开关首次启用时会调用 Codex 自己的
+`codex plugin marketplace add mksglu/context-mode` 与
+`codex plugin add context-mode@context-mode`，并通过解析 `~/.codex/config.toml`
+中的 `[plugins."context-mode@context-mode"]` 判断启用状态。原生 Magpie 使用
+宿主 Git、Node 和 RTK。当前 Flatpak 安装市场时缺少 Git，临时在应用数据内
+部署的 musl Git 副本只保留到迁移验收；其随旧应用数据清理。
+
+用户级 CLI 统一使用 Bun 安装和更新。`dot_zshrc`、`dot_bashrc` 在 Bun
+全局命令目录存在时将其加入 PATH，重复加载不会新增相同目录。
+
+```sh
+bun install -g context-mode
+context-mode setup --agents codex
+context-mode doctor --agents codex
+```
+
+Codex 官方插件市场缓存仍提供 MCP、hooks 和 skills，Magpie 也据此识别
+启用状态。全局 CLI 负责安装、修复及诊断，保留 Codex 管理的插件注册和缓存。
+2026-12-21 全局 CLI 及 Codex 插件均为 2.2.23；用户完成官方 setup 的信任步骤，
+doctor 通过配置解析、插件列表、MCP 握手、hooks 注册和试运行、skills 检查。
+实际会话中的 hook-seen 尚待新会话触发。`billion-context` 已卸载。
+
+VSCodium 的 Flatpak 启动包装器会把 `$XDG_DATA_HOME/node/bin` 加入 PATH。
+context-mode 的 MCP 与四个 hooks（SessionStart、UserPromptSubmit、PreToolUse、
+PostToolUse）直接调用 `node`，因此
+[`gentoo_setting/pc/scripts/install-codium-node-wrapper.sh`](../gentoo_setting/pc/scripts/install-codium-node-wrapper.sh)
+在该目录放置 `node` 包装器，以 `ELECTRON_RUN_AS_NODE=1` 复用 VSCodium 自带
+Electron，不固定 VSCodium 版本、不复制 Node 运行时。本机验证 `node --version`
+为 v24.21.0，`node:sqlite` 可用。重新建立沙箱数据时从仓库根执行：
+
+```sh
+gentoo_setting/pc/scripts/install-codium-node-wrapper.sh
+```
+
+安装前配置备份集中在 `~/.local/state/magpie-context-mode-backup/`。关闭插件
+时在 Magpie 中关闭开关，或执行 `codex plugin remove context-mode@context-mode`；
+VSCodium 改用原生安装或具备满足要求的沙箱内 Node 后，运行 Node 包装器脚本
+的 `--cleanup` 退役。
 
 ### Magpie 同步自动选代理
 
