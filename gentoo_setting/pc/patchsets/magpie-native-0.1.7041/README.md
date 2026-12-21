@@ -25,8 +25,15 @@ python3 scripts/apply-patch-if-needed.py \
 emerge -pv app-misc/magpie
 ```
 
-WebKitGTK 4.1 原生构建正在进行，Magpie 的整包安装、GUI 和用户配置迁移
-尚未完成。验收时使用隔离 XDG 目录和独立监听端口，既有网关继续提供服务。
-安装后执行 `magpie update auto off`，由 Portage 管理升级。
+WebKitGTK 2.54.3-r410 使用原生 musl/LLVM 构建，首次 `-j13` 的编译在尾段
+触发内核 OOM（其中一个 Clang 进程退出 137）。以 `FEATURES=keepwork`、
+`MAKEOPTS="-j3 -l4"` 续编剩余 363 项，qcheck 418/418 文件通过，之后清理
+保留构建目录。建议内存有限的机器预先降低此包的并行度。
+Magpie 0.1.7041 在 Portage 正常沙箱内完成编译安装；Go eclass 的非致命
+`go mod tidy` 提示缺少间接测试依赖，生产构建无缺失，qcheck 15/15 文件通过。
+`/usr/bin/magpie` 和 WebKit helper 均使用 musl 动态解释器。隔离 Xvfb、D-Bus
+及 XDG 目录下 GUI 窗口与独立网关通过；真实网关首次空闲时迁移本机配置，
+原生进程接管 3425，模型列表、RTK 及现有 Codex 请求验证通过。
+已执行 `magpie update auto off`，由 Portage 管理升级。旧 Flatpak 已退役。
 如果 Gentoo 或 Gentoo-Zh 出现另一份源码配方，恢复工具跳过本次历史导入；
 同版本补丁不兼容时严格停止，待复查后移除或更新。本基线不锁定日常安装版本。

@@ -47,6 +47,19 @@ def main():
     if '--migration-check' in sys.argv[1:]:
         print('Flatpak VSCodium entry ready; proxy configured: ' + str(bool(proxy)))
         return
+    app_data = home / '.var/app/com.vscodium.codium/data'
+    rtk = home / '.local/bin/rtk'
+    rtk_data = home / '.local/share/rtk'
+    if rtk.is_file() and os.access(rtk, os.X_OK) and rtk_data.is_dir():
+        command_link = app_data / 'cargo/bin/rtk'
+        data_link = app_data / 'rtk'
+        command_link.parent.mkdir(parents=True, exist_ok=True)
+        for link, target in ((command_link, rtk), (data_link, rtk_data)):
+            if not link.exists() and not link.is_symlink():
+                try:
+                    link.symlink_to(target)
+                except FileExistsError:
+                    pass
     command += ['com.vscodium.codium'] + app_args
     os.execvp(command[0], command + sys.argv[1:])
 
