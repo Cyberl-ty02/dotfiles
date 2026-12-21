@@ -36,13 +36,6 @@ if [[ -d ${XDG_CONFIG_HOME:-$HOME/.config}/emacs/bin ]]; then
     export PATH="${XDG_CONFIG_HOME:-$HOME/.config}/emacs/bin:${PATH}"
 fi
 
-if [[ -d ${BUN_INSTALL:-$HOME/.bun}/bin ]]; then
-    case ":$PATH:" in
-        *":${BUN_INSTALL:-$HOME/.bun}/bin:"*) ;;
-        *) export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH" ;;
-    esac
-fi
-
 # Enable a local proxy: proxy [host] [http-port] [socks-port].
 proxy() {
     local proxy_host="${1:-${PROXY_HOST:-127.0.0.1}}"

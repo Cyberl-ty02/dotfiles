@@ -190,46 +190,6 @@ install -m 0755 gentoo_setting/pc/scripts/launch-codium.py "$HOME/.local/bin/cod
 重开、确认无旧路径占用及现用配置引用后，删除旧 `codex-staging`。必要的原始会话、
 配置和数据库备份仍集中保留，现用主目录不受影响。
 
-### Magpie 与 billion-context
-
-宿主使用 Bun 用户级全局安装 `bun install -g billion-context`。`dot_zshrc` 和
-`dot_bashrc` 在 Bun 的 bin 目录存在时加入 PATH，重复加载不会重复添加。
-本机 2026-12-21 验证版本为 0.1.219，实际入口在 `~/.bun/bin/bili`。
-
-Magpie Flatpak 需要能够读取 Bun 的全局包及执行 Node.js。GNOME 49 运行时缺少
-Node.js，宿主 musl Node 也不能直接作为其 glibc 运行时使用。可从
-[Node.js 官方 LTS 发布](https://nodejs.org/en/download) 获取 Linux x64 发行包，
-核对官方 `SHASUMS256.txt` 后，仅将其中的 `bin/node` 安装至 Magpie 私有数据目录。
-当前已验证 Node 24 LTS。先在 Magpie 沙箱内检查 `command -v node`，已有可用
-运行时时可跳过私有 Node 安装。
-
-```sh
-app=local.yetone.Magpie
-bun_home="${BUN_INSTALL:-$HOME/.bun}"
-runtime="$HOME/.var/app/$app/data/bili-runtime/bin"
-flatpak override --user \
-  --filesystem="$bun_home/install/global:ro" \
-  --filesystem="$bun_home/bin:ro" \
-  --env=PATH="/app/bin:/usr/bin:$HOME/.local/bin:$runtime:$bun_home/bin" "$app"
-flatpak run --command=sh "$app" -c 'node --version; bili --version; bili plugin list'
-```
-
-原有 `/app/bin`、`/usr/bin` 优先，Bun 升级直接更新共享的包。待 Magpie 自带
-可用 Node 后，可从 PATH 覆盖中去掉私有 runtime 路径并删除该私有 Node；
-若上游原生支持 Bun 工具发现，也可撤回相应的 PATH 和只读目录覆盖。
-修改覆盖后待活动请求结束，再正常重启 Magpie。2026-12-21 已确认图形界面显示
-billion-context 0.1.219。
-
-Magpie 的 Agents → Codex 使用共享的 `~/.codex`；其资源库中的 billion-context
-页面另有上游支持名单，当前明确排除 Codex。
-[官方实现](https://github.com/yetone/magpie/blob/main/internal/library/bili.go)
-说明 Codex 的 `bili plugin install codex` 只安装 MCP 工具，需要运行中的 bili
-代理，并不会自动压缩 Codex 请求。原装 VSCodium Codex 0.177.4 已在 Magpie
-沙箱通过版本检查。保留原装后端和 Magpie 管理的路由，等待上游支持此集成。
-[billion-context 官方说明](https://github.com/ranxianglei/billion-context)
-另提供 `/bili/` 网关前缀用于显式路由；该方案尚未通过本机 ChatGPT 登录、
-原装扩展及现有会话的端到端验收。
-
 ### Magpie 同步自动选代理
 
 在 Magpie 的代理设置中选 **自动**。本机在

@@ -23,13 +23,6 @@ if [[ -d ${XDG_CONFIG_HOME:-$HOME/.config}/emacs/bin ]]; then
 fi
 
 setopt HIST_IGNORE_ALL_DUPS
-if [[ -d ${BUN_INSTALL:-$HOME/.bun}/bin ]]; then
-  case ":$PATH:" in
-    *":${BUN_INSTALL:-$HOME/.bun}/bin:"*) ;;
-    *) export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH" ;;
-  esac
-fi
-
 bindkey -e
 WORDCHARS=${WORDCHARS//[\/]}
 
