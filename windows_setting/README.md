@@ -121,6 +121,28 @@ Add `-Install` to an import/restore command only when packages should actually
 be installed. Builds without the console launcher can still open a bundle in
 the GUI with `-Action OpenBundle -Path <file>` for review and manual install.
 
+## Magpie and context-mode
+
+Magpie discovers Codex through a `codex` command on `PATH`. The OpenAI ChatGPT
+extension supplies the Codex executable inside its own extension directory, so
+the repository deploys a small `.local\bin\codex.cmd` shim that selects the
+newest installed extension at launch. After applying chezmoi, restart Magpie so
+it rescans the agent command. Verify the result with:
+
+```powershell
+codex --version
+context-mode doctor --agents codex
+```
+
+The Codex configuration and hooks remain managed by `context-mode setup
+--agents codex`. Magpie can manage the native Codex plugin separately, but its
+plugin setup should not be layered over the existing MCP and hook configuration
+without first reviewing the generated diff.
+
+On the audited host, the native `context-mode@context-mode` Codex plugin is
+installed and its four hooks are trusted. `context-mode doctor --agents codex`
+passes after each repair.
+
 After the first deployment, normal synchronization is:
 
 ```powershell
