@@ -1,6 +1,6 @@
 # WSL base: no bootloader/kernel/desktop-service stack.
-app-admin/doas persist
 app-admin/eclean-kernel zstd
+app-admin/sudo-rs system-names -debug -su
 dev-libs/libusb udev
 dev-libs/libxml2 icu
 sys-apps/dbus X

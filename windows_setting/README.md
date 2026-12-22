@@ -225,5 +225,5 @@ current terminal, while remaining independent of a specific Scoop version.
 
 The repository root is also a safe chezmoi source for Gentoo. Its root
 `.chezmoiignore` restricts deployment to portable shell and Doom-related files,
-leaving Portage, `doas.conf`, documentation, and Windows files as explicit
+leaving Portage, documentation, and Windows files as explicit
 system-administration inputs rather than home-directory targets.

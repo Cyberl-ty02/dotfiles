@@ -90,8 +90,34 @@ for path in paths:
                 raise SystemExit(f"{path}:{line_number}: {error}") from error
 PY
 
-echo "Checking doas syntax"
-doas -C "$repo_root/doas_dot_conf"
+echo "Checking PC and WSL privilege policy boundaries"
+for role_name in pc wsl; do
+  world_list="$settings/$role_name/world_packages.txt"
+  if grep -qx 'app-admin/doas' "$world_list"; then
+    echo "error: $role_name must not select retired app-admin/doas; use app-admin/sudo-rs" >&2
+    exit 1
+  fi
+  if ! grep -qx 'app-admin/sudo-rs' "$world_list"; then
+    echo "error: $role_name world list must contain app-admin/sudo-rs" >&2
+    exit 1
+  fi
+done
+if grep -Eq '^app-admin/doas[[:space:]]' \
+  "$settings/pc/portage/package.use/desktop" \
+  "$settings/wsl/portage/package.use/base_system"; then
+  echo "error: obsolete app-admin/doas USE rules remain" >&2
+  exit 1
+fi
+if ! grep -Eq '^app-admin/sudo-rs[[:space:]]+.*system-names' \
+  "$settings/pc/portage/package.use/desktop"; then
+  echo "error: PC sudo-rs USE policy must select system-names" >&2
+  exit 1
+fi
+if ! grep -Eq '^app-admin/sudo-rs[[:space:]]+.*system-names' \
+  "$settings/wsl/portage/package.use/base_system"; then
+  echo "error: WSL sudo-rs USE policy must select system-names" >&2
+  exit 1
+fi
 
 echo "Previewing chezmoi changes (no files are written)"
 # A managed target may have changed since chezmoi last wrote it.  In a

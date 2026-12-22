@@ -1,7 +1,7 @@
 # 条目按包原子 0–9、a–z 升序排列；排序忽略前导版本运算符，同一原子保留覆盖顺序。
 
-# sudo-rs 标准命名；保留 util-linux su 与 OpenDoas 恢复入口。
-app-admin/sudo-rs -debug -su system-names
+# sudo-rs 标准命名；保留 util-linux su 与 Polkit 恢复入口。
+app-admin/sudo-rs system-names -debug -su
 
 # XLibre/SonicDE target: Fcitx daemon uses its X11 backend.
 app-i18n/fcitx:5 -wayland

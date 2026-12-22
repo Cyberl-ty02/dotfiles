@@ -18,3 +18,7 @@ xargs emerge --pretend --verbose --noreplace < gentoo_setting/manifests/core.txt
 
 不要一次盲目安装全部清单。Portage 的 USE、关键字、mask 和仓库选择仍分别
 由 `pc/portage/` 或 `wsl/portage/` 决定。
+
+权限提升工具不放在 `core.txt` 中，以便各角色独立核对：PC 与 WSL 都使用
+各自 world 清单中的 `app-admin/sudo-rs`。OpenDoas 已退役，不再作为新机或
+WSL 的安装选项。

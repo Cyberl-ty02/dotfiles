@@ -1,4 +1,5 @@
 app-admin/chezmoi ~amd64
+app-admin/sudo-rs ~amd64
 app-misc/yazi ~amd64
 app-text/typst ~amd64
 dev-build/xmake ~amd64

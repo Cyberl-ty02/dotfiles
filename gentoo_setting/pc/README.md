@@ -110,9 +110,12 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
 ## 权限管理（PC）
 
 2026-12-22 已通过 Portage 将 sudo-rs 0.2.16 切换为标准 `sudo`、`visudo`、
-`sudoedit`，保留 OpenDoas 与 util-linux `su` 用于恢复。精确候选版本的局部
-测试关键字及 USE 位于 `portage/package.accept_keywords/desktop` 和
-`portage/package.use/desktop`。WSL 尚未实机验收，按原权限路线维护。
+`sudoedit`。在 sudo-rs 与独立 `su` 验收后，PC 已移除 OpenDoas、
+`/etc/doas.conf` 及相关 PAM 配置，当前仅以 sudo-rs 作为日常提权入口；
+util-linux `su` 与 Polkit 保留用于恢复和桌面认证。精确候选版本的局部测试
+关键字及 USE 位于 `portage/package.accept_keywords/desktop` 和
+`portage/package.use/desktop`。WSL 配置也已统一改用 `app-admin/sudo-rs`，
+但尚未在 WSL 实机验收。
 
 新机先建立并实际验证独立 `su` 管理员入口，再安装 sudo-rs。保留配方提供的
 `/etc/sudoers-rs` 与 PAM 默认入口，经管理员审阅后用 `visudo` 添加本地策略：
@@ -141,13 +144,16 @@ root Doom 从受信且 root 所有的仓库副本运行 `sh gentoo_setting/scrip
 未授权 RunAs 用户及清除认证缓存再次通过。完整 sudoers 检查通过，sudo-rs
 及 Sonic Login Manager 的安装文件检查分别为 26/26 和 207/207。
 此前同父进程缓存、跨父进程／TTY 隔离与 310 秒已认证任务均已实测；
-重启后的独立终端也已分别通过 doas 和 util-linux su 的实际 root 会话认证，
+移除前，重启后的独立终端也曾分别通过 doas 和 util-linux su 的实际 root 会话认证，
 Polkit 本机授权正常。2026-12-22 又以 root 所有的固定测试入口从标准 sudo
 一次认证启动实际 Portage 任务，约 325 秒后完成 `app-text/tree-2.2.1`
 源码重装，跨越了五分钟认证缓存；任务结束后的新 `sudo -n` 调用被拒绝。
 任务内的预演失败、超时子进程、重复锁和空间阈值均按预定条件停止，未放宽
-sandbox 或写入全局免密规则。保留原 doas、util-linux su 及私有回退包；
-真实损坏源码／半安装状态的恢复和长期稳定观察仍待后续，退役需单独批准。
+sandbox 或写入全局免密规则。随后按单独批准移除 `app-admin/doas` 与
+`/etc/doas.conf`，确认 `/usr/bin/doas`、`/etc/pam.d/doas` 和 world 条目
+均已消失，`visudo -c -f /etc/sudoers-rs` 通过，util-linux `su`、Polkit 与
+私有回退包保留；原公开模板从当前树移出并保留在 Git 历史。真实损坏源码／
+半安装状态的恢复和长期稳定观察仍待后续。
 
 新内核的 NVIDIA 模块、Wi-Fi、蓝牙控制器和 PipeWire 设备正常枚举。私有
 CUDA 运行环境中的 cuBLAS、cuFFT、cuSOLVER、cuDNN、cuSPARSE、cuRAND、NVML

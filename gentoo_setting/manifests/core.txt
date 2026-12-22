@@ -1,5 +1,4 @@
 app-admin/chezmoi
-app-admin/doas
 app-editors/emacs
 app-eselect/eselect-repository
 app-portage/eix
