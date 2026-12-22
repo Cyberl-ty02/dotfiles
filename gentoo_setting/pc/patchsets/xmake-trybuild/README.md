@@ -80,6 +80,76 @@ xmake 编译并用依赖文件样本运行通过（需要 `scripts/include` 的 
 完整内核、NVIDIA 模块、签名和 initramfs 沿用已验收的联合构建链，
 不为全 xmake 目标重写 Kconfig、递归构建、链接脚本和架构生成规则。
 
+2026-12-22 在已安装 XanMod 7.3.8 的构建树副本中，以 Clang 23.1.6、
+LLD 23.1.6 和 xmake 3.1.3 分别执行同一外部模块的 Kbuild：
+GNU Make 直接调用、xmake 转发和禁用转发的回退均生成 `.ko`，vermagic
+与目标内核一致。模块没有加载，也未替换系统文件。将 `LD=mold` 改为
+2.42.1 时，ThinLTO 对象因缺少插件而链接失败；独立非 LTO 对象的
+`SECTIONS` 链接脚本测试同样被 mold 拒绝，LLD 则通过。LLVMgold 插件
+不能解决该链接脚本兼容问题。
+
+因此当前内核默认保留 Clang／Kbuild／LLD 的 Portage 配方及内核例外。新机
+依照 stage3 原生链路引导，可在安装完成后部署 xmake 转发策略。
+完整内核转发需要验证完整镜像、模块、签名和真实启动；外部模块测试仅证明
+兼容入口可行。
+
+同日实际启动 7.3.10 后，以新内核构建树的独立副本再次进行外部模块测试。
+通过 shell 执行跟踪核实启用策略时进入 `xmake lua`，禁用时直接调用
+GNU Make；两条路径均生成与 7.3.10 匹配的 vermagic 并完成 clean。
+测试模块没有加载或安装，现用内核仍为 Kbuild／LLVM／LLD 正式构建。
+
+同日补充核验 xmake 3.1.3 的 `platform.linux.module` 原生规则：
+它仍调用 GNU Make 构建探测模块以提取编译和链接参数，并在配置阶段
+明确要求 GCC。使用已安装 7.3.8 构建树、`set_toolchains("clang")`
+和 `LLVM=1` 的独立最小模块配置实际返回 `we must use gcc compiler!`
+（退出码 255），未生成模块。不要为了扩大 xmake 覆盖率而引入 GCC
+或绕过此检查。可参考 Android [Kleaf 的内核构建接口](https://android.googlesource.com/kernel/build/+/refs/heads/main-kernel/kleaf/docs/impl.md)，
+由上层工具管理构建目标、底层仍执行 Kbuild。Linux 官方
+[LLVM 构建文档](https://docs.kernel.org/kbuild/llvm.html)支持 Clang/LLD；
+本机上述 mold 链接试验仍未通过，内核继续使用 LLD。
+首次安装仍使用 stage3 原生入口，已装系统若继续试验 xmake，应从保持
+Kbuild 语义的整体转发开始。当前 7.3.10 的安全更新继续使用已验证链路，
+不在正在进行的 Portage 构建中切换执行器。
+
+已为 XanMod 增加独立的实验选择器。工具齐全、没有 Portage 写入进程时，
+从 PC 配置根预览并启用：
+
+```sh
+python3 scripts/configure-portage-xmake.py --kernel
+python3 scripts/configure-portage-xmake.py --kernel --apply
+```
+
+以后 `emerge` 更新和 `emerge -e` 的源码阶段共用同一入口，内核的
+`emake` 目标、LLVM 参数、Kconfig 及签名规则继续由 Gentoo 配方管理。
+`--no-kernel --apply` 可单独恢复 XanMod 的原入口，普通软件继续使用转发。
+工具或 Lua 运行时不可用时，在执行构建前自动回退至原后端；后端已经开始
+执行的编译错误原样传给 Portage。这样可排除问题软件后重新执行，避免在
+已部分执行安装或生成规则的工作目录中自动重复构建。
+
+隔离配置验证了新机部署、启用、保留选择、恢复和删除，以及 Portage
+实际解析 XanMod 与其余核心包的不同选择。默认 FIFO 和管道 jobserver
+递归 Make、禁用转发、缺少 Lua 文件、Lua 初始化错误回退和单次失败退出
+均通过。更新后的转发器使用 7.3.8／7.3.10 构建树副本生成并清理了外部模块，
+vermagic 匹配。
+
+2026-12-22 在独立目录完成一次整核试编。源码为 Linux 7.3.10 加同版
+XanMod、Gentoo 与 CJKTTY 补丁，配置复制自现用内核，仅把模块签名私钥路径
+指向临时测试目录。shell 执行跟踪确认最终目标实际调用
+`/usr/bin/xmake lua .../backend.lua make -C ... all`，再由适配器执行
+Kbuild；工具为 xmake 3.1.3、Clang 23.1.6+libcxx、LLD 23.1.6、ThinLTO，
+未使用 mold。产物包含 `vmlinux`、`arch/x86/boot/bzImage`、`Module.symvers`
+及 6,586 个模块，`modules.order` 与模块数一致。
+
+Kbuild 在普通 `modules` 目标生成未签名的 `.ko`，而本配置的
+`CONFIG_MODULE_SIG_ALL=y` 在 `modules_install` 阶段逐项签名。随后经同一
+Xmake 入口在独立 `INSTALL_MOD_PATH` 执行 `modules_install`，退出码为 0：
+6,586/6,586 个模块具有 vermagic 和签名尾部，`modules.dep` 包含 6,586 条，
+签名使用临时测试证书而非生产密钥。一次性实验包装器的 `status.json` 最终
+记为 `failed` 且错误字段为空，其校验源码未保存，不能据此把包装器结果
+称作干净的全绿通过；内核构建产物、日志和隔离安装已独立核验。该实验
+没有安装到真实系统、没有进行 Secure Boot 签名或 initramfs，更没有启动
+验收，所以 `--kernel` 继续保持 opt-in，不为追求覆盖率切换内核默认后端。
+
 ## Makefile 探测补丁
 
 原 `find_file("[mM]akefile", ...)` 在该版本的本机运行时没有匹配到已有文件，
@@ -137,12 +207,12 @@ python3 scripts/configure-portage-xmake.py --apply
 ```
 
 xmake 仍是可选项。新机没有 xmake 时，Ninja 保持原搜索路径，Make 转发器直接运行
-GNU Make。引导阶段可以跳过部署。以后首次安装 xmake、更新内核或重建 Portage 自身
-时，已有例外依旧使用原入口。有包自行选择其他后端时也保留该选择。
+GNU Make。引导阶段可以跳过部署。首次安装 xmake、重建 Portage 自身或未启用
+实验选择器的内核更新，均使用原入口。有包自行选择其他后端时也保留该选择。
 
 本地 bashrc 只在编译、测试和安装阶段启用 PATH 入口，兼容脚本保留命令参数和退出码。
-若系统已有自定义 bashrc，部署脚本会停在预检，须先检查并合并其内容。带管道
-jobserver 的 GNU Make 仍绕开 Lua 转发。出现构建错误时保留原始错误与日志。
+若系统已有自定义 bashrc，部署脚本会停在预检，须先检查并合并其内容。带
+jobserver 的递归 GNU Make 仍绕开 Lua 转发。出现构建错误时保留原始错误与日志。
 
 移除策略使用 `python3 scripts/configure-portage-xmake.py --remove --apply`。
 从旧版迁移时要单独撤销历史 Ninja eclass 补丁。先严格检查反向应用，若文件已经

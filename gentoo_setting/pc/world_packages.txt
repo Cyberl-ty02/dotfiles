@@ -1,6 +1,7 @@
 app-admin/chezmoi
 app-admin/doas
 app-admin/eclean-kernel
+app-admin/sudo-rs
 app-admin/sysklogd
 app-antivirus/clamav
 app-antivirus/clamtk

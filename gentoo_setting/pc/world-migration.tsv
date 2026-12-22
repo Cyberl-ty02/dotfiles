@@ -2,6 +2,7 @@
 app-admin/chezmoi	原生已装	app-admin/chezmoi-2.74.1	安装已核对；运行及旧数据按迁移验收范围检查
 app-admin/doas	原生已装	app-admin/doas-6.8.2	安装已核对；运行及旧数据按迁移验收范围检查
 app-admin/eclean-kernel	原生已装	app-admin/eclean-kernel-2.99.10	安装已核对；运行及旧数据按迁移验收范围检查
+app-admin/sudo-rs	原生已装	app-admin/sudo-rs-0.2.16	标准命名、PAM、重启和约325秒 Portage 任务通过；保留 OpenDoas、util-linux su 作恢复
 app-admin/sysklogd	原生已装	app-admin/sysklogd-2.7.2	安装已核对；运行及旧数据按迁移验收范围检查
 app-antivirus/clamav	原生已装	app-antivirus/clamav-1.5.3	正式病毒库已更新，真机干净样本／EICAR 正负测试通过，临时样本已删除
 app-antivirus/clamtk	原生已装	app-antivirus/clamtk-6.18-r2	安装已核对；运行及旧数据按迁移验收范围检查

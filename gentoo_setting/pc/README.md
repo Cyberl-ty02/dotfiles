@@ -83,6 +83,15 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
   xmake 的 LLVM 项目模板与 Makefile 转接修复见 [xmake 补丁组](patchsets/xmake-trybuild/)。
   本机兼容策略已启用；QtSerialPort 的真实 Portage 暂存 A/B 与两项上游测试、
   tree 的 Make 暂存构建及运行通过。不等同于整个 world 验收，也未证明提速／省空间。
+  XanMod 提供 `configure-portage-xmake.py --kernel --apply` 实验入口；
+  安装及升级前先验证工具可用性，工具缺失时在构建前回退原构建器。
+  2026-12-22 已在独立目录通过该入口完成 `7.3.10-musl-x64v3` 的完整
+  `bzImage`／`vmlinux` 和 6,586 个模块编译；经同一入口隔离执行
+  `modules_install` 后，6,586 个候选的 vermagic、模块签名尾标和 depmod
+  全部通过。一次性实验包装器把状态写为 `failed` 且错误为空，因此不把它
+  记作干净的包装全绿；产物和隔离安装已独立核验，未启用当前系统的内核
+  转发选择器，也未做 Secure Boot 签名或真实启动。首次新机安装仍按
+  stage3 的原生 Kbuild 配方引导。
 - 日常 emerge 优先复用本机 binpkg，并检查 USE／依赖变化；不默认启用 ccache。
   新补丁及工具链／编译参数变更后的重建显式使用 `--usepkg=n`，不能假定旧包
   自动感知源码补丁或编译参数。普通更新先预演 `--update --deep --newuse @world`，
@@ -97,6 +106,55 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
   手工解包替换现用 JDK 或新增一套 overlay；切换时同时调整 JVM mask、Maven／IDE 和
   Flatpak glibc 运行时边界。Maven 3.10 起要求 JDK 27，因此目前暂缓
   `dev-java/maven-bin-3.10` 以上版本，继续使用仍在维护的 Maven 3.9 slot。
+
+## 权限管理（PC）
+
+2026-12-22 已通过 Portage 将 sudo-rs 0.2.16 切换为标准 `sudo`、`visudo`、
+`sudoedit`，保留 OpenDoas 与 util-linux `su` 用于恢复。精确候选版本的局部
+测试关键字及 USE 位于 `portage/package.accept_keywords/desktop` 和
+`portage/package.use/desktop`。WSL 尚未实机验收，按原权限路线维护。
+
+新机先建立并实际验证独立 `su` 管理员入口，再安装 sudo-rs。保留配方提供的
+`/etc/sudoers-rs` 与 PAM 默认入口，经管理员审阅后用 `visudo` 添加本地策略：
+
+```sudoers
+Defaults timestamp_timeout=5
+Defaults timestamp_type=ppid
+Defaults use_pty
+%wheel ALL=(root) ALL
+```
+
+`secure_path` 亦应由 root 根据实际系统安全目录及已安装 LLVM 槽生成。
+使用 `/etc/sudoers.d/20-local-policy`（root:root、0440），验证完整主文件和
+所有包含项，确认 wheel 成员及既有授权相符。通过 `visudo -c -f /etc/sudoers-rs`
+检查后再测试 PAM、`sudo -v`、同父进程 `sudo -n`、跨进程拒绝和 `sudo -K`。
+不将电源、eix-sync 或任意维护命令迁入免密规则；eix 的 locale 由
+`/etc/eix-sync.conf` 的原有 `!! export LC_ALL=C.UTF-8` 钩子处理。
+
+普通 Codex 与桌面进程以用户身份运行。长时间维护可一次本机认证启动已审查的
+完整任务，五分钟缓存到期不结束已启动任务；新权限调用需重新认证。
+root Doom 从受信且 root 所有的仓库副本运行 `sh gentoo_setting/scripts/deploy-doom.sh --root`。
+
+2026-12-22 联合重启后，实际运行 XanMod `7.3.10-musl-x64v3`，Secure Boot 与
+模块签名强制均生效。原生 SonicDE 会话的 securebits 恢复为 0；标准 `sudo`
+的 PAM 认证、同父进程非交互 root 命令、`sudoedit`、指定 root 组、拒绝
+未授权 RunAs 用户及清除认证缓存再次通过。完整 sudoers 检查通过，sudo-rs
+及 Sonic Login Manager 的安装文件检查分别为 26/26 和 207/207。
+此前同父进程缓存、跨父进程／TTY 隔离与 310 秒已认证任务均已实测；
+重启后的独立终端也已分别通过 doas 和 util-linux su 的实际 root 会话认证，
+Polkit 本机授权正常。2026-12-22 又以 root 所有的固定测试入口从标准 sudo
+一次认证启动实际 Portage 任务，约 325 秒后完成 `app-text/tree-2.2.1`
+源码重装，跨越了五分钟认证缓存；任务结束后的新 `sudo -n` 调用被拒绝。
+任务内的预演失败、超时子进程、重复锁和空间阈值均按预定条件停止，未放宽
+sandbox 或写入全局免密规则。保留原 doas、util-linux su 及私有回退包；
+真实损坏源码／半安装状态的恢复和长期稳定观察仍待后续，退役需单独批准。
+
+新内核的 NVIDIA 模块、Wi-Fi、蓝牙控制器和 PipeWire 设备正常枚举。私有
+CUDA 运行环境中的 cuBLAS、cuFFT、cuSOLVER、cuDNN、cuSPARSE、cuRAND、NVML
+及设备结果回读通过。蓝牙鼠标交互、实际声音输出与休眠唤醒仍需日常使用确认。
+重启后的 ESP 与模块树只有 7.3.10，不能把已失效的 7.3.8 菜单作为可用回退；
+已备份启动配置并移除失效菜单，当前内核和 initramfs 摘要不变。
+保留现有 root／HOME 两份快照及独立恢复资料。
 
 ## SonicDE 替代与常规更新
 

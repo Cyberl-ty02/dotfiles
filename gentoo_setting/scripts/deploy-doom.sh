@@ -26,11 +26,32 @@ if [ -z "${EMACS:-}" ] && command -v neomacs >/dev/null 2>&1; then
   export EMACS
 fi
 
-if "$target_root" && [ "$(id -u)" -ne 0 ]; then
-  if "$upgrade"; then
-    exec doas "$0" --root --upgrade
+if "$target_root"; then
+  if [ "$(id -u)" -ne 0 ]; then
+    echo "Run --root from an authenticated root session using a root-owned repository copy." >&2
+    exit 1
   fi
-  exec doas "$0" --root
+
+  # Root must only execute and read configuration from a trusted checkout.
+  for file in "$repo_root" "$repo_root/gentoo_setting" "$repo_root/gentoo_setting/scripts" \
+              "$repo_root/gentoo_setting/scripts/deploy-doom.sh" "$doom_source" \
+              "$doom_source/config.el" "$doom_source/custom.el" "$doom_source/init.el" \
+              "$doom_source/packages.el" "$doom_source/README.md"; do
+    if [ -L "$file" ] || [ "$(stat -c %u -- "$file")" != 0 ] || \
+       [ -n "$(find "$file" -maxdepth 0 -perm /022 -print)" ]; then
+      echo "Unsafe root deployment source: $file" >&2
+      exit 1
+    fi
+  done
+  parent="$repo_root"
+  while [ "$parent" != / ]; do
+    if [ "$(stat -c %u -- "$parent")" != 0 ] || \
+       [ -n "$(find "$parent" -maxdepth 0 -perm /022 -print)" ]; then
+      echo "Unsafe root checkout parent: $parent" >&2
+      exit 1
+    fi
+    parent=$(dirname -- "$parent")
+  done
 fi
 
 if "$target_root"; then
