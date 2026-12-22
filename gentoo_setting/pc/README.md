@@ -271,6 +271,20 @@ Qt 6.12.1 中文离屏绘制、VLC、Konsole、Sonic Win、Dolphin 版本入口�
 登录服务运行、网络连通正常；实际重新登录、锁屏解锁、影音及输入交互仍待验收。
 保留本轮回退包及既有 root／HOME 快照，根可用约 33 GiB。
 
+2026-12-22 五仓同步及补丁恢复通过，SonicDE／XLibre 上游提交未变，
+继续保留现有 KDE 实现和兼容包。KPlotting 6.32.0 的 ECM 依赖以及
+Telegram 7.5.3 的 Abseil 关键字限制仍未解除，沿用核心组件升级门控。
+普通更新全部完成 40 项（33 升级、4 新装、3 重建），包括 Fcitx 5.1.23、
+OpenCC 1.4.2、uv 0.13.9、util-linux 2.42.4，以及 librime、NetworkManager、
+Krita 的依赖联动重建。管理员 VDB 与 `qcheck -P` 文件检查通过，配置保护无待合并文件；
+保留库重建、受限 world 和 depclean 预演均为零项。系统与用户 Flatpak 更新回查为空，
+WPS 365 更新至 12.1.2.29183_807310，NVIDIA GL 扩展保持与宿主驱动匹配。
+Fcitx、OpenCC、uv、fd、Konsole、KTorrent 和 Dragonwell Standard 21 版本入口通过，
+网络连通和登录服务正常；Krita 使用独立临时配置经 XCB 检查版本通过，
+offscreen 检查遇到 X11 错误，实际绘图及桌面重新登录仍待使用验收。
+保留本轮升级前的一对 root／HOME 只读快照，上一轮快照已完成回收；
+源码缓存无过期候选，旧 uv 二进制包留作回退。根可用约 33 GiB，ESP 可用约 883 MiB。
+
 ### 系统信息查询工具
 
 系统信息中心的部分页面使用可选命令；安装桌面本体不一定安装这些工具。
