@@ -453,7 +453,7 @@ initramfs。6,590 个模块签名尾部、五个 NVIDIA 模块 CMS 签名和 ver
 内核 Secure Boot 签名均通过；暂存 initramfs 含 NVMe、Intel 无线、
 i915、r8169 与 NVIDIA 驱动及 201 个固件文件，USB 蓝牙仍按设计由真实根
 加载。新内核、initramfs、System.map 与 config 已逐字节发布到 1GiB ESP，
-rEFInd 同时保留 7.3.8 和 7.2.14 独立入口。当前启动仍为 7.2.14；
+rEFInd 同时保留 7.3.8 和 7.2.14 独立入口。当时启动仍为 7.2.14；
 只有下一次计划内重启后实际核验 Secure Boot、显卡、Wi-Fi、蓝牙、音频和
 CUDA 成功，才可把 7.3.8 记为运行时通过。
 
@@ -501,7 +501,10 @@ Make／Ninja、无编译阶段和二进制包；源码构建通过不代替运�
 
 ## 当前验收边界
 
-普通软件更新及保留库重建已通过，SonicDE 6.8.2／Qt 6.11.3 已真机启动。
+2026-12-22 联合重启后的当前真机基线为 XanMod `7.3.10-musl-x64v3`、
+LLVM／Clang／LLD／LLDB 23.1.6、SonicDE 6.8.2／Qt 6.12.1 与
+sudo-rs 0.2.16；LLVM 22 只作为兼容槽保留。普通软件更新及保留库重建已通过，
+Qt 6.11.3 是 2026-11-30 前期批次的历史验收基线，不再代表当前桌面版本。
 字体、Neomacs、Codex／VSCodium、独立 root Zsh 与 VSCodium 原生 Zsh 入口已验证。
 `scripts/configure-root-zsh.py` 默认识别调用者；root／chroot 直接调用时显式传入
 `--user` 指定源账户，不假定新机器沿用本机用户名。

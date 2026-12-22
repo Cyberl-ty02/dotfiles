@@ -47,18 +47,21 @@ xmake run
 xmake project -k compile_commands
 ```
 
-本机 Clang 22／libc++／musl 的 C++20 vector/accumulate 编译、ThinLTO＋mold
-链接、执行结果和编译数据库生成通过。xmake 不自动等价继承 `/etc/portage/make.conf`，
+最小 C++ 模板的初次验收基线为 Clang 22／libc++／musl，C++20 vector/accumulate
+编译、ThinLTO＋mold 链接、执行结果和编译数据库生成通过；当前默认工具链已升到
+LLVM 23.1.6，后续专项应重新确认所用编译器，不能把早期模板结果自动外推到全部项目。
+xmake 不自动等价继承 `/etc/portage/make.conf`，
 故模板显式选择工具链和链接选项；不默认启用编译缓存，不为新机器硬编码本机 CPU。
 这只是最小 C++ 项目验证，不代表 Qt、CUDA、全部 Portage 包已改用原生 xmake。
 
 ## Qt、CMake 与内核的实际边界
 
-本机 Qt 6.11.3 的原生 xmake 控制台项目通过：`add_rules("qt.console")`、
+专项验收基线为 Qt 6.11.3，原生 xmake 控制台项目通过：`add_rules("qt.console")`、
 `add_frameworks("QtCore")`，把含 `Q_OBJECT` 的头文件也加入 `add_files`，
 xmake 直接调用 moc，编译生成代码并链接 QtCore；元对象类名与 QString 输出正确。
-编译链接同样使用 Clang／libc++／ThinLTO／mold。这证明 Qt 应用可以原生使用
-xmake，不表示已将 Qt 框架或 SonicDE 自身的构建系统迁移。
+编译链接使用当时的 Clang／libc++／ThinLTO／mold。桌面后来升级到 Qt 6.12.1，
+并未因此自动等同于重新执行过这项 Qt／xmake 专项验证。这证明该基线下的 Qt 应用
+可以原生使用 xmake，不表示已将 Qt 框架或 SonicDE 自身的构建系统迁移。
 [Qt 官方构建说明](https://doc.qt.io/qt-6/qt6-buildsystem.html)仍使用 CMake。
 
 已有 CMake 项目可在自己的源码目录使用：
