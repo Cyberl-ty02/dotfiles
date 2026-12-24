@@ -82,6 +82,26 @@ ThinLTO 程序能编译运行时优先 mold；缺失或测试失败时验证 LLD
 预览、应用即可恢复 mold，仓库的默认模板仍保持 mold。
 Locale、可选 xmake 入口、Flatpak、签名与最后的软件预演按博客对应小节执行。
 
+2026-12-25 已验证官方 `stage3-amd64-musl-llvm-openrc-20261115T170104Z` 的
+归档及 DIGESTS 签名、SHA512 和 BLAKE2B，在隔离 chroot 内使用五仓的只读
+核验基线完成 39 项实际引导安装（含 Git 2.56.1、LLVM／LLVMgold 22、mold 2.42.1）
+及 PC 配置部署，CHOST、ELIBC、LD 分别为 `x86_64-pc-linux-musl`、`musl`、`ld.mold`。
+
+干净根的初次预演确认 GLib／HarfBuzz／Pillow 依赖环；安装基础软件前可临时使用
+`dev-python/pillow -truetype`，安装后移除此规则并恢复完整 Pillow。完整清单应使用
+`--update --deep --newuse`，以允许 LLVMgold 从引导槽 22 升级至 23。当前仓库已
+删除 KPlotting 6.31.0 配方，6.32.0 需要受门控的 ECM；新机若选择 KTorrent，
+可暂以 `net-p2p/ktorrent -stats` 关闭可选统计插件，待协调版本可用后恢复。
+已有 KPlotting 6.31.0 的工作机继续使用原功能。
+
+以上临时 USE 规则只在新机 VDB、配置的用户级隔离副本中复验。
+基础 world、SonicDE/XLibre 桌面和完整 PC manifest 的补充预演均返回 0，
+目标根分别计划 365、891、1241 项；替代根解析还分别列出 5、11、14 项宿主
+构建依赖。目标没有原生 GCC／systemd，选择 LLVMgold 23、libgcc 23.1.6；
+完整清单继续选择 Dragonwell 21、Telegram 7.4.7。更新的 libgcc／libunwind
+和 Telegram／Abseil 仍按原门控保留。除上述 39 项引导外，尚未实际合并
+完整软件清单或完成新机真实启动、硬件与桌面交互验收。
+
 Flatpak 主包以 `scripts/flatpak-apps.txt` 为唯一清单；不要把 Flatpak runtime
 误当作原生 Portage 依赖，两者管理范围不同。Flatpak 下载和系统配置可以在 chroot
 准备，桌面登录、密钥环、音视频与硬件功能必须在真实会话中验收。
@@ -394,8 +414,13 @@ depclean 预演均无待处理项。继续保留现有核心组件门控；KPlot
 20260107.1。本次 SonicDE／XLibre 提交未变，也未出现 Ark、Filelight、
 Gwenview、KWalletManager、Yakuake 或 Discover 的完整 SonicDE 替代。
 当前 world 清单与实机一致，登录服务和 Konsole／Dolphin 版本入口通过。
+原 `org.kde.plasma.mediacontroller.so` 由 `sonicde-base/sonic-workspace` 提供，
+在 Qt 6.12.1 的独立 `QPluginLoader` 进程中实际加载成功；真实任务栏交互仍待用户验收。
 WPS 365 通过 Flatpak 更新至同版发行的新提交 `e6fe25bcc653`；
 空的用户级 Flatpak 安装已移除重复 Flathub 远端，并回收无引用对象。
+已确认本轮回退快照只读且未发现旧快照的挂载或引导引用，回收上一对 root／HOME
+快照并等待 Btrfs 完成删除；当前保留本轮回退快照。旧 binpkg 和 distfiles
+清理检查无候选，已验收的隔离安装根、临时挂载与构建进程均已退役。
 
 ### 系统信息查询工具
 

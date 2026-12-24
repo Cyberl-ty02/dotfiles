@@ -246,6 +246,11 @@ hooks 注册和试运行、skills 检查；实际会话的 hook-seen 复查也�
 原生 Magpie 官方 Web 界面的
 `GET /api/library/ctxmode` 返回 Codex 已启用、版本 2.2.23、Node 26.13.1
 满足最低版本要求。`billion-context` 已卸载，Bun 全局仅保留 context-mode。
+2026-12-25 原生 Magpie 0.1.7041 网关及 RTK 1.4.0 复查通过；
+Codex 插件和 Bun 全局 CLI 均更新至 context-mode 2.2.24。
+插件更新后 Codex 会重新要求信任改动的 hooks，官方 `context-mode setup --agents codex`
+可重新确认四项 hook 的状态。本次 setup、doctor、MCP、hook-runs 与 hook-seen 均通过；
+MCP 版本联网检查超时，已另经本机代理核对 npm registry 与官方 Git 标签。
 
 VSCodium 的 Flatpak 启动包装器会把 `$XDG_DATA_HOME/node/bin` 加入 PATH。
 context-mode 的 MCP 与四个 hooks（SessionStart、UserPromptSubmit、PreToolUse、
