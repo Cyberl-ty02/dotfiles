@@ -28,8 +28,21 @@ WSL 保持独立配置；旧 glibc PC 配置不再并行维护，可从 Git 历�
 不把 glibc JDK／应用库加入宿主搜索路径。所有 JVM 均使用 **Dragonwell Standard 21**，
 需要 glibc 的应用使用独立私有运行库或 Flatpak；不回退到捆绑的 JDK 25。
 
-从 LiveCD 将配置仓库放进目标根的 `/root/dotfiles`。进入 chroot、初始化主树和安装
-Git 后，在仓库根执行以下命令。带 `--apply` 才会写入，写入前会备份目标 `/etc/portage`。
+从 LiveCD 将配置仓库放进目标根的 `/root/dotfiles`。进入 chroot、初始化主树后，
+先用 stage3 的构建设置引导 Git。2026-12-25 的干净 musl LLVM stage3 预演中，
+Git 默认的 `rust` USE 会提前引入 Rust-bin 和 GCC。首次安装可使用独立临时规则：
+
+```sh
+install -d /etc/portage/package.use
+printf '%s\n' 'dev-vcs/git -rust' > /etc/portage/package.use/newroot-bootstrap
+emerge --pretend --verbose --autounmask=n \
+  dev-vcs/git app-eselect/eselect-repository app-portage/portage-utils
+emerge --ask --oneshot --autounmask=n \
+  dev-vcs/git app-eselect/eselect-repository app-portage/portage-utils
+```
+
+确认初次引导的依赖图未引入 GCC、Rust-bin 或 systemd 后再安装。在仓库根执行
+以下命令。带 `--apply` 才会写入，写入前会备份目标 `/etc/portage`。
 
 ```sh
 python3 gentoo_setting/scripts/deploy-portage.py musl repos
@@ -41,16 +54,32 @@ python3 scripts/restore-repository-patches.py --apply
 ```
 
 仓库配方补丁预检通过后，先在 stage3 原配置下装好 curl、mold 与同槽 LLVMgold。
+按当前 Clang 主版本选择 LLVMgold，避免首次安装提前切换整套 LLVM：
+
+```sh
+printf '%s\n' 'llvm-core/llvm binutils-plugin' >> /etc/portage/package.use/newroot-bootstrap
+clang_major=$(clang -dumpversion | cut -d. -f1)
+emerge --pretend --verbose --autounmask=n \
+  net-misc/curl sys-devel/mold "=llvm-core/llvmgold-${clang_major}"
+emerge --ask --oneshot --autounmask=n \
+  net-misc/curl sys-devel/mold "=llvm-core/llvmgold-${clang_major}"
+```
+
 按硬件检查 `portage/make.conf`、签名路径和包级规则，再执行：
 
 ```sh
 # 仍在 gentoo_setting/pc 内
 python3 ../scripts/deploy-portage.py musl config
 python3 ../scripts/deploy-portage.py musl config --apply
+rm -f /etc/portage/package.use/newroot-bootstrap
 ```
 
 `repos` 只登记 overlay，保留目标主树的同步方式。 `config` 部署构建配置与已登记的
 Portage 用户补丁；保持补丁的包级或版本边界。配方补丁和源码补丁分别处理。
+PC 的 `config` 预览和应用均检查实际链接器：mold 和当前 Clang 槽的 LLVMgold 可用且
+ThinLTO 程序能编译运行时优先 mold；缺失或测试失败时验证 LLD，并将目标
+`DEFAULT_LINKER` 设为 `lld`。两个入口都无法运行时停止部署。日后装齐工具后重新
+预览、应用即可恢复 mold，仓库的默认模板仍保持 mold。
 Locale、可选 xmake 入口、Flatpak、签名与最后的软件预演按博客对应小节执行。
 
 Flatpak 主包以 `scripts/flatpak-apps.txt` 为唯一清单；不要把 Flatpak runtime
@@ -62,6 +91,13 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
 
 - Clang／libc++、全局 ThinLTO 与 mold 保持；不默认全局 `~amd64` 或编译缓存。
   内核使用 LLD，GNU-EFI／rEFInd 保留 BFD 例外。
+- 2026-12-25 隔离测试 mimalloc 3.4.5 和 mold 2.42.1 的可选系统分配器：
+  以通用 `-march=x86-64`、Clang/musl 和 `MI_OPT_ARCH=OFF` 构建，
+  mimalloc 六项测试及 mold 八项共享库、TLS、归档等测试通过；普通 mold、
+  mimalloc mold、LLD 的 C/C++ ThinLTO 程序均可运行。相同 697 个对象的三轮
+  链接对照未形成可推广的性能结论。现阶段保留默认分配器，仅在明确验收后按包
+  启用 `sys-devel/mold mimalloc`；不设置全局 `LD_PRELOAD`。
+  实测原生 x86-64 通用指令集构建通过，其他 CPU 架构仍需对应实机验证。
 - LLVM／Clang／LLD／LLDB 23.1.6 已作为宿主默认工具链安装，并用 libc++、ThinLTO
   和 mold 完成编译运行检查；LLVM 22 保留兼容槽。Mesa CLC、Eigen、Firefox 与
   uutils 继续显式使用 22；`mesa_clc` 当前只支持 LLVM 18–22，其共享
@@ -187,6 +223,8 @@ musl 宿主构建脚本修复仍独立预检。Bun／FlClash 私有运行时和 
 及20GiB根分区余量。当前运行的桌面进程不强制关闭，重新登录验收另行记录。
 
 常规入口 `../scripts/upgrade-sonicde.sh` 默认只执行 `desktop`，不再默认更新图形栈。
+只同步和恢复仓库时使用 `sync`，该模式完成快照、备份、补丁恢复、新闻及配置保护
+检查后退出，便于单独审核后续安装计划。
 它在同步前分别保存 root／home 只读快照、`/etc/portage`、五个仓库的 HEAD、二进制
 差异和未跟踪文件，并在无仓库嵌套子卷的根快照之外独立保全仓库差异。日常同步不会
 把配置仓库中的 `/etc/portage` 整树复制到活动配置；策略变更仍走
@@ -348,6 +386,16 @@ Fcitx、OpenCC、uv、fd、Konsole、KTorrent 和 Dragonwell Standard 21 版本�
 offscreen 检查遇到 X11 错误，实际绘图及桌面重新登录仍待使用验收。
 保留本轮升级前的一对 root／HOME 只读快照，上一轮快照已完成回收；
 源码缓存无过期候选，旧 uv 二进制包留作回退。根可用约 33 GiB，ESP 可用约 883 MiB。
+
+2026-12-25 五仓同步及补丁恢复通过，独立从源码升级 libsecret 0.21.8.2-r2，
+`qcheck -P` 的 246 个文件全部通过。配置保护、保留库重建、受限 world 和
+depclean 预演均无待处理项。继续保留现有核心组件门控；KPlotting 6.32.0
+仍需与 SonicDE ECM 协调，Telegram 7.5.4 仍依赖受关键字限制的 Abseil
+20260107.1。本次 SonicDE／XLibre 提交未变，也未出现 Ark、Filelight、
+Gwenview、KWalletManager、Yakuake 或 Discover 的完整 SonicDE 替代。
+当前 world 清单与实机一致，登录服务和 Konsole／Dolphin 版本入口通过。
+WPS 365 通过 Flatpak 更新至同版发行的新提交 `e6fe25bcc653`；
+空的用户级 Flatpak 安装已移除重复 Flathub 远端，并回收无引用对象。
 
 ### 系统信息查询工具
 

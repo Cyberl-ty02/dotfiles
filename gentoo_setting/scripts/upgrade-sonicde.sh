@@ -83,8 +83,8 @@ case "$mode" in
     printf 'Plan saved to %s\n' "$plan_file"
     exit 0
     ;;
-  all|desktop|graphics) ;;
-  *) echo 'Usage: upgrade-sonicde.sh [desktop|graphics|all|--plan [CONFIG_ROOT]|--check-plan FILE]' >&2; exit 2 ;;
+  all|desktop|graphics|sync) ;;
+  *) echo 'Usage: upgrade-sonicde.sh [desktop|graphics|all|sync|--plan [CONFIG_ROOT]|--check-plan FILE]' >&2; exit 2 ;;
 esac
 
 if (( EUID != 0 )); then
@@ -209,6 +209,10 @@ PY
   python3 "$repo_root/gentoo_setting/pc/scripts/restore-repository-patches.py" --apply
   list_news
   config_updates
+  if [[ "$mode" == sync ]]; then
+    printf 'Repositories synchronized and patches restored. Review the upgrade plan before installing.\nBackup: %s\nLogs: %s\n' "$backup" "$log_dir"
+    exit 0
+  fi
   run_stage desktop "$boot_exclude $graphics_exclude $sensitive_exclude"
   # Both desktop targets were included in the plan. Keep the user's world choices.
   emerge --oneshot --autounmask=n --keep-going=n --exclude="$boot_exclude $graphics_exclude $sensitive_exclude" @preserved-rebuild

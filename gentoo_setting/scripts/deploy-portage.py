@@ -83,7 +83,7 @@ def overlay_plan(source):
     return {dest: fragment}
 
 
-def config_plan(source, route):
+def config_plan(source, route, linker="mold"):
     plan = {}
     for path in sorted(source.rglob("*")):
         if not path.is_file():
@@ -92,7 +92,13 @@ def config_plan(source, route):
         if relative.parts[0].startswith("package.") or relative.parts[0] in {
             "make.conf", "binrepos.conf", "env", "patches", "profile", "sets"
         }:
-            plan[PORTAGE / relative] = path.read_bytes()
+            content = path.read_bytes()
+            if route == "musl" and relative == Path("make.conf") and linker == "lld":
+                default = b'DEFAULT_LINKER="mold"'
+                if content.count(default) != 1:
+                    raise ValueError("Review the DEFAULT_LINKER setting in the PC make.conf.")
+                content = content.replace(default, b'DEFAULT_LINKER="lld"')
+            plan[PORTAGE / relative] = content
     if route == "musl":
         for group, selector in SOURCE_PATCHES.items():
             patches = sorted((SETTINGS / "pc/patchsets" / group / "source").glob("*.patch"))
@@ -103,23 +109,45 @@ def config_plan(source, route):
     return plan
 
 
-def verify_toolchain(route):
-    commands = ["clang", "ld.lld", "ld.mold"]
-    if route == "musl":
-        commands.append("curl")
-    for command in commands:
-        if not shutil.which(command):
-            raise ValueError(f"Install {command} with the original stage settings first.")
-    if subprocess.run(["portageq", "has_version", "/", "llvm-core/llvmgold"]).returncode:
-        raise ValueError("Install LLVMgold for the selected LLVM slot first.")
-    flags = ["-flto=thin", "-fuse-ld=mold"]
+def probe_linker(route, linker):
+    flags = ["-flto=thin", f"-fuse-ld={linker}"]
     if route == "musl":
         flags.append("-Wl,--plugin-opt=jobs=2")
     with TemporaryDirectory(prefix="portage-link-test-") as work:
+        executable = str(Path(work) / "test")
         subprocess.run(
-            ["clang", *flags, "-x", "c", "-", "-o", str(Path(work) / "test")],
+            ["clang", *flags, "-x", "c", "-", "-o", executable],
             input="int main(void) { return 0; }\n", text=True, check=True
         )
+        if route == "musl":
+            subprocess.run([executable], check=True)
+
+
+def verify_toolchain(route):
+    commands = ["clang", "ld.lld"]
+    commands += ["curl"] if route == "musl" else ["ld.mold"]
+    for command in commands:
+        if not shutil.which(command):
+            raise ValueError(f"Install {command} with the original stage settings first.")
+    if route != "musl":
+        if subprocess.run(["portageq", "has_version", "/", "llvm-core/llvmgold"]).returncode:
+            raise ValueError("Install LLVMgold for the selected LLVM slot first.")
+        probe_linker(route, "mold")
+        return "mold"
+
+    major = subprocess.check_output(["clang", "-dumpversion"], text=True).strip().split(".")[0]
+    if shutil.which("ld.mold") and not subprocess.run(
+        ["portageq", "has_version", "/", f"=llvm-core/llvmgold-{major}"]
+    ).returncode:
+        try:
+            probe_linker(route, "mold")
+            return "mold"
+        except (OSError, subprocess.CalledProcessError):
+            print("mold ThinLTO probe failed; checking LLD instead.")
+    else:
+        print("mold or matching LLVMgold is unavailable; checking LLD instead.")
+    probe_linker(route, "lld")
+    return "lld"
 
 
 def review(plan, stage):
@@ -162,7 +190,10 @@ def main():
         if args.stage == "repos":
             changes = review(overlay_plan(source), args.stage)
         else:
-            changes = review(config_plan(source, args.route), args.stage)
+            linker = verify_toolchain(args.route) if args.route == "musl" else "mold"
+            if args.route == "musl":
+                print(f"Selected Portage linker: {linker}")
+            changes = review(config_plan(source, args.route, linker), args.stage)
         for path in changes:
             print(f"{'Replace' if path.exists() else 'Create'} {path}")
         if not changes:
@@ -170,7 +201,7 @@ def main():
         elif args.apply:
             if os.geteuid() != 0:
                 raise ValueError("Run --apply as root inside the target.")
-            if args.stage == "config":
+            if args.stage == "config" and args.route != "musl":
                 verify_toolchain(args.route)
             backup = Path(mkdtemp(prefix="portage-before-", dir="/root"))
             shutil.copytree(PORTAGE, backup / "portage", symlinks=True)
