@@ -215,7 +215,7 @@ Linux 的 `private_dot_local/bin/executable_codex` 对应 Windows 的
 原生 Magpie `ls` 已识别 Codex 和 VSCodium；使用共享 `~/.codex`，
 保留扩展自带后端。
 
-### context-mode、Bun 与 VSCodium Node
+### context-mode、pnpm 与 VSCodium Node
 
 Magpie 的 Codex context-mode 开关首次启用时会调用 Codex 自己的
 `codex plugin marketplace add mksglu/context-mode` 与
@@ -228,13 +228,15 @@ VSCodium 启动器 `gentoo_setting/pc/scripts/launch-codium.py` 在目标路径�
 `~/.local/bin/rtk` 与 `~/.local/share/rtk` 的符号链接。宿主和编辑器使用同一份
 RTK 二进制及统计数据，已有文件或链接会保留。
 
-用户级 CLI 统一使用 Bun 安装和更新。`dot_zshrc`、`dot_bashrc` 在 Bun
-全局命令目录存在时将其加入 PATH，同时提供 `~/.local/bin` 的 RTK 与
-Codex 扩展入口，重复加载不会新增相同目录。
+用户级 CLI 统一使用 pnpm 安装和更新。`dot_config/pnpm/config.yaml.tmpl`
+将 `globalBinDir` 指向 `~/.local/bin`；`dot_zshrc`、`dot_bashrc` 已在目录存在时
+将其加入 PATH，也提供 RTK 与 Codex 扩展入口，重复加载不会新增相同目录。
+Bun 全局命令目录的 PATH 暂时保留，待在另一线程确认博客工具链可退役 Bun 后
+再移除。
 
 ```sh
-bun install -g context-mode
-context-mode setup --agents codex
+pnpm add --global context-mode
+context-mode setup --yes --agents codex
 context-mode doctor --agents codex
 ```
 
@@ -251,6 +253,11 @@ Codex 插件和 Bun 全局 CLI 均更新至 context-mode 2.2.24。
 插件更新后 Codex 会重新要求信任改动的 hooks，官方 `context-mode setup --agents codex`
 可重新确认四项 hook 的状态。本次 setup、doctor、MCP、hook-runs 与 hook-seen 均通过；
 MCP 版本联网检查超时，已另经本机代理核对 npm registry 与官方 Git 标签。
+2026-12-26 在原生 Portage 安装 `sys-apps/pnpm`（12.30.1）后，将全局 CLI 从
+Bun 迁移到 pnpm：`pnpm add --global context-mode` 安装与 Codex 插件缓存一致的
+2.2.25，移除 Bun 全局旧副本，并由官方 setup 恢复四项 hooks 信任。
+`context-mode doctor --agents codex` 的配置、插件、MCP、hooks 与 skills 检查通过。
+Bun 本体保留，待博客线程确认可退役后再移除 `.bun/bin` PATH 与 `~/.bun`。
 
 VSCodium 的 Flatpak 启动包装器会把 `$XDG_DATA_HOME/node/bin` 加入 PATH。
 context-mode 的 MCP 与四个 hooks（SessionStart、UserPromptSubmit、PreToolUse、

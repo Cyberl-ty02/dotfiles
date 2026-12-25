@@ -84,6 +84,7 @@ sonicde-base/sonicde-meta
 sys-apps/dmidecode
 sys-apps/fd
 sys-apps/flatpak
+sys-apps/pnpm
 sys-apps/ripgrep
 sys-apps/toybox
 sys-apps/usbutils

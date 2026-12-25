@@ -35,6 +35,9 @@ net-im/telegram-desktop ~amd64
 net-proxy/flclash-bin::gentoo-zh ~amd64
 net-wireless/iwd ~amd64
 
+# Native pnpm build from gentoo-zh.
+sys-apps/pnpm ~amd64
+
 # GNU 用户态替代工具先并行安装；不覆盖系统核心命令。
 sys-apps/toybox ~amd64
 sys-apps/uutils-coreutils ~amd64
