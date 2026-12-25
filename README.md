@@ -34,6 +34,12 @@ VSCodium 的可迁移用户设置由各端 chezmoi source 部署；通用与平�
 开发工具配置；`dot_config/doom/` 保存 PC、WSL、Windows 与 root 共用的 Doom
 Emacs 私有配置。Git 身份、SSH 密钥和主机凭据不受管理。
 
+Fcitx5 使用 `dot_config/fcitx5/profile` 和
+`private_dot_local/share/fcitx5/rime/default.custom.yaml` 管理输入法与简体明月拼音方案。
+Rime 0.31 的简体转换由 `zh_hans` 控制；旧配置若用 `simplification` 覆盖整个
+`switches`，须在保留个人词库的前提下备份并移除该旧补丁后重新部署 Rime。
+词库、构建缓存和其他机器状态不进入仓库。
+
 先预览用户配置，不会写入 `$HOME`：
 
 ```sh

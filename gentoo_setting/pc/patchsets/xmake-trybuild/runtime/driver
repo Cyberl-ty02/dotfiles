@@ -5,19 +5,26 @@ case "$tool" in
     make)
         backend=/usr/bin/gmake
         [ -x "$backend" ] || backend=/usr/bin/make
-        # A Lua subprocess must not consume a pipe jobserver's inherited FDs.
+        # Leave recursive jobserver scheduling and inherited FDs to GNU Make.
         case "${MAKEFLAGS-}" in
-            *--jobserver-auth=[0-9]*|*--jobserver-fds=*) exec "$backend" "$@" ;;
+            *--jobserver-auth=*|*--jobserver-fds=*) exec "$backend" "$@" ;;
         esac
         ;;
     ninja) backend=/usr/bin/ninja ;;
     *) echo "Unsupported Portage xmake entry: $tool" >&2; exit 64 ;;
 esac
 # stage3 bootstrap, standalone probes, and explicit per-package exceptions.
-if [ "${XMAKE_PORTAGE_BRIDGE-no}" != yes ] || [ -z "${T-}" ] || [ ! -x /usr/bin/xmake ]; then
+script="${0%/*}/backend.lua"
+if [ "${XMAKE_PORTAGE_BRIDGE-no}" != yes ] || [ -z "${T-}" ] ||
+   [ ! -x /usr/bin/xmake ] || [ ! -r "$script" ]; then
     exec "$backend" "$@"
 fi
 export XMAKE_GLOBALDIR="$T/xmake-portage-global"
 export XMAKE_COLORTERM=nocolor XMAKE_STATS=false
 if [ "$(id -u)" = 0 ]; then export XMAKE_ROOT=y; fi
-exec /usr/bin/xmake lua "${0%/*}/backend.lua" "$tool" "$@"
+# Check Lua startup before the build starts. Never replay a failed build.
+if ! /usr/bin/xmake lua "$script" probe >/dev/null 2>&1; then
+    echo "xmake bridge: runtime unavailable; using $backend" >&2
+    exec "$backend" "$@"
+fi
+exec /usr/bin/xmake lua "$script" "$tool" "$@"

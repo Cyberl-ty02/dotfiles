@@ -87,8 +87,13 @@ restarting WSL if it does not exist:
 useradd -m -s /bin/bash -G wheel,audio,video example-user
 ```
 
-Set a local password with `passwd example-user` before relying on the repository's
-password-requiring `doas` policy. Root remains reachable with
-`wsl.exe -d Gentoo -u root`.
+Set a local password with `passwd example-user`. The WSL role now follows the
+same `sudo-rs` policy as the PC: install `app-admin/sudo-rs` with
+`system-names -su -debug`, retain util-linux `su`, review `/etc/sudoers-rs`,
+and place local rules in a root-owned `/etc/sudoers.d/20-local-policy`
+(`0440`) before validating with `visudo -c -f /etc/sudoers-rs`. Do not deploy
+the retired OpenDoas template or its historical no-password `reboot`, `shutdown`,
+or `eix-sync` rules. This configuration has not yet been live-tested in WSL.
+Root remains reachable with `wsl.exe -d Gentoo -u root`.
 
 Do not install `x11-drivers/nvidia-drivers` in WSL. GPU access is provided by the Windows-side NVIDIA driver.

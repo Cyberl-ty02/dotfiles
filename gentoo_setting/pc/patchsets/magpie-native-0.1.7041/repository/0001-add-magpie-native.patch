@@ -1,0 +1,546 @@
+--- /dev/null
++++ b/app-misc/magpie/magpie-0.1.7041.ebuild
+@@ -0,0 +1,291 @@
++EAPI=8
++
++EGO_SUM=(
++	"git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3"
++	"git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3/go.mod"
++	"github.com/MoeForge/moego v0.1.0-alpha.1"
++	"github.com/MoeForge/moego v0.1.0-alpha.1/go.mod"
++	"github.com/MoeForge/moejs v0.1.0"
++	"github.com/MoeForge/moejs v0.1.0/go.mod"
++	"github.com/adrg/xdg v0.5.3"
++	"github.com/adrg/xdg v0.5.3/go.mod"
++	"github.com/aymanbagabas/go-osc52/v2 v2.0.1"
++	"github.com/aymanbagabas/go-osc52/v2 v2.0.1/go.mod"
++	"github.com/blang/semver v3.5.1+incompatible"
++	"github.com/blang/semver v3.5.1+incompatible/go.mod"
++	"github.com/cenkalti/backoff/v5 v5.0.3"
++	"github.com/cenkalti/backoff/v5 v5.0.3/go.mod"
++	"github.com/charmbracelet/bubbles v0.21.1"
++	"github.com/charmbracelet/bubbles v0.21.1/go.mod"
++	"github.com/charmbracelet/bubbletea v1.3.10"
++	"github.com/charmbracelet/bubbletea v1.3.10/go.mod"
++	"github.com/charmbracelet/colorprofile v0.4.1"
++	"github.com/charmbracelet/colorprofile v0.4.1/go.mod"
++	"github.com/charmbracelet/lipgloss v1.1.1-0.20250404203927-76690c660834"
++	"github.com/charmbracelet/lipgloss v1.1.1-0.20250404203927-76690c660834/go.mod"
++	"github.com/charmbracelet/x/ansi v0.11.5"
++	"github.com/charmbracelet/x/ansi v0.11.5/go.mod"
++	"github.com/charmbracelet/x/cellbuf v0.0.15"
++	"github.com/charmbracelet/x/cellbuf v0.0.15/go.mod"
++	"github.com/charmbracelet/x/term v0.2.2"
++	"github.com/charmbracelet/x/term v0.2.2/go.mod"
++	"github.com/clipperhouse/displaywidth v0.9.0"
++	"github.com/clipperhouse/displaywidth v0.9.0/go.mod"
++	"github.com/clipperhouse/stringish v0.1.1"
++	"github.com/clipperhouse/stringish v0.1.1/go.mod"
++	"github.com/clipperhouse/uax29/v2 v2.5.0"
++	"github.com/clipperhouse/uax29/v2 v2.5.0/go.mod"
++	"github.com/coder/websocket v1.8.14"
++	"github.com/coder/websocket v1.8.14/go.mod"
++	"github.com/cyberphone/json-canonicalization v0.0.0-20241213102144-19d51d7fe467"
++	"github.com/cyberphone/json-canonicalization v0.0.0-20241213102144-19d51d7fe467/go.mod"
++	"github.com/digitorus/pkcs7 v0.0.0-20230713084857-e76b763bdc49/go.mod"
++	"github.com/digitorus/pkcs7 v0.0.0-20230818184609-3a137a874352"
++	"github.com/digitorus/pkcs7 v0.0.0-20230818184609-3a137a874352/go.mod"
++	"github.com/digitorus/timestamp v0.0.0-20231217203849-220c5c2851b7"
++	"github.com/digitorus/timestamp v0.0.0-20231217203849-220c5c2851b7/go.mod"
++	"github.com/dlclark/regexp2 v1.11.5"
++	"github.com/dlclark/regexp2 v1.11.5/go.mod"
++	"github.com/dustin/go-humanize v1.1.0"
++	"github.com/dustin/go-humanize v1.1.0/go.mod"
++	"github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f"
++	"github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f/go.mod"
++	"github.com/fsnotify/fsnotify v1.9.0"
++	"github.com/fsnotify/fsnotify v1.9.0/go.mod"
++	"github.com/gen2brain/h265 v0.2.4"
++	"github.com/gen2brain/h265 v0.2.4/go.mod"
++	"github.com/go-logr/logr v1.2.2/go.mod"
++	"github.com/go-logr/logr v1.4.3"
++	"github.com/go-logr/logr v1.4.3/go.mod"
++	"github.com/go-logr/stdr v1.2.2"
++	"github.com/go-logr/stdr v1.2.2/go.mod"
++	"github.com/go-ole/go-ole v1.3.0"
++	"github.com/go-ole/go-ole v1.3.0/go.mod"
++	"github.com/go-openapi/analysis v0.24.1"
++	"github.com/go-openapi/analysis v0.24.1/go.mod"
++	"github.com/go-openapi/errors v0.22.4"
++	"github.com/go-openapi/errors v0.22.4/go.mod"
++	"github.com/go-openapi/jsonpointer v0.22.1"
++	"github.com/go-openapi/jsonpointer v0.22.1/go.mod"
++	"github.com/go-openapi/jsonreference v0.21.3"
++	"github.com/go-openapi/jsonreference v0.21.3/go.mod"
++	"github.com/go-openapi/loads v0.23.2"
++	"github.com/go-openapi/loads v0.23.2/go.mod"
++	"github.com/go-openapi/runtime v0.29.2"
++	"github.com/go-openapi/runtime v0.29.2/go.mod"
++	"github.com/go-openapi/spec v0.22.1"
++	"github.com/go-openapi/spec v0.22.1/go.mod"
++	"github.com/go-openapi/strfmt v0.25.0"
++	"github.com/go-openapi/strfmt v0.25.0/go.mod"
++	"github.com/go-openapi/swag v0.25.4"
++	"github.com/go-openapi/swag v0.25.4/go.mod"
++	"github.com/go-openapi/swag/cmdutils v0.25.4"
++	"github.com/go-openapi/swag/cmdutils v0.25.4/go.mod"
++	"github.com/go-openapi/swag/conv v0.25.4"
++	"github.com/go-openapi/swag/conv v0.25.4/go.mod"
++	"github.com/go-openapi/swag/fileutils v0.25.4"
++	"github.com/go-openapi/swag/fileutils v0.25.4/go.mod"
++	"github.com/go-openapi/swag/jsonname v0.25.4"
++	"github.com/go-openapi/swag/jsonname v0.25.4/go.mod"
++	"github.com/go-openapi/swag/jsonutils v0.25.4"
++	"github.com/go-openapi/swag/jsonutils v0.25.4/go.mod"
++	"github.com/go-openapi/swag/loading v0.25.4"
++	"github.com/go-openapi/swag/loading v0.25.4/go.mod"
++	"github.com/go-openapi/swag/mangling v0.25.4"
++	"github.com/go-openapi/swag/mangling v0.25.4/go.mod"
++	"github.com/go-openapi/swag/netutils v0.25.4"
++	"github.com/go-openapi/swag/netutils v0.25.4/go.mod"
++	"github.com/go-openapi/swag/stringutils v0.25.4"
++	"github.com/go-openapi/swag/stringutils v0.25.4/go.mod"
++	"github.com/go-openapi/swag/typeutils v0.25.4"
++	"github.com/go-openapi/swag/typeutils v0.25.4/go.mod"
++	"github.com/go-openapi/swag/yamlutils v0.25.4"
++	"github.com/go-openapi/swag/yamlutils v0.25.4/go.mod"
++	"github.com/go-openapi/validate v0.25.1"
++	"github.com/go-openapi/validate v0.25.1/go.mod"
++	"github.com/go-viper/mapstructure/v2 v2.4.0"
++	"github.com/go-viper/mapstructure/v2 v2.4.0/go.mod"
++	"github.com/godbus/dbus/v5 v5.2.2"
++	"github.com/godbus/dbus/v5 v5.2.2/go.mod"
++	"github.com/google/certificate-transparency-go v1.3.2"
++	"github.com/google/certificate-transparency-go v1.3.2/go.mod"
++	"github.com/google/go-containerregistry v0.20.7"
++	"github.com/google/go-containerregistry v0.20.7/go.mod"
++	"github.com/google/uuid v1.6.0"
++	"github.com/google/uuid v1.6.0/go.mod"
++	"github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.3"
++	"github.com/grpc-ecosystem/grpc-gateway/v2 v2.27.3/go.mod"
++	"github.com/in-toto/attestation v1.1.2"
++	"github.com/in-toto/attestation v1.1.2/go.mod"
++	"github.com/in-toto/in-toto-golang v0.9.0"
++	"github.com/in-toto/in-toto-golang v0.9.0/go.mod"
++	"github.com/klauspost/compress v1.18.3"
++	"github.com/klauspost/compress v1.18.3/go.mod"
++	"github.com/lucasb-eyer/go-colorful v1.3.0"
++	"github.com/lucasb-eyer/go-colorful v1.3.0/go.mod"
++	"github.com/mattn/go-colorable v0.1.14"
++	"github.com/mattn/go-colorable v0.1.14/go.mod"
++	"github.com/mattn/go-isatty v0.0.24"
++	"github.com/mattn/go-isatty v0.0.24/go.mod"
++	"github.com/mattn/go-localereader v0.0.1"
++	"github.com/mattn/go-localereader v0.0.1/go.mod"
++	"github.com/mattn/go-runewidth v0.0.19"
++	"github.com/mattn/go-runewidth v0.0.19/go.mod"
++	"github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6"
++	"github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6/go.mod"
++	"github.com/muesli/cancelreader v0.2.2"
++	"github.com/muesli/cancelreader v0.2.2/go.mod"
++	"github.com/muesli/termenv v0.16.0"
++	"github.com/muesli/termenv v0.16.0/go.mod"
++	"github.com/ncruces/go-strftime v1.1.0"
++	"github.com/ncruces/go-strftime v1.1.0/go.mod"
++	"github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646"
++	"github.com/nfnt/resize v0.0.0-20180221191011-83c6a9932646/go.mod"
++	"github.com/oklog/ulid v1.3.1"
++	"github.com/oklog/ulid v1.3.1/go.mod"
++	"github.com/opencontainers/go-digest v1.0.0"
++	"github.com/opencontainers/go-digest v1.0.0/go.mod"
++	"github.com/pelletier/go-toml/v2 v2.2.4"
++	"github.com/pelletier/go-toml/v2 v2.2.4/go.mod"
++	"github.com/pkg/errors v0.9.1"
++	"github.com/pkg/errors v0.9.1/go.mod"
++	"github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec"
++	"github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod"
++	"github.com/rivo/uniseg v0.4.7"
++	"github.com/rivo/uniseg v0.4.7/go.mod"
++	"github.com/secure-systems-lab/go-securesystemslib v0.9.1"
++	"github.com/secure-systems-lab/go-securesystemslib v0.9.1/go.mod"
++	"github.com/shibumi/go-pathspec v1.3.0"
++	"github.com/shibumi/go-pathspec v1.3.0/go.mod"
++	"github.com/sigstore/protobuf-specs v0.5.0"
++	"github.com/sigstore/protobuf-specs v0.5.0/go.mod"
++	"github.com/sigstore/rekor v1.4.3"
++	"github.com/sigstore/rekor v1.4.3/go.mod"
++	"github.com/sigstore/rekor-tiles/v2 v2.0.1"
++	"github.com/sigstore/rekor-tiles/v2 v2.0.1/go.mod"
++	"github.com/sigstore/sigstore v1.10.0"
++	"github.com/sigstore/sigstore v1.10.0/go.mod"
++	"github.com/sigstore/sigstore-go v1.1.4"
++	"github.com/sigstore/sigstore-go v1.1.4/go.mod"
++	"github.com/sigstore/timestamp-authority/v2 v2.0.3"
++	"github.com/sigstore/timestamp-authority/v2 v2.0.3/go.mod"
++	"github.com/tc-hib/winres v0.3.1"
++	"github.com/tc-hib/winres v0.3.1/go.mod"
++	"github.com/theupdateframework/go-tuf/v2 v2.3.0"
++	"github.com/theupdateframework/go-tuf/v2 v2.3.0/go.mod"
++	"github.com/tidwall/gjson v1.19.0"
++	"github.com/tidwall/gjson v1.19.0/go.mod"
++	"github.com/tidwall/jsonc v0.3.3"
++	"github.com/tidwall/jsonc v0.3.3/go.mod"
++	"github.com/tidwall/match v1.1.1"
++	"github.com/tidwall/match v1.1.1/go.mod"
++	"github.com/tidwall/pretty v1.2.0"
++	"github.com/tidwall/pretty v1.2.0/go.mod"
++	"github.com/transparency-dev/formats v0.0.0-20251017110053-404c0d5b696c"
++	"github.com/transparency-dev/formats v0.0.0-20251017110053-404c0d5b696c/go.mod"
++	"github.com/transparency-dev/merkle v0.0.2"
++	"github.com/transparency-dev/merkle v0.0.2/go.mod"
++	"github.com/wailsapp/wails/v3 v3.0.0-beta.24"
++	"github.com/wailsapp/wails/v3 v3.0.0-beta.24/go.mod"
++	"github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e"
++	"github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e/go.mod"
++	"go.mongodb.org/mongo-driver v1.17.6"
++	"go.mongodb.org/mongo-driver v1.17.6/go.mod"
++	"go.opentelemetry.io/auto/sdk v1.2.1"
++	"go.opentelemetry.io/auto/sdk v1.2.1/go.mod"
++	"go.opentelemetry.io/otel v1.38.0"
++	"go.opentelemetry.io/otel v1.38.0/go.mod"
++	"go.opentelemetry.io/otel/metric v1.38.0"
++	"go.opentelemetry.io/otel/metric v1.38.0/go.mod"
++	"go.opentelemetry.io/otel/trace v1.38.0"
++	"go.opentelemetry.io/otel/trace v1.38.0/go.mod"
++	"go.yaml.in/yaml/v3 v3.0.5"
++	"go.yaml.in/yaml/v3 v3.0.5/go.mod"
++	"golang.org/x/crypto v0.53.0"
++	"golang.org/x/crypto v0.53.0/go.mod"
++	"golang.org/x/image v0.43.0"
++	"golang.org/x/image v0.43.0/go.mod"
++	"golang.org/x/mod v0.42.0"
++	"golang.org/x/mod v0.42.0/go.mod"
++	"golang.org/x/net v0.56.0"
++	"golang.org/x/net v0.56.0/go.mod"
++	"golang.org/x/sync v0.24.0"
++	"golang.org/x/sync v0.24.0/go.mod"
++	"golang.org/x/sys v0.0.0-20210809222454-d867a43fc93e/go.mod"
++	"golang.org/x/sys v0.1.0/go.mod"
++	"golang.org/x/sys v0.49.0"
++	"golang.org/x/sys v0.49.0/go.mod"
++	"golang.org/x/term v0.44.0"
++	"golang.org/x/term v0.44.0/go.mod"
++	"golang.org/x/text v0.43.0"
++	"golang.org/x/text v0.43.0/go.mod"
++	"google.golang.org/genproto/googleapis/api v0.0.0-20250929231259-57b25ae835d4"
++	"google.golang.org/genproto/googleapis/api v0.0.0-20250929231259-57b25ae835d4/go.mod"
++	"google.golang.org/genproto/googleapis/rpc v0.0.0-20251103181224-f26f9409b101"
++	"google.golang.org/genproto/googleapis/rpc v0.0.0-20251103181224-f26f9409b101/go.mod"
++	"google.golang.org/grpc v1.76.0"
++	"google.golang.org/grpc v1.76.0/go.mod"
++	"google.golang.org/protobuf v1.36.12"
++	"google.golang.org/protobuf v1.36.12/go.mod"
++	"modernc.org/libc v1.79.0"
++	"modernc.org/libc v1.79.0/go.mod"
++	"modernc.org/mathutil v1.7.1"
++	"modernc.org/mathutil v1.7.1/go.mod"
++	"modernc.org/memory v1.12.1"
++	"modernc.org/memory v1.12.1/go.mod"
++	"modernc.org/sqlite v1.61.0"
++	"modernc.org/sqlite v1.61.0/go.mod"
++)
++
++inherit desktop go-module xdg
++go-module_set_globals
++
++DESCRIPTION="Model and account manager with a local gateway for AI coding agents"
++HOMEPAGE="https://github.com/yetone/magpie https://usemagpie.ai"
++SRC_URI="
++	https://codeload.github.com/yetone/magpie/tar.gz/refs/tags/v${PV} -> ${P}.tar.gz
++	${EGO_SUM_SRC_URI}
++"
++LICENSE="Apache-2.0 BSD BSD-2 ISC MIT MPL-2.0 Unicode-3.0"
++SLOT="0"
++KEYWORDS="~amd64"
++RESTRICT="test"
++
++RDEPEND="
++	!app-misc/magpie-bin
++	dev-libs/glib:2
++	net-libs/webkit-gtk:4.1
++	x11-libs/gtk+:3
++	x11-libs/libX11
++	x11-misc/xdg-utils
++"
++DEPEND="${RDEPEND}"
++BDEPEND="
++	>=dev-lang/go-1.26.8
++	virtual/pkgconfig
++"
++
++src_unpack() {
++	export GOSUMDB=off
++	export GOTOOLCHAIN=local
++	go-module_src_unpack
++}
++
++src_compile() {
++	export CGO_ENABLED=1
++	emake VERSION="${PV}" build-release
++}
++
++src_install() {
++	dobin magpie
++	newicon -s scalable build/icon/magpie.svg magpie.svg
++	make_desktop_entry --eapi9 magpie -a "%u" -n magpie -i magpie \
++		-c "Development;Utility;" -e "MimeType=x-scheme-handler/magpie;" -e "Terminal=false"
++	dodoc README.md THIRD_PARTY_NOTICES
++}
++
++pkg_postinst() {
++	xdg_pkg_postinst
++	elog "Disable upstream automatic updates with: magpie update auto off"
++	elog "Use Portage to update magpie; do not use its built-in updater."
++}
+--- /dev/null
++++ b/app-misc/magpie/metadata.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
++<pkgmetadata>
++	<maintainer type="person">
++		<email>maintainer-needed@gentoo.org</email>
++		<name>Maintainer needed</name>
++	</maintainer>
++	<upstream>
++		<remote-id type="github">yetone/magpie</remote-id>
++	</upstream>
++</pkgmetadata>
+--- /dev/null
++++ b/app-misc/magpie/Manifest
+@@ -0,0 +1,235 @@
++DIST git.sr.ht%2F~jackmordaunt%2Fgo-toast%2Fv2%2F@v%2Fv2.0.3.mod 124 BLAKE2B 8e506214ee75d161830a34263c681478f80b95607297f1f64caa4eb88088a2cd5c5a822de4e834c775e85a2cde94b5aab35a094db41d802430b425e0c62f51ed SHA512 6cb58e018a45ca6a3b05160b435bdde728899a43878817def72cad58b30293149fa8085be3e555e7ac4f16af588075672a0e3be3ef08ecb43277d86743e7e93d
++DIST git.sr.ht%2F~jackmordaunt%2Fgo-toast%2Fv2%2F@v%2Fv2.0.3.zip 29390 BLAKE2B 0ba69ea1c64f20b4ec116d7f7d72de61a4f4b89cdf08907ea031ae25b6a1b09748960b4a59444eeab7f5fd38e984b37d9824a5e2711680f2d89f3f6420f512b2 SHA512 7c26722efc2e448717b79d5cdce333116957ceedc2ff090d95fb403b968f588234a0905865ed6056a5434ea9e987190621fd2d9e8357a8ef9f90a9b37f51261c
++DIST github.com%2F!moe!forge%2Fmoego%2F@v%2Fv0.1.0-alpha.1.mod 44 BLAKE2B 1489069fc1c8f83b91d04fa910fb9f0e2428601e0b4ef1aa5fd0ec8a108fb2e1c3e188abaf67ce630e0801694a9e74437302bcfe8364aa85c7069807cc0ec6c9 SHA512 3141803e947c17992e6bccb3edc3644c158ab1d669d85ac1376459c2a4072568a657815b479563e5727653267b59d076d6e198359092db2698681277cc2fc6be
++DIST github.com%2F!moe!forge%2Fmoego%2F@v%2Fv0.1.0-alpha.1.zip 308494 BLAKE2B 28d52a76a83ece6b355e3e7b31ca43198fae53fdd25a82697ce27d16b2bb8f5282ee97381c1194e0dc2813696e73391d49685793bee82683731cc3002329db1e SHA512 df976f638ee01c205532df317244409e46184546ada8f8e71161fb482b4e7fb4debdc7cae188dcf8db051cf65747cc800ff3d26793052da6eaa0fe879ddd3f4c
++DIST github.com%2F!moe!forge%2Fmoejs%2F@v%2Fv0.1.0.mod 181 BLAKE2B 7092953f8868479b3e3add9af59bd5db205932a8f92a958da9d2c648d6ef88f084e0d8f336b8807cf8dc9b476853cd4c8f5d98bc62d27c4c0a610901dadd8284 SHA512 5fdec9741587c4c2d84fc50b066e91730d882fae4fbc0e3fc749aea001923de4ef1ac9705053f48c14c0225ee02d35b82c65047d119bd4182c97e53ad6270618
++DIST github.com%2F!moe!forge%2Fmoejs%2F@v%2Fv0.1.0.zip 8681243 BLAKE2B 9c1301a30b9222b5bc90592531fa04c515bdd0068419563da177b9023f16eb19405f146b4854c62b5dd752cb88b3c11fc21d26019ac546d2edc7d01957004853 SHA512 ec489345ca4ee920d0b3f40dad73cb3103d5d467e675d60db211c8b55f6e9a233220bf8ce2bfb690ca448033e46214503c2e6578d57605d98e483c7704d2999c
++DIST github.com%2Fadrg%2Fxdg%2F@v%2Fv0.5.3.mod 258 BLAKE2B fb423485d00caeb5dd3d18eb279cb7531c73a05a44a47d9cc82103602764b7f273d66daf8395280220f2a53d0344f2211ee595981bd932ef08065c9b2c38860d SHA512 392cf3f009a48dab138d1e2b3d1d2563e616a43ae7c2e0bb00f0029073b758706ebb882e96a3400dc4b6a25fef07370c960fdd197d366bc9757d29f20c89cbe3
++DIST github.com%2Fadrg%2Fxdg%2F@v%2Fv0.5.3.zip 37913 BLAKE2B 377b9fe840da9be95d975cbf7229ce53a5b3342d6242c046e3f0c82684a52fff2d3da0913dc9a9ef17057ae2306b84cec7cd02e9aa87d029ca6afe9cad96c841 SHA512 46f75caeaea8b5c852b218f561e4ea42cbf537cfe97a231e2772583b4e90c630158a4bbd046fa3871be88e0444142ac0779d2dbba219eb98c02a2ec66b99f083
++DIST github.com%2Faymanbagabas%2Fgo-osc52%2Fv2%2F@v%2Fv2.0.1.mod 52 BLAKE2B 5a68603139d805b9ba3791ed1bd09744eae1756992a00f6b508fe26c9cd428538f730cdb84c3ac1dd82f68b1703235b954579d8fbe38637a9ec5cfef2803ac60 SHA512 2d4904afb12e87516ca350fc640ae4451b23b0b4b17d0e6879baf3dbd772cec9aa596f8565e00c8f1aac671d9b22696c062990c1222a0fd26b7c1dac5ff2f969
++DIST github.com%2Faymanbagabas%2Fgo-osc52%2Fv2%2F@v%2Fv2.0.1.zip 7855 BLAKE2B 06bf4748af2da85cf1182668e1709b001bebd0e40d5fa5ae48c0418d1fa64b24ed760925e006e526f1e4e9350b6515b6272201a95e4833eb9e58518810425c67 SHA512 eadd3e4eb8fd4317058aaeba0d61e3bd97dfa1a4f3512a98b9eb731acf6dfd0793a3d97423013f22725498f1106338f873137334cb854ac20d0097cd14506530
++DIST github.com%2Fblang%2Fsemver%2F@v%2Fv3.5.1+incompatible.mod 31 BLAKE2B 15785a01a9f07d2cfe324a1ece5c8188395300b11821621fe13427b702cb9f452ebe125566c3c2648d2d83139add9ad6224d00536aaea7b16306eb62f67f8184 SHA512 5f7f52012aa82bdc43bd89d1491fbe00091299554bd85dbfc07f0cc757fcf44f4499df97a4f19c234ce70fbb7af0f4c54c13ffd547ef0a733365ea9c68dd0297
++DIST github.com%2Fblang%2Fsemver%2F@v%2Fv3.5.1+incompatible.zip 19948 BLAKE2B 3f604e82647eb2a4a4c309622080fd07701d032a430999f13da727cc01d455cd3d0e31a7079e0bd833fd17d84a228f9e3f588719c4491ba83e50aa442080acf3 SHA512 e1c0c9251b0c7f05bcfad6f73cab4215cbd550d98065ccf8553dc04a56d7f6153ee70a477230a0e7cd8adc3707c8bfba279676902300537eb056fd912d75b51c
++DIST github.com%2Fcenkalti%2Fbackoff%2Fv5%2F@v%2Fv5.0.3.mod 47 BLAKE2B aecc46efafcc9c9c449643ac9dfccaca126f4a3dc5491238f12cb7eab099d405ad140be8e9af87b4ccf1758111a639daab0b9b9cca819a4a6faa86e1a8557286 SHA512 be89fb88ee6814e324e9190d27c6b857409d58df96d3b2b7fd51a0df4c754d0ad8dc8572001f9453881a07367d593099554206436a27bddfcaa12d4a9c0dd86e
++DIST github.com%2Fcenkalti%2Fbackoff%2Fv5%2F@v%2Fv5.0.3.zip 15764 BLAKE2B 63bd4150ea9e376e59e435ee9677d5d205ac80f729d1fa9bcabdff0d97ac19b5db05cf6ffef8595511cd71548ac7331bc793c73c41a3d55b5d7ad9b925147412 SHA512 45ee13478255912b184700e5bc59cc81fbc0d1e42d913196a7402ce75368ccaa71d92a4e49d946295296379e0cb18306cfa61c90e799d06be604bfa3249e4123
++DIST github.com%2Fcharmbracelet%2Fbubbles%2F@v%2Fv0.21.1.mod 1540 BLAKE2B 8ffc6097f52c4300ab05bef80ced0c1e7fd34d9361235a99e8190d6ec1ca7a3e0e878fcd51dc52a073646fe0012623a551612e9510ebd5c5bc34bc7998004eff SHA512 4197b1372d574b28d1813926278636b71d7159a7121f2f41ace02c2f3455200533659e4e1eca2ff477323b7b411056484996bb77774145ba06fddfd960f541c3
++DIST github.com%2Fcharmbracelet%2Fbubbles%2F@v%2Fv0.21.1.zip 109791 BLAKE2B 4f39a1b54aaa2bebafa386dcf739d557b5b969b68d91eb7f97ae1bb782218db17539a2ed8425caed7c772fff48ac1837379031816f60cf880b125f2ec43534da SHA512 414a4a91f6a09b240bc3e0ec0539cb9fba416a2352433a3078d9be7d0ed117fc631c8d2c35ec8b4c5e75214b4c68dca2a142ae81d3a2b6f77784816700b7efda
++DIST github.com%2Fcharmbracelet%2Fbubbletea%2F@v%2Fv1.3.10.mod 1017 BLAKE2B c4452f23c05084376459f576b6f5a5710ed1d06d47add1a722acc7810706eb62924614f74fbea09396f8904922b5a935142f3054d871febba98a32c58259a264 SHA512 96196cc7d1aa32705b0ba3368ee3de995db26776512ce4a713d8748acc2e2d01c8015167eede7813c2212ee34add9447b82142ec1a4f72b9d69442ae3e4b8318
++DIST github.com%2Fcharmbracelet%2Fbubbletea%2F@v%2Fv1.3.10.zip 78208 BLAKE2B 980bb4a3ed00a2229d0b1d6462724a8ea449604950904f159d9683355df76aeba66010470f68e88c60df8a75d0ff4a6ec9aa1f85e0a1e394a325d1bec570f487 SHA512 bac875597c7968af78705b6493d2d2b2439d947fc1650f35661948b4f90f2031c250ace8f002550dcecbc182b955a684e5a2a18a7716f1172863715ad02b0f17
++DIST github.com%2Fcharmbracelet%2Fcolorprofile%2F@v%2Fv0.4.1.mod 506 BLAKE2B 09bb24ffbc16def37cfdbe467cbf68a83b15722497a744bc16a3d6e5616b70eaa89312a95d786114d79873e73c79edbf48b987e5a33c52c258d16bba04bcea58 SHA512 985be18173eff632b8171912b49b9846d495f59c977283a01066938471189a2e803116eb4188a6b782005543f887160e0764d8411b5cc7341784fbd9e91efa33
++DIST github.com%2Fcharmbracelet%2Fcolorprofile%2F@v%2Fv0.4.1.zip 21631 BLAKE2B bdf1aee920ba71c5ac5d3030454796ea0d836bd37d5fa0a53cfec8be5770a6cd07a07954838879d355170363320c9aa267f74059432916c5bacb09dde36997ad SHA512 5c4ba73239d301ede61647f45682b1826d31dbb20c757dcfbf2c05c1531e2c1777aac59a0c019daf644afb8177cf984eeea61761b12d2770b9e0825e15008c04
++DIST github.com%2Fcharmbracelet%2Flipgloss%2F@v%2Fv1.1.1-0.20250404203927-76690c660834.mod 992 BLAKE2B d41f4026575a7fdc46a839777cfb69168b95a621cb94bf2e322f0c144c6a6eb951d4a336e788d02ae7d3314d60987325159426e5dea3817a8009f15802eec011 SHA512 9a642bba8505eab68b4c700d281e7ae5ab7dc976b890983b3df838452441414ab778abb57e460ea7ae644d09e07004785f6bf62d9ff1c5a3b4e714a9fbeb0618
++DIST github.com%2Fcharmbracelet%2Flipgloss%2F@v%2Fv1.1.1-0.20250404203927-76690c660834.zip 157589 BLAKE2B cfe711aba4e050556ec35e696d229b4a1cb9ed5db5ac128f502f4d40761f307e687ba12a80a87979733339e907a52570cc66ac9072ac044c905617a7692cb395 SHA512 0f418aa213a5617d400ffcb94621e24a6b2b1c1c06ff447f60631decba54be2710ed3be839ad27b3e4a9d6536e88ceb349bda90cea4bc9d9f22dc458cefe316c
++DIST github.com%2Fcharmbracelet%2Fx%2Fansi%2F@v%2Fv0.11.5.mod 336 BLAKE2B 0291ce8611bcb73cd1433942186f62240dd06dda377f8ef2d5c52816141a1537f4280684b27e3919bb97a4e50a32e713bbff7f59e51e80aeae0e12d4059ec57a SHA512 411c2888ab27dca609806e6b6e9c3f8a925b07e8c45a49e977466761f73d1f987f2d112ae8ed2d75c28b07517baf1300fa677d78337b8ac30f1f98b6aaac02e2
++DIST github.com%2Fcharmbracelet%2Fx%2Fansi%2F@v%2Fv0.11.5.zip 164694 BLAKE2B 46fcc806c0bde6f446007e59e35f85ee4108ca9954230738765f0ae5992a6f942a86be41b4ebd53060bee7e18839f557510cb8d9f1af96f6206038003eb48ad8 SHA512 ffae6e95622ed41107e4f40da690014d2a3d30062119a43c37afe5c27e5403faab11e0b6984f84d0c144222e3fbd4cce7666f19be43b49afeb53bdc624689bed
++DIST github.com%2Fcharmbracelet%2Fx%2Fcellbuf%2F@v%2Fv0.0.15.mod 669 BLAKE2B 5471aa586e0a8ddaaa3cc293b357b999949fe776a4c4df56cc2518938e3355a8213132d08715810cb214de4a29eeec27c24cb882b841b6229016218f632ecf94 SHA512 125e6e6a40b4fcdac24b946bd623cf3a40be30c7971fbbad1f5248615a95db204151e1f07df167823455aea327cd9b953f8de26ede16e87382817b939477958e
++DIST github.com%2Fcharmbracelet%2Fx%2Fcellbuf%2F@v%2Fv0.0.15.zip 42692 BLAKE2B ba0cbec8e571258f197ed4b594b85a1e7c1ff161c17358cb1cf29d154d0f8d022722ed84f1dd3ee7b5b25134a04b9ccce42d6a7b0194a1b6d904a23c03699a35 SHA512 262595029e52fef9ffa02eb1e72cb1b36ade6f286cb4c079056c4e39487a53c89e8415427de4a7e2d803f17c8d22ba49a32e486c53ed22990b1a237b0f5ff438
++DIST github.com%2Fcharmbracelet%2Fx%2Fterm%2F@v%2Fv0.2.2.mod 84 BLAKE2B d6a98e725a7ceb9566b407c187c9645279d2b569887722e796f85fc41024d50a5c0abbd43776d5ea2d9dae48933f7ad4d6ddc16d9c172c439906d7d4c5a3123f SHA512 349b165f23ad6cc6897059e88c22879b34692d15e36de6b652350723dbc712d1d6c31fdf7014d031e03084775385e6c3409299309116d4f391e79e328ac3ded9
++DIST github.com%2Fcharmbracelet%2Fx%2Fterm%2F@v%2Fv0.2.2.zip 8201 BLAKE2B 2838351606faa00ef8d3b4fb9bc74962efc18767ae8c7a08bbe5523061af540cc2790eb742c3941fb280740336f7a8a3c2f5e87e04a89ac28094a0ee9908d746 SHA512 7cd4d3c947a47ad5c272f384bdc46f38813b89f6dd3ee5c7603f80bac16f5d9146971766357caa0252dd7390663fdab25528969e3df6b06e4a28e58498caf47d
++DIST github.com%2Fclipperhouse%2Fdisplaywidth%2F@v%2Fv0.9.0.mod 152 BLAKE2B cef0d0bd6f794440cc0529bb9fb243576a9679a62149afd2047c4dc4ef9b55ff19ec3a7913b92157a8e5588d9615ccb2e4f9a38c53d82fa95b7fd2a75bf95916 SHA512 0704105d4aa95daedca0ce36aec0cb542f9b7b342858ec3d8f38b62a119ccc618767098d6c498dcdf80e1f1503c16cf33301a75693cbf9231dfbf609f40528ce
++DIST github.com%2Fclipperhouse%2Fdisplaywidth%2F@v%2Fv0.9.0.zip 71050 BLAKE2B a14484c4bc7ada5a8faae1b613d7bedf6ea439169434955462384b4a0b2f09e96db9bd1780a766622c01711cc0270249d54403ec48e2c10d964f6567d1e1a332 SHA512 bd564b6b192b7ed59ae182555276716b5f826f4974d17adbbf6dc4d436fb7bfcd0959f9b5b705939a0d658529bfa6ed94281751ac948b64a7d0344670a4dd004
++DIST github.com%2Fclipperhouse%2Fstringish%2F@v%2Fv0.1.1.mod 50 BLAKE2B ab9b0de52ee1b724bbef88e993b554c20368a3cbd330b40f2150856b5c3fd91ad72308fbca2188b6c26f01ea286916b4783b5db2f0f0293beaf903b51db0fdad SHA512 0e49a76febb9225043519ce9683ee310484ccde913f05bec1b4e3d34b4c6ce19977928f8de6c4f430ff8b278258fb068285d07082b18cfe4e67df7da9085a8cf
++DIST github.com%2Fclipperhouse%2Fstringish%2F@v%2Fv0.1.1.zip 2351399 BLAKE2B 75707792919548e302a3fdb06ce9787e9e72975322da2ba2991d66e76c076a3dc08b106a388b6953c7c0dbb4a2f832c8058287b70b490de4b99364ef381bf791 SHA512 7a1bbd772e7b52259bcba0f721b11a77237c8aef6fd828d99ef02c12f160a958d16858c3c53ba1dcb28a50e1c73f1ebb1212fab98c1546fa009dc339adc6e00b
++DIST github.com%2Fclipperhouse%2Fuax29%2Fv2%2F@v%2Fv2.5.0.mod 305 BLAKE2B 6fa54d63d3af2ad8110e99e043d2586826fdf75b5e1768c82335c87ebf4eb252f56586ebca50392007f8b7c8df86bad7b35bda0afdba8739c3ae6fff1c1878a9 SHA512 c88e4d86e45c038186429b6e9be39fdca8c652b0632c716e8ed8d7bdb564bccaf6c36125889d8ad8363c40d307b9730505737fe8d2887d3bd3d58a4c62a644a2
++DIST github.com%2Fclipperhouse%2Fuax29%2Fv2%2F@v%2Fv2.5.0.zip 311614 BLAKE2B 4e055239d17845ce1a787781b69935c40c81cdd87a0b18e4cf44eb45330f99129520141a8a01ca9dc0dff0ffb36bb5aea8ea9d2c016d7c04b0f48cc9be8370ca SHA512 f63a1386c947c4178e2e209029d1ae1431100dfa7592514020ee97e52f4a3b3bc9d374729a59954668a85286ebfe92950b813a5a4b2985aa8bd64ce2b9be7392
++DIST github.com%2Fcoder%2Fwebsocket%2F@v%2Fv1.8.14.mod 43 BLAKE2B 07f50636dc648872100941c35abdca588fa6d060cc0369e9f0ac605c414867df1ac7345d7eba68681ceca0262f68c29e096f6012e09312e37f405fac4c56a9c2 SHA512 6880cdcf273b62d93cb6e91dce8e1003aa25742bcd94daa890f0586ff9d5d9ca5ff27150f4d95327f78dd92dee4abcfa790022afca35c5974c391e63198bdb6b
++DIST github.com%2Fcoder%2Fwebsocket%2F@v%2Fv1.8.14.zip 74829 BLAKE2B 874f81a50a6ba78c7b0149d2746782441826095fb0b5ff4db02a27750da9c38e45e52d19959bf542236b274d760e9290563d3d85e1a1fdc59e0d7a54b25a39c8 SHA512 8b2fc6172a4f2368395d076833b17ed3e95ab0fca28746d9b19329ce81015f39ec1b7e96845c6dcfd928a8b38e01068a175806d7a75f1d0a62bb7e76745f963d
++DIST github.com%2Fcyberphone%2Fjson-canonicalization%2F@v%2Fv0.0.0-20241213102144-19d51d7fe467.mod 51 BLAKE2B 69a69fde951672e7c9e67fa4b0d9196b1aa572d3a8be1a74be03dde9dcd0d3d1bb9b8618ff3b36ca254ee0676b1766d982e89639c9c52f7c913ea3a691e1fc28 SHA512 591cacbfb39700da8ab6b7a4606030a13295f4e71c3dd358a329b3b90848d87e4e654e8bd276781bd0b83ce8d0c3b8234c3459dd609c54fcd509ac0dbd18962a
++DIST github.com%2Fcyberphone%2Fjson-canonicalization%2F@v%2Fv0.0.0-20241213102144-19d51d7fe467.zip 188108 BLAKE2B 3aeec36b665e0e8261e7970b55ad6bcfb185ee620db976917e826c358575366edb3c9fb70d10505062be3095498830e8dd70402732b42e2d71c38683b4e59ec9 SHA512 d14276f6d28e26383d5a3da5342c7d00d4342b69e6225f438179cc94ccb28792f68d5b2fddcea4125199c18a1140a55dfb8683bfa6d4fc061cbfa3699ff6b0b9
++DIST github.com%2Fdigitorus%2Fpkcs7%2F@v%2Fv0.0.0-20230713084857-e76b763bdc49.mod 43 BLAKE2B 1405cc42becb6c316bff9411138a395965d863db812b4538eac4b0cf22c00d2ddde99a9ef7884c2dcf167c55f9f8e1d8b2649cc7b9a1f82d0ab752aa90770753 SHA512 41a8622e7a002debb292584258bbd2567539883c8718cbb44cb935b94190b681c745b2751c6343d2bc2efe92aba90ed3f03f4fe2f1eff2c636a8fbd8298c50c7
++DIST github.com%2Fdigitorus%2Fpkcs7%2F@v%2Fv0.0.0-20230818184609-3a137a874352.mod 43 BLAKE2B 1405cc42becb6c316bff9411138a395965d863db812b4538eac4b0cf22c00d2ddde99a9ef7884c2dcf167c55f9f8e1d8b2649cc7b9a1f82d0ab752aa90770753 SHA512 41a8622e7a002debb292584258bbd2567539883c8718cbb44cb935b94190b681c745b2751c6343d2bc2efe92aba90ed3f03f4fe2f1eff2c636a8fbd8298c50c7
++DIST github.com%2Fdigitorus%2Fpkcs7%2F@v%2Fv0.0.0-20230818184609-3a137a874352.zip 57994 BLAKE2B 7f78bb68a6dc8ea705ae617855b476843728dff3036aadf0d63bb9522aa16ceb9a584b2b2f405b25401f4bc2e4317ce298f5850786e132dc1ab8848002129430 SHA512 2c25525d5270da895b0dfa8ff862463b9494b054658fda4fd86747378b14d3b5cea959b2cb69247a3928c9ca07198b38d8ad7739d6a756e9023a63b45d837780
++DIST github.com%2Fdigitorus%2Ftimestamp%2F@v%2Fv0.0.0-20231217203849-220c5c2851b7.mod 118 BLAKE2B 6d9dc1a6cbec50a5c758909d550dc66c2e5489d6a914d2a00989e730f6103998f2d75cdadfa0e9796874ef6fc6ac0f415063f2a273e3c17ca14d0d225b3b2120 SHA512 4e2c8615309b1ed95e709e6bbf46719828ca4dd6c3ed28bc32cd9fd0cf754121d4dd8a8e343f6a660eb1675a79c34e252348905a5230fa19cfbec7e2dad1e882
++DIST github.com%2Fdigitorus%2Ftimestamp%2F@v%2Fv0.0.0-20231217203849-220c5c2851b7.zip 34864 BLAKE2B 394aef4a288a500572749167bf9038c4a660e5ae1089e0cdf13fdd6156a17f2466ef3270b0fdc7930522eb7e94d1cc92a0bdd33b72a38582af29fe9cbaf6c67d SHA512 8cef77b99d35e05e5960a17a7592bf423e8fd4f3cac4d3e99b86d2efd6bdde96e054676995c9b93cf8eb529872e54b2555fc9b6dd8ad005e6a2908a18530dcce
++DIST github.com%2Fdlclark%2Fregexp2%2F@v%2Fv1.11.5.mod 43 BLAKE2B e618f68193731788cd835c11ace739fe8e1c70582a85b7ed0eb2f81dd5f0d18d3151b9f460478e33b034b7a4ab20e2e5ebe156e4173c4978ccd6e931c4ce8411 SHA512 605e797166049ea565f46de176915e563f2e28735a8ab539c1c1f5020a2a72339f97b659c5864705b8e30fbffb381d2df9b31bace1eef1c6e33ae654787508d0
++DIST github.com%2Fdlclark%2Fregexp2%2F@v%2Fv1.11.5.zip 704376 BLAKE2B 24b186f8334b3566c9a3ca68e897ccfb51c15db9d74dc7e241be1470a4063c4d731161c776fe47edbf43f7c7b13e600a026520469c5745c9ebe2d18034fbed82 SHA512 c7daa6436a49944d729e116ac823f949cd6dc4d7ab1a66d843b9a894a8fc6676674084fafea407982ad4a7a56ec7edeef057506acde2afe1ae3e1234c37a8621
++DIST github.com%2Fdustin%2Fgo-humanize%2F@v%2Fv1.1.0.mod 46 BLAKE2B 1237b1511089808b46f803bb17e28ff3231213bbf249e9f19f4632bf1739649305d9630ad0da6a18f9b8c5f44cc24cf6d4113acdbf9d54d3400f0a150cd78787 SHA512 3162aa18369b9c7f7d6c99a408ba6a3d2ec28275c5734f088d9d30539e3e2f1db474791d8d32672c37e8d123475dcdb021cf449178c126fd3f1c21cd916db2b9
++DIST github.com%2Fdustin%2Fgo-humanize%2F@v%2Fv1.1.0.zip 37052 BLAKE2B a33a183ecf1a79e7c0b7876cf1758dd1da93b7bb2d7e17f9cb97879b5f6edbb142bfc51a767fd097fbcfe8b1f7cce6f70d7cbd1fc9bca275634022ccbf85254e SHA512 1a5cb3ccb25e489dfe242818ed21e955c02749c6e5fa215beab1dddc3613983964752def6e650ffad8ec8d67783e91d5950094a52fbc704f7ef2ab97ab0810e3
++DIST github.com%2Ferikgeiser%2Fconinput%2F@v%2Fv0.0.0-20211004153227-1c3628e74d0f.mod 108 BLAKE2B 0b138e33134f3cdd7375e13e806b08ede9531ef00a6e8a0c51a0d754786f4936e73cb2a674d64def785710e7c9c873e7ac120bf2bfe387d7e34d0020cca00794 SHA512 273e40e24ce60d9a8b2a9ba180877c72e748905c06e4437510386700c03c9b4e35116aea702b41ea003f8fdd7f294c982e401e42b54983cfe6a338a874abf31a
++DIST github.com%2Ferikgeiser%2Fconinput%2F@v%2Fv0.0.0-20211004153227-1c3628e74d0f.zip 11748 BLAKE2B f8aeb87b13803d48f3f024045277f99384258dca03ad6a0b5b9cfa18bd924d1c251732f4b0f3f02276101a0775910beb3a959b8463d179259774889cf1ae183d SHA512 c8c641ff291511588afe3133999dc11731ce5afd3382b13f72d98f90a6ea7443a511170f61319fece10a4b44cdb221e1080b82c9e0f4c850992c9f7002a381ce
++DIST github.com%2Ffsnotify%2Ffsnotify%2F@v%2Fv1.9.0.mod 279 BLAKE2B 3f3b0bb3fbf98f188b59636617e931441ba26aa5ef7bf5c12a43c40303d4f0fe4b76a57dc90308ba55b1e5c0f0aeb4c515460e37aae338e8695f0249714bf592 SHA512 5ff8f6c983a24e6d63696c25394c0258863c9c533f90d5a764d8f2c6bf35097e45ca08fa3bbbaf0586ab04ef51b1321b1e6e272ad6bf4457aca4a583bb73c408
++DIST github.com%2Ffsnotify%2Ffsnotify%2F@v%2Fv1.9.0.zip 116946 BLAKE2B d5a1f455f1157e746f527030a821033b26b18f5db510f32e3964f539cfa5e6d4ab8de897d1791ed594020c76f23aec36ca79e08bc1e7cc8f597162566314a1d7 SHA512 6e4c23ac1bc5068ec17bc2e8c449211a719dee77c4687e91b0781c99e14292bf5e7054076d908121e7951daf5c205355c38ca1fed42ae62b877511dc6a7be849
++DIST github.com%2Fgen2brain%2Fh265%2F@v%2Fv0.2.4.mod 44 BLAKE2B 8d06d64df15a39b369382df801a307793a3ac4e686cc04e9ec8239cde5c1fa007c4e51a41b68fb3246ee9e2829e3533ca3b4e018a4421f8027a23165ec887ff0 SHA512 b3c5c69c97aeb30d636b60cc507f9868c402fa215da2bb1d02eed0869806f335a21db8ddc31bd66dff344e650f1a2ccc4eaaccf29ff9ee21cf8f34cb4935ddd6
++DIST github.com%2Fgen2brain%2Fh265%2F@v%2Fv0.2.4.zip 1124814 BLAKE2B 87f7468156a0b087915e88585cc0389add3e745f981b5a6a1e6063918d4e3e9857a365e5d4c1f10a0a5465dd9cb30efab226c9955c2b743aed9ae86517694976 SHA512 0d75bb10c4f80e6d68690e41a473b2c650573823944ce56c28a23fcb28da4807b5acaadf86981a82505819dd1daa360999b5f65b446d471a3b032db39815eaa8
++DIST github.com%2Fgo-logr%2Flogr%2F@v%2Fv1.2.2.mod 40 BLAKE2B f852463d8a976ebf246cae63ebbd989dd4ba017f6daadb1d6c901b0ff8fb9a6fcdd5159fd616cc57102131d893988a3948a079916af662bfa0c190d74e402039 SHA512 c9225b7852db46ece49121f957a38d7a7cd4a63dad0286e5748bd02ec52db9469e433113f7285aee1170ab2a719a255815c71208816013ad7e51d2cd462138aa
++DIST github.com%2Fgo-logr%2Flogr%2F@v%2Fv1.4.3.mod 40 BLAKE2B f5e6367ee8994b69b63137a755cb176f9891c20398dfe96d3eed338eda41abc97d35f2a42165931af9ca34fba12539181351e641fdb56d9bac5fd3cd36798bae SHA512 72c33f657f69ad01f26f87045b0d30ae736054525e5012cb771baabbab7b9a1d60d3c9b31ce0163be4252ea4401cd0229b9b757b12133629abe5f444179fcb44
++DIST github.com%2Fgo-logr%2Flogr%2F@v%2Fv1.4.3.zip 90797 BLAKE2B 3be001e55fd73fff6ca622438a0d0bdd8ee9bc977525fcbfbf4a00e9a0ea742ef58aa828799fc4a1af09868a9c495b32d21e5388cf00487a1e2c40c7252815dc SHA512 d28695b75edade35e458ba4f2fdfc7098af7607b96f7f52f0dc671ef67fe2530e992cd4a9caac712008888e4a350dca117518b60df292ff30e36b9fb0edd00c5
++DIST github.com%2Fgo-logr%2Fstdr%2F@v%2Fv1.2.2.mod 80 BLAKE2B cea2218a39a79b7fcf57fa516b5c3408c62f6741042d2ccf668aaf5de1696ead4e3e32eb09d2b15e9d68f893eca83d15ac4700d3ef73df5f0256f11db60d9926 SHA512 e809b460484820577148d4e22521d7e76d5110e291709c20558e69e478b722b2b8935d7cf08f7a780664ca2adb3045a76f3b545fe8cff52e41d9816de010d0e6
++DIST github.com%2Fgo-logr%2Fstdr%2F@v%2Fv1.2.2.zip 12533 BLAKE2B 53244cf58a73a62fe1d08d18e686b7f703930d07046e18f7c61437852b6f383e5ab706b2c23ffab2e5e32c663f32fe55566b78a525190242b15d7736f42d5b48 SHA512 636a53afb37240863afc0cc9b116cd463c9ae54e9748c114999edc1bf019a4592b70fd34c1e2429aa937f771d8250897a8ee19ae8f8681f149554c018bc084c6
++DIST github.com%2Fgo-ole%2Fgo-ole%2F@v%2Fv1.3.0.mod 74 BLAKE2B bb072c75029baade89c595c75fc417158114f1817d4543db8bf56ed3d2ef8f955ea89a2917cd7cb1ce01397ed58a939efcd43b2792325f3157f98151f8e9c1ce SHA512 be2c11c60a36b2af1ed43d8d073fe8860ae9077ee56e70091ec5c1c01d22d45f8c0cd6094dd1ded97836b6370d9925bb235e1d122dfcf0b8bdfb82cd87f80e6d
++DIST github.com%2Fgo-ole%2Fgo-ole%2F@v%2Fv1.3.0.zip 83920 BLAKE2B fe4af2e6eac864105808e66a48a2f9bebfc4cab0a3caa277175d66368e0e38a2787a925f690b8203181fe9bf301a68c74aaf9d560cc8982411a88c64fb5555f2 SHA512 8fab0b397d346c6189d101b7dc13691275f24fd078c109e58854d551cf972cde64d94c4eb6557b219183eb6502c26987a0fc728b46e8304165b4337bfba2f68b
++DIST github.com%2Fgo-openapi%2Fanalysis%2F@v%2Fv0.24.1.mod 1067 BLAKE2B 4056713bb733cfb98bca3e99022cf38d0977ad10029cfe617faf89becaf2b102901deb443f8aa35d65865807f9364512fe84819945bee5947f222f0cb35f11db SHA512 aecb134d5bffad41a8bf13b118669ab64936ad924eb3c97db1eb79e1ab0a117b870e44d2c500a3e97a0bdab22a5864a78274d897f9972e293974e410f029534f
++DIST github.com%2Fgo-openapi%2Fanalysis%2F@v%2Fv0.24.1.zip 318250 BLAKE2B 6e6905c99fc497cf24fb123c08bdd41d1611405ee7a9f613b41bb2f99499f5cfe74d15d1e6987650e33b38603488818d11e0d100de94016379a1d02d829dde40 SHA512 027cbfeda0fb6350227bf6a32925513265b70acb4bc9a14c2d1db639098c6e966c0a4f48f00c1d15aa1dd8973aded283d165e62778fc731905588e71272f515a
++DIST github.com%2Fgo-openapi%2Ferrors%2F@v%2Fv0.22.4.mod 96 BLAKE2B 335d003a6c930d7b806e60b0427d055d04612c259549c074040eabdcc184d05805ba2dda758da3e657c19b986036e3641ab9baaa5ea6df478be2fd6c670aafac SHA512 1c8941f74807e52b8461f1677005cfc10a639890fd5700e29916e3c3bd9f866075c06dee9c1734940b8474857a741cc29ea6c089a0d6c3558ca30f21a28be37c
++DIST github.com%2Fgo-openapi%2Ferrors%2F@v%2Fv0.22.4.zip 26831 BLAKE2B fe64b69e474607d787808aa754e24ec8e8f584c13c2d5d3ce92d12a6fe134cde1fd3fc7d1ab620340c41ea8858d5e914150166478e8ecaa0a48332c6446c4c7c SHA512 d7bca7a9bb654c976b9473ef284346e3504433dd4016e1ee432a93a6d394365db594b61d243ec2cb459208e8532965c92648c495a95891321327e00da1d767d3
++DIST github.com%2Fgo-openapi%2Fjsonpointer%2F@v%2Fv0.22.1.mod 335 BLAKE2B c0ebf4c78b590f12a04bb90e07d69471f693d129cdc8144f147cdf80295f3a8bcde9cdf48d4d214eb9e25853673777bc7feb3b75ea0ff6be70a3123e57fbbf85 SHA512 f1200aadf8485e913960a8e7b072b0940c83b05120c41fa75005a6b0c5f5094755793cdf672f87a336245c9df52e124f75561cae09515ffd524cd7977518cf18
++DIST github.com%2Fgo-openapi%2Fjsonpointer%2F@v%2Fv0.22.1.zip 23306 BLAKE2B 0887b91084b4c72db1d3874d936b405a7d49a0db93ee765276e9d912bb24696f11c6a57c38cb0884a271cbd677d1281fb245f9c9ad0fa2ad1c127486d15f581c SHA512 93f9bc97ff3327f32be6e1113366a4576710dc22e88ec750acdb774e908d22b6457a443dadaa9bee38d9f541adf4fb7374bfdbac35dc982de93ebd26e45fc00c
++DIST github.com%2Fgo-openapi%2Fjsonreference%2F@v%2Fv0.21.3.mod 216 BLAKE2B 704072d3f80296a1dce931e834aa73e87784c9835a8c4f77ac677faf53053ff8d2f57a89a4040e53b2c36873ec2df57f9fdb0e213d5f166baad913de6f8cce8f SHA512 589a6defdc03a12992af0240777ee34a02cdcd23b3e96155134a745a7a24dd00d43f8c17ccd99b28558da5473d14cc40b0a4555c9830507de0a0468ed9364f07
++DIST github.com%2Fgo-openapi%2Fjsonreference%2F@v%2Fv0.21.3.zip 19211 BLAKE2B 84e1fd7d28ba6a05ad6b8d46b5cc1dd033af7eab869c6a3d2d2de66bfac1dc8a4b5474926a38b7aea04de467894ea4dada52b8fea03416fc0772e251cc7a2c5a SHA512 366ceeae3522f06e8954272e3fca188e7cb230593d8127098ad20248b46f7c225b17915194350c1b531ccb10702e9ffb0eb69c2de88b94620f826bd97d806b61
++DIST github.com%2Fgo-openapi%2Floads%2F@v%2Fv0.23.2.mod 1181 BLAKE2B 850f5d3b6f5ba2b6f374ac0e7ad59020360611271245887426899b1fe5e741a662499be9ef397ba1b73e10381e9b349cb51682e8f2c90a7591e5aa7032fc1c58 SHA512 fe81cbd27c017a6b3e1dfa7f40bdc9015252f697a3f7d92007fea1473675a2f442665b36545b2c85591680ae94910f185f3ec1b0a0f3c82088d467b9fd34a792
++DIST github.com%2Fgo-openapi%2Floads%2F@v%2Fv0.23.2.zip 151422 BLAKE2B c02d1ac8270c4fb0b42b746c90bd85c8ba5b70d0663c0a9eb5cf6ed2d7528d18b9c2a57f10d82379d8e745b031f4e0ce87aea0ff58fbbae39038c4d37b209285 SHA512 ea7195fc2e10cf4cfa698da66346b85b1dc925d8e952912fc871fe109ed422b36fc3219c512ddcbcb3e4a19e625f27b266cd6ef16b0e72eb9b9169031dc4c671
++DIST github.com%2Fgo-openapi%2Fruntime%2F@v%2Fv0.29.2.mod 1672 BLAKE2B 949414476d7a89a19e16b3d22c512e8d935ba17abe9f0332c7a9cec07b1cdbb919c290d7bd392ade76f9a444d7af194cdb0abfb475569d3a6dd70a2da54fbd0b SHA512 85a5891db5aa441b49d1a449255a06b9e6c2df389e7d8dc544825bae92d8f17d3a898839db6185dca6708205665757bf33fd955761a9d4d881ff0603143b5eb2
++DIST github.com%2Fgo-openapi%2Fruntime%2F@v%2Fv0.29.2.zip 218597 BLAKE2B 5be617fabe1ab0cfea7bfc86c8d6bda160f0563938b654ad10f91b6be3d45fef457fd426a7e4fe2274578655bb1396bf3f3a1b4a826b6b52303f0eed56f70eb0 SHA512 3dde3e112dd1399fe83a6a7c1c511c9de6449ecdcb4ade1e465b179d312c6ed3486479064be934e9e9152337f1e79ff70983075be22df79ab93988f18dc15036
++DIST github.com%2Fgo-openapi%2Fspec%2F@v%2Fv0.22.1.mod 620 BLAKE2B 66331d976082e070abe785e11d831c9ed5c13170b5d48bde4b03e35b40b964b8f162337344fab53b94fb55cb5cacad83ac81c830342abccd852b999762d0f3a8 SHA512 015a8661b085d36a8cc1aca5e9fdccc3388f6d41fcd8df6110e304a5674673f81ed2f76344c155badffb3c25afe65004abff5b3f4433d374bf794fdb55a1bd78
++DIST github.com%2Fgo-openapi%2Fspec%2F@v%2Fv0.22.1.zip 399164 BLAKE2B bb0056cbdbd8f3000198fc997aaaa63b57586218e0eebeb85a08493773a138a0f335359989218dd40837fa924d9928c6e75ca8add34471f7930324eac349c79a SHA512 7f2869d977c2c58c01d48271c6694a3ace676163d8af4a84cce448b380128bcd82edb590b5418a184cb27ae385d97df8a3c475b34f7cbf5c78fcc8013dd8be79
++DIST github.com%2Fgo-openapi%2Fstrfmt%2F@v%2Fv0.25.0.mod 354 BLAKE2B 0a179c340f5513349f7a40f36ce78235e0079c7c934eeba6f99ec9c4515240e2d875cc05c9f85eddf1a7497fa5cbacf11554b42085ab00e8fa8df5110d6d8740 SHA512 eb6c712ab757fd4b77ad4811bf5734ea9b624b1cf8dd46c9b1a2a248a3e767b0c4a7c016e79afd4f0d68fea42a9bda93d4bfd2ee6654993e091dfa829706045d
++DIST github.com%2Fgo-openapi%2Fstrfmt%2F@v%2Fv0.25.0.zip 64226 BLAKE2B 80f69a66752c013f35b8962fc68b4b220dd80b6c86ece2fbbb500a8f115815ff34b3918d6405cddcdfdc1e89fb409c4ef686d1132fb39c102de2177baf7f6683 SHA512 7edc56eac5246a515f052a7e8edf1e5cf83435fde90cb2e515eeeac290af1b1fa950e54565c56045c24a6da932f69043d6fccb5f83052651ec304ae1c0e1a3b4
++DIST github.com%2Fgo-openapi%2Fswag%2F@v%2Fv0.25.4.mod 1377 BLAKE2B c75ea6583e600affb99989eed05a23f030cf5e8a7f2cf24ddb16a23fab99ef704f43db61ff1d76358ae997a8c8f0d49b6a5003d67fc0053bf38999c852d9b011 SHA512 2181b5725b8c96e0f6b69c9674b242272ef24bc2c9278e7d0af2e6d6bc86d74dbb9c604dd2c96c903a66b8fac7c97033af2ed094695d5e4fda022d10fc23098e
++DIST github.com%2Fgo-openapi%2Fswag%2F@v%2Fv0.25.4.zip 43307 BLAKE2B cef64b772d0cda084e685540a6deb13cb800687bd3d625d61231b54e0f4aa94cb1512c98a119c1fefdf8356ddfb8265fcdbbbbd2f2a6929d719768aaf915a56b SHA512 e23c0dc493fe02652b268c305ac7128d767d3550e02ba6ae5e7fbc63aca18e5ba1ce36b41c2bf5ae55814755a80263dde4eb48d2f9fbe1c218f706d72c24f239
++DIST github.com%2Fgo-openapi%2Fswag%2Fcmdutils%2F@v%2Fv0.25.4.mod 54 BLAKE2B 14ead32012c1bcba11b921eeb31a26b675d17bfea1cb0951698f123cd2d3577eb4227e83d055765c884ba940ac3fe5fb4b4cc407e57dc606fd32ac77f5689699 SHA512 7a0ca088f2bb3d9341cdd5dc43a153656faf9102d0eb8e61cb371feec3b40244613a01546786805bb4271d0311ded6bf4b20f0954ba8aa60c35efc6d311704d7
++DIST github.com%2Fgo-openapi%2Fswag%2Fcmdutils%2F@v%2Fv0.25.4.zip 5205 BLAKE2B 05aa2b51cf351f11fa28c3ad6c872d2b69c3d9930a762a8685a390e55a871c2eb1b24c56d8d627cad58c56afffa052de964da6cabb68ae8ce19e3789fbf45cfa SHA512 ecea79f52a4e4a44291bdf7da161833fac5f1a9cfcdab7f06ea9b16b76b0b9d777a76763cadeeebfc4f9674e9c95903562b47016d334cceeb086ffd98fd46e98
++DIST github.com%2Fgo-openapi%2Fswag%2Fconv%2F@v%2Fv0.25.4.mod 212 BLAKE2B cdcca3986eb6fe64f3babc70fb7587c3f4e413b4c10eac16fd70c073da1d0f945dda219e5b7ecad82f43306301eb46fd7c8d1589a4682c35f93978d4bffa96a8 SHA512 e7203742586712bdb4ff7fafc025a9d8147ec249d29f8b2509140538a598dac01b7acd8b909cb4c46705e00741c49dfd0b16c063b43deb54e12983966febeecd
++DIST github.com%2Fgo-openapi%2Fswag%2Fconv%2F@v%2Fv0.25.4.zip 14777 BLAKE2B 2f2b11468821825a5da98f03e0b3b20d3691307cd9fa4fb7952ff9e4d4ca6cb5fad82d86e235a1349e40ab6228b21415c4b45767baf831055513a6bd55724c18 SHA512 ec484ec56a39c0c0cd50890d012764e522c2e0d847468e901128aa59e93666495683f270990e292baaf5084ee7f6d29c1c6b1430c71d82b71491d4f3fcc3955e
++DIST github.com%2Fgo-openapi%2Fswag%2Ffileutils%2F@v%2Fv0.25.4.mod 104 BLAKE2B 73744d5a0eb85e1b0abcb5ee563636143375a40fc710e08fd6e5c8f6a9f930a4d9cc010c6e1c073ba4d80399091c8b7c7d1d5a6418591be846103c79c32ece62 SHA512 13a8de3deb3707fd0a110551a2ea72a5830f06d7c06e580414da05ddb2939202ec14f3b94d4b1eaba8e580d2265f369c99a34ef2ba7e6b4d2acdf62896829ebb
++DIST github.com%2Fgo-openapi%2Fswag%2Ffileutils%2F@v%2Fv0.25.4.zip 8086 BLAKE2B 569d25de5a6421b81685d4b6f8814ef06a4914fbb466fddd9c70ee3cef2e7e608b26ed60901e8173baa8c9d6d323c055228e9d0e477050160d0ba4bc2f00d8d1 SHA512 58686d3a22d209f5eba724e2cef38a366c0ab3dce46ac0453dcb0e9927630280391029a1ebc49447907c826939ebcad6f2b33a8565210d9b5c1ec7088d0fe775
++DIST github.com%2Fgo-openapi%2Fswag%2Fjsonname%2F@v%2Fv0.25.4.mod 103 BLAKE2B 4a7f1b6ed9cb99b3164ece3dd6f94317a78436253b2fd7b8f2ad9d1ecd4e85b2069bc1b2aed7f91efbc4476d44f63f9f879d74b63b4ee2ced0b455c575c478e9 SHA512 ce678be07626fe0731c8f620f040bf1eeb8f0a6ab01a59a5d8fcace18f81915c563e5b391d0c6475f0a5f6f8db3b8784c30ab1350276f95c87df36b7ffdde27f
++DIST github.com%2Fgo-openapi%2Fswag%2Fjsonname%2F@v%2Fv0.25.4.zip 7225 BLAKE2B 3b7ab06babba729861d6167b148132450dd9a2d3dd5483333759bd6ee10baaacfbb7a9ac27fdbd515e44154e6cdbae117e40e6609890bfadd9956688591f56e1 SHA512 3b8de101c8975c2b4b00e21563b8df9277893fc74144553f36c984c39ce156dc4e8743bf095045cd9757583c65de2257c36deb1bd4a2b076e6961efc10fd4077
++DIST github.com%2Fgo-openapi%2Fswag%2Fjsonutils%2F@v%2Fv0.25.4.mod 555 BLAKE2B ed6b55ac008b8920c9fd34ca0f989d298c4a58e677d2acc5fe99f0e5dca44b3e9a5bef0644f20eaf35faab71e31145eadb2b76e65f9539843c1d3ba6f4e2560e SHA512 d6b9788277c126b6c76109a33f81ead39b1bd0aa5be465cb0c1236e5f941656893cb05379c9b689b7cb8edab7270130e5a9c1203494fda5621c369e7a16547cb
++DIST github.com%2Fgo-openapi%2Fswag%2Fjsonutils%2F@v%2Fv0.25.4.zip 42796 BLAKE2B 7aca46091279356ac6cde50e6d9f34fb98d7cf4e20410f6d95764b5610f38a6844566bc0622d8d14aec28a3e419044b7a80b0f0b84f2a2e0d5c5244f2435ae37 SHA512 b69445e1fdacf8def50cd848e8a9631fd132dc9189266ca65386e034b7a54303cad43bd473686d08c932d86bc97eff06f758b77fbd6a03ea9091e5626b553c86
++DIST github.com%2Fgo-openapi%2Fswag%2Floading%2F@v%2Fv0.25.4.mod 728 BLAKE2B 3721fa3d112478b1eb2e18025b6dafcf9d9fc077eaa0b3ebe84dcd5ce045e43489b22c076f79934dff3e8a52c4977b1ba0b7e0e9594ff06318d6c74bc1d1fced SHA512 98479f369e1c482072f6ddf60c144c3508b02b1725322bd304fcbefb36f76e70f923f3ee775fa1c55136ab662c939bca1d5fed53ca6cfa25216db5a0eb45a791
++DIST github.com%2Fgo-openapi%2Fswag%2Floading%2F@v%2Fv0.25.4.zip 18541 BLAKE2B 6af4fd2cfc30486af6eb680d5ca16c062ec081cef94aadad567e94300d9542f3f90dbe6e0aaa96d44a2b94dcc9c86ac957612f8e44a0313502dfbe7c5f33ee4e SHA512 312518084bbf12a5ed2cd9609a71792ed32177236e291636fcb515e2b8004d05616b2e9646496ee1139ffef666e773da36d110d443ccf12f2c6dd6a4883e9158
++DIST github.com%2Fgo-openapi%2Fswag%2Fmangling%2F@v%2Fv0.25.4.mod 103 BLAKE2B cc32e2dad5474483151f70c3e8cf83f4483ddf6d672f5fc7f8a50bfda9ce81f294cd66eef748f8cf617a73b95e09bc964b6732eb0c5d49c4996582a4052a7da7 SHA512 9519889fda2fdff652689f43b29d3ec9007dec009899b16832148c92994c3b42cbc8d3ed92b4cff2ef9d7e1fee404f276b7e949aa3f310a9f6d5e281ec38c91f
++DIST github.com%2Fgo-openapi%2Fswag%2Fmangling%2F@v%2Fv0.25.4.zip 31188 BLAKE2B 65d24f838ea8d9931537e6283b6033a5b8015fbab9a4a3090211ce4114a422480a13d2e886418dd9f93b2098fff033a781bcc28d3691a70721f544b587215c31 SHA512 43fb47f8a939aca3b4f1c6dbd5d54a908807b4230cce93e126c154cb68d6b32be106ca55542712693ea0b252b2370de96e620d880b6b9db4916dfc4ec8236e3f
++DIST github.com%2Fgo-openapi%2Fswag%2Fnetutils%2F@v%2Fv0.25.4.mod 103 BLAKE2B 37ad1f9448ae07e359ab76e9b26a5510a9cfb436157593592558f42a1547d6272aa45b040dca9fb1cd3163a8fa627ca9388db2fc28fefe7d851e19254b7d0034 SHA512 c7fc3b0fce76dd2f93fab5f70c1b3ee2285c2f2701d1ae8fbc2b4b12235ef617d23fc1d7a1bdcde9e3ee94eadd8e9377aa0b415d958d786f425ecbc9f06342a6
++DIST github.com%2Fgo-openapi%2Fswag%2Fnetutils%2F@v%2Fv0.25.4.zip 6278 BLAKE2B f9bd8d0c64ad7b3a8111800db33384312e39515b904001f4328bc2d9879e6c7c306fc57bf4ad94f9bc4e332cd680d7d7eca40be66462f9573faa9d2bf930d8bf SHA512 3426ccccdcc7907f27b721d530748d4216094f62093950f67c034cf98b1cf3825a6dec6b4afd84c906b92059da3d87f147706af779507a6759749425e4d93336
++DIST github.com%2Fgo-openapi%2Fswag%2Fstringutils%2F@v%2Fv0.25.4.mod 106 BLAKE2B e71e615a3022554ad4a1602b04b790a5726d9e288efdead12d317ab8745652ec6fd7d715a25803ab4d5cd172298cbb6e63abfe31d0922c160a051f720980ecef SHA512 99ce55772f310aba15cfe4fed5da6b49cf0490ed71d0ee5fec1c2fa1c0543fc5d232442e86a895bde75d7d175112c8b8df7b643b6ad8bd0a4af78aa8828655a2
++DIST github.com%2Fgo-openapi%2Fswag%2Fstringutils%2F@v%2Fv0.25.4.zip 7731 BLAKE2B 809003df241939c113a4c0e1ef717e38ddc3211c6c8afd6891c9044c7ca14df0ef994776eb1d0a72a404eddb41334a1207a51fe0a8b535d7cfefb95ae0d1cd12 SHA512 4b072906c389b06fdf2aea404d0a4a2e07c8d90128bd4e9e2b3249aa3d6febca275e2bdae59a14eb2f5c4fe6e0495180750293ef8c3aefb5cf2d35aff41ee8cd
++DIST github.com%2Fgo-openapi%2Fswag%2Ftypeutils%2F@v%2Fv0.25.4.mod 104 BLAKE2B bb5eac0059619ad6847d4412714a3d2184f59055f4763f99075256a28ee2def01ef1964c9d132ee9e2520ed9878f951fe8f9e99fca6bbe92338f1d2b386e730e SHA512 e75e144366ec8588d22d7d286e87f909df6a585030c746931809685cb8695fab2359561005b36d626f7253451a5936a70d3388470fe282be12222d9f5507b894
++DIST github.com%2Fgo-openapi%2Fswag%2Ftypeutils%2F@v%2Fv0.25.4.zip 7125 BLAKE2B dbb860424432b5bc285ffe70ce67b97ccc9308278d590276c80c095e24d68a971178f81f7ea7aa4b484dfc6784925bbbd92eee7069ddd2aaf332a87ddf9ebfab SHA512 22b642cc3dba03ebf1f422fbbbbff0a233411ff534e0885e27fde1d073cf6a3aa2549eae1bc01ef0681a88fd3f3254a3cbed6660b765acdc98afdff20c606a05
++DIST github.com%2Fgo-openapi%2Fswag%2Fyamlutils%2F@v%2Fv0.25.4.mod 629 BLAKE2B 1de998da27ab5d084a03cfa70bc559cbd7bc1e605adc5bc982827ef5e2eddbc9d9455e9443e805eacc072a49bf38a3a2583f721f928e06f05b205ebd34fa355a SHA512 231d805f4f0b4485e8ca329c2b7044482c76227169705a5b0c0e559a54196f16500b1126f2943d3d7392bf1ec0f3559cc07350ba9b9feb460adf3a6c958a11d8
++DIST github.com%2Fgo-openapi%2Fswag%2Fyamlutils%2F@v%2Fv0.25.4.zip 18495 BLAKE2B 6e2addb250cab666a53f80912a84dba423078f4997a507f6b2dc0fb4a6b19a63913ff989d1304ac2f666936647f2560cc01e6b966ce1b4f2c0db6feca205c98d SHA512 e58225463120ccbd9c299600ea7a6a00d18cbdd83e4d511c64eaa2c7df2359a83dbf27d196e16aa14420146f673b68238b4cef96f4db72a5db0963e3b4bfdeab
++DIST github.com%2Fgo-openapi%2Fvalidate%2F@v%2Fv0.25.1.mod 1166 BLAKE2B 88a12e898f6d2386dfaea2be4cf19c7ce28d8831c663758e9c73487ec3782dcdd1277f42b33c73cc979a11045f2c45819dcf315b703ea518aea363e71dd899b2 SHA512 b859773c50967f808286186daa2c083add5ccfb7850b30e58f6801e21bd9324db52145260f4a3753f78d88d4c734f5423ae543dddc3c2754711595f587ac7859
++DIST github.com%2Fgo-openapi%2Fvalidate%2F@v%2Fv0.25.1.zip 777152 BLAKE2B 18d23413c2e8218c4d456f29e4bdc3a743f26a2ef426a9607aae78072450910df5dd93223b113cbbd2c5cbefdcc48cefa8cbb41576a222256f674653b7dda7fd SHA512 a67833be036f6e22a80f552ff8018c113d8a7d06d48a22e4e7535411c5387178b792bed90f1ec8d6d43882429aefa730ed8b90a326074c9238afc3d9dc52cdd5
++DIST github.com%2Fgo-viper%2Fmapstructure%2Fv2%2F@v%2Fv2.4.0.mod 52 BLAKE2B 64dce47e2a90533d788dab359c748773ee160097a651b3d57f674db1bd7d7e0f698cb0135f84abf8eb868f57a4d6bdc3e2392b6cc497f547d9a78cc27593e7d0 SHA512 215e77ef420e114e5d3e54a29662ea5b41eb7301a5a83ffef1636278a42e448dc04d50b1008b3f07a72aabf9720ea7c4b2f1399b5a84fe9a86ca0ee72c57e564
++DIST github.com%2Fgo-viper%2Fmapstructure%2Fv2%2F@v%2Fv2.4.0.zip 61781 BLAKE2B 00b8befad345b3dfdd8995ef0b0bf5aa90e8249437ef9196e731cb0f26a845c76f2f2060e974d720aa20e1868c342b3034296d2360617bc7c88e48d20e7db422 SHA512 f9c87fe51dc3579da0cd9383bf141065018c82bd7baed9aec9a167b04641305a5c5ed406439c412dfe4f9f89404a8a42bfe8bdbbc4dbaca90aefbc32cb80bc66
++DIST github.com%2Fgodbus%2Fdbus%2Fv5%2F@v%2Fv5.2.2.mod 76 BLAKE2B 08274c70a6b7b6432315489fd13b89742fd666cb8f6d0f1f06bdef1b86b77b9170e667590c24c17a5a6eb18ce1556d382a54c32d268956a6199102262ea4f6ac SHA512 5ecb593b4fee34fafbbb7bd57ce87214d9ddc122513bb1595258a934e4267b51871dace8812ebb0b19e9b876ae31c337f68260ae62fbf710647fd36415c64f7a
++DIST github.com%2Fgodbus%2Fdbus%2Fv5%2F@v%2Fv5.2.2.zip 112993 BLAKE2B f30554a34ed24b32b2f4bc36baf823cff8dbdd7c87c9e15f9578125df500de9dedbb8800a3f47103a2425391452700e621bedd344c1df2e29cf49adb2336db33 SHA512 6c015d63994d3e89ac2bd5c0db90a9d1a4a4a7bf509a3d29a0273e89b9c1027ff4c001d40de4231fddd359964c3c7d3e9c3a87fd283caafd7fc91e71f76d8822
++DIST github.com%2Fgoogle%2Fcertificate-transparency-go%2F@v%2Fv1.3.2.mod 6950 BLAKE2B a866237c5dbef69cd7109f59cb5582c05987811da61c75b106493d877a7dd72c9660070117c4f9530c322c8e68f338a2e6f2328cae863860e015f5ab1655a4d5 SHA512 67957ffad38349d686690011667cc6d823760f03af5abc25f19b5ac556875e1550c1d422ed14e82a9bb981bb0ef83bbb2115c1a9a1a976bac099dc5fb668e187
++DIST github.com%2Fgoogle%2Fcertificate-transparency-go%2F@v%2Fv1.3.2.zip 1661535 BLAKE2B 3cc2363ad8d3619fefdab4c66fa0329523727ee0d67ceb95fc92798716f10c4b24fc38cfd51d91be15a350e9cfbb8d8505a58254f86574cfa34444cc197b7b4a SHA512 a9ba5ab20b742b3ce7aa94d3b9615527e75e63cfefb956403fc97d8a7c0bd2ea05d150f489433c5c0bf220c4c0e4b158b3231b650c16676c8e353b21cd2a1413
++DIST github.com%2Fgoogle%2Fgo-containerregistry%2F@v%2Fv0.20.7.mod 2398 BLAKE2B 2f0ed4d166fafd8ebf9b0eada350455cf013043a4fd182077ea6109f78ba9e15ebfff49437ade58c7b6516c38fdfae945927dd3b45074d70c9c177ae554c8458 SHA512 7da3421a70da06e40dfc72e9c818d30efdf29ad34594c8934222af3b72842ba667db00d0fb17741a87d38cb7c11e0aba6724e18bc3f24856602c9abd73ade6fe
++DIST github.com%2Fgoogle%2Fgo-containerregistry%2F@v%2Fv0.20.7.zip 1979848 BLAKE2B 25373fbc4330722eed2c5d2fef7246f5a67cd673f1cbe567f1f18322f350ddf6e2e19c22c0a616b68e15e2e96e4e41e10978e7fa086433ffb9458c987e64c180 SHA512 cd0a7000ed020a04d5d72618bdf24b2d8c5e63723e473b88f1b720f0083d7eefd54620715c2235fcff0f773ef921ae0adc951db1178e893bd2fe0af7993c1ea8
++DIST github.com%2Fgoogle%2Fuuid%2F@v%2Fv1.6.0.mod 30 BLAKE2B 704029826c505198458e86463528ce2c1b209376f376b92d4f05a0f4094d161b45470d04ed3c1b5635397aca3126c25911299711139d794cca3e9b2bb373ee17 SHA512 695f3424e0cc247a069fbd6b94820554e003030eb0e208ba7be38f660c5fc29f74a057e60031ec77918b5b320913d6deabdf19a0f0666b0f5bc5e2724e1fddba
++DIST github.com%2Fgoogle%2Fuuid%2F@v%2Fv1.6.0.zip 31981 BLAKE2B c1334557779afacce44edf6aa53fe777c771fcb4d0db54a7eced4024d442cd84837d38b4338f54dcd084e48e4b53feb57dda196ec8547ea781a7bcda0187c260 SHA512 9ce996a3e7257ea896c1a0469cbd2010be969098443fe096e2679cb343aa8b74e5a9e39ac95e866c8ffa681d7e9d7a3c864acb2958735200826fe326f886064e
++DIST github.com%2Fgrpc-ecosystem%2Fgrpc-gateway%2Fv2%2F@v%2Fv2.27.3.mod 683 BLAKE2B f4fbad41a76a431151a300276c30601bf15987da43165257dcaaedecfad060a40cd101930eef9704513d02e45bb0125754db2748e94e8f10b80d5d00539fde0e SHA512 edcb32a716783b8a67da5c740702b2ef43cc76b4591da9dcf0e4292b6dee62d75833e598848f53972860e250c4bf37efbed12834a1c450d12a0818201ac30b7b
++DIST github.com%2Fgrpc-ecosystem%2Fgrpc-gateway%2Fv2%2F@v%2Fv2.27.3.zip 1196274 BLAKE2B e34504d6fadb023b5ef433d7d011e8ffba01e3df2c78bdda12042ecda1737aa63aa0b18223df4bd2476a1b931799189dc8227f7d8573405f614fe9654462311d SHA512 a89b2731f6ad555024f3c87e03bf0e9980ebb031fe9197c3717819fc821e426d370a93d49ae8efebfdb6b1c039788a688d6651e954fc3e59b59f29678325aba9
++DIST github.com%2Fin-toto%2Fattestation%2F@v%2Fv1.1.2.mod 300 BLAKE2B 63adbd1738369392e041f48eeb3d3db972626f6469c59579ccc04c14d696be82b31b0a00a0c33eb60e3ca667f0167bd308614047dc636360854b4d4e326a3694 SHA512 e12c87c6393caa555a068f12d5042d35f0d0417989cd03df7e209d932770540bbff74fabcbae3a2be2c90881e1da5f2f3b77fd482211eb504fb0ea9881a7bc59
++DIST github.com%2Fin-toto%2Fattestation%2F@v%2Fv1.1.2.zip 613419 BLAKE2B c1bccdb5865eac31d8fc6d80c7d468b4ccc85602276370b5c504473fdf42b82cf3d15b038c701ca3d4a81042c9a56b33404fad804edecfc7f60d2dac5ace4d41 SHA512 705ebe2f1d7c048347b7cd408123925af8f92afcbdfd85e0d5c888c038d5244a3587b71415c8920ad354fac55c10e088ffe5ffd7549019b445c6471ca79b1882
++DIST github.com%2Fin-toto%2Fin-toto-golang%2F@v%2Fv0.9.0.mod 1253 BLAKE2B 1cc38eeab05345688328e4fba6e05d7396b29d764449063881a6371cedaaf1315aad005749fe06f66d762982a7db3c425705dd3c17c4dc3b51cb58bf87a58404 SHA512 6e7e94d13962e91d864f1ca13ee60f3ebd17bd9b8fcb80e3ae1a525167d4c4c2349c4e0e81dc3bd9995b59710ad0e1c027c5f5ea3d57dd6c24cc4b6a8889c914
++DIST github.com%2Fin-toto%2Fin-toto-golang%2F@v%2Fv0.9.0.zip 1215921 BLAKE2B a7a2b0221e7603e986853537904eacc831937b633ce5ddc92de0333b738a34ca2c938d88c967956f745f53d9a7af9e8ea3d36545353e72afc120a66e138d66f9 SHA512 416892ce741afbdba918a13868e92187b25d45e03d6e7c4dd89bf6fa10051e28fbc2dd1f47bf4c68a17c0836f57ed00fd1f6b7047019ed0df2dba508e3db9547
++DIST github.com%2Fklauspost%2Fcompress%2F@v%2Fv1.18.3.mod 201 BLAKE2B f52d57e14f6dca7513be4f5a9f61b3cc58eb54c510aaa942bb2703d85fb64694295875dd9eb9ac02d3dee2bf3147e19fb9a30354695027cd235ab1a30740969d SHA512 575dc225158a6a09ecbf95abfffb4fe5bcb578a20c2a0b53906d9c413f656ea635e3e3ad6652a028239e81da91321c94e4df2b6417c63a766c325cfd65b0f17f
++DIST github.com%2Fklauspost%2Fcompress%2F@v%2Fv1.18.3.zip 39192130 BLAKE2B 6827363a61abfc7a5c2547bb02489b90067be3af5395e3ea47e20e73b25261f4962510947fa97a5bddede92e13a1f02e64c22499cc4b7851b09a254faa963098 SHA512 fbec0f9da9887abece366a6be9b7926381c5ed55e0694344e9f5e74f8e00e39d67bd7356beb4bea30edc809108253f3c77c27c50ef4d5672acf7d2c635d6e42b
++DIST github.com%2Flucasb-eyer%2Fgo-colorful%2F@v%2Fv1.3.0.mod 51 BLAKE2B be532e33c9a0e83b9d0b760b21d97ac83850299adb329f754f31e4b46dc7fb7a7157d2a41cdc258924ef8ee5c111a95ac3b0037d749cc936e1988a46612522cd SHA512 270b19446ac9a396f5ce7a000873928a44edb1457f86d294971dae08be37cd64ddb8edc0293e100ee60d56c504851aa69ab11db0b4cfd46649c5f79459e40011
++DIST github.com%2Flucasb-eyer%2Fgo-colorful%2F@v%2Fv1.3.0.zip 971586 BLAKE2B 8152c1bffde1b68e8b75e0d877a8cb4f93c3bebc56568b799500688b582bbe80a7efd84ee0e65b06f6ec362f25b4921cc6ae4d9ceca81615ce17899dce51a109 SHA512 f7d60f80b7150ebfd32f59acf32ced18f44a2c9cc100d94b68ad3e57e6e882fcda3a219acb0ec514203e26d8f97a110781a63d5870d94be1c56c4517ecfcbc43
++DIST github.com%2Fmattn%2Fgo-colorable%2F@v%2Fv0.1.14.mod 121 BLAKE2B fe5b34b916ec8e57c809d1f4d3008912e848141c532643d7d34f63d0ef9aca461b4acd4a60e8ce4e5635c0d046224442774fb2fbba5fd6ab84b98a6472a57d39 SHA512 eb8f51561116439fdf2b13e1e01d6e56ad35b9e7e667d1bcea054ad17565b37646ad95965f6d9b22ced80fe527bc4914273c0c5a65f95d407949118353566fcd
++DIST github.com%2Fmattn%2Fgo-colorable%2F@v%2Fv0.1.14.zip 13436 BLAKE2B a36b2816bafab38b9825c30eead163444367aa600d8eebecc98a14d4ea011978461a3159c12c19a07195d7c702f347dbb47eb77ca531b2b1751a0eace2bacfa8 SHA512 e2a2e0beab2369ef793d3dabbb617b2d05e91ee46fa278e0252c7b53ad26d035a405a84b4c86ff5a9e9f07e357679619783938263e9f653de46969b03dde8000
++DIST github.com%2Fmattn%2Fgo-isatty%2F@v%2Fv0.0.24.mod 77 BLAKE2B 2c447a96a74ea2807e890b57a199b9278ea80e53c5423fb4e052f0ba1d3bd51870371439bcd198314d72a9d3331a85cf5d0b81f4bcce4f74c214a35f6699fc9b SHA512 16dfdce18942ab8c91c5ea7df136c407aa1c7c039504d20ba8c03d823bd0861053f59c936a62f39b3e7efdc08d1f804a86d45876ae496c5046b6d34c1731b9b0
++DIST github.com%2Fmattn%2Fgo-isatty%2F@v%2Fv0.0.24.zip 9195 BLAKE2B 5c1eae278d31cc477bf905b5a77f0feab56ca373129521ca890a96ffc1550747b0f6ce073f01f09e493b8a15e5b15ac5c63e179072bfc371013a2953ff920fb6 SHA512 0624471c074a321294b098c6f1f60c01f7da5f6f7b14487c66eb5cbf7462db022ddfb6732ea824da52e30e3868314ccbfe66f9c264c17b40cb25d43a469bf8e4
++DIST github.com%2Fmattn%2Fgo-localereader%2F@v%2Fv0.0.1.mod 40 BLAKE2B 64b37642b7110590efd554d35288e690863dcf233e5a695c18c9770a2dc8544214de1d25a0a2b850242496d78fa1d2702f324ae72f71653fb2c7bb8c608ce047 SHA512 6968460a725ea69e374ca48df205f78984d1b5130402fde3e22d5e7f16600c03f9ee044d66a49f90d23f19f56cb544095270153383a68a010c770710c78be353
++DIST github.com%2Fmattn%2Fgo-localereader%2F@v%2Fv0.0.1.zip 3031 BLAKE2B 7228d10c5acd94db5b64722b3be6b9502d4f65ad1d379a94a4b5d9bd2672411eef8773eeef65fe800e584edfc1c4d6f5b9bbdb1506b465e8014f7d841707ea47 SHA512 aa831ba6ce8541976226365968463d7dba29a39f7cb624e07b33e03030e532bcfc4ea0c1ed794cc6880a6a7829d4a68ae15e96a168b1c7937968d4e7d38fc607
++DIST github.com%2Fmattn%2Fgo-runewidth%2F@v%2Fv0.0.19.mod 95 BLAKE2B 073e5ad2640f7264adbb8e781408500636699ea8f12ea7c5a4d832e97d8e5f3aa9619a414cac2e9d19410e253e1f10aba47527e83e072cee734bb03fd71ea319 SHA512 2451951f49cee9d7cf5e0caf1dfb231ec23cb5b1c64a248f27c5441aba911c0b1f7c66cd6b0c571bc85fe3999cc55a5c5306343d34df60cc8cd362c48001f7d1
++DIST github.com%2Fmattn%2Fgo-runewidth%2F@v%2Fv0.0.19.zip 24585 BLAKE2B ff5a3edf5e38be258eac3f13a737b10a15e4a8532257adfb1e705447e672ebd45d4b633896d998daad0917650a4d286b9293303851ae12fa09687939d472b707 SHA512 ea07a1d08ac47d75041b990f11fe320b020d58d386f62bb41cd678477986a0b545cdfa656f1b54ad3dd07f5ff6101b8cca5153f1c5731bd848326ba9a007f769
++DIST github.com%2Fmuesli%2Fansi%2F@v%2Fv0.0.0-20230316100256-276c6243b2f6.mod 137 BLAKE2B 145d80f47d73191df3c6f003a5655f0c6be9e843e1eb32897b9237cb81a826c0a08be9b787ca9b430bef82f4d495883e4fb6108277165b3fb908f5d7ae12a882 SHA512 6242081c0ac0ed9ae2f35c00aac45c23ed85fbf5aeb76bef9c0a8bf3db58255fa5232c679600d5561aae0868bd2064a2d6bf94fdd003a7bddfcb5fe02207e7b3
++DIST github.com%2Fmuesli%2Fansi%2F@v%2Fv0.0.0-20230316100256-276c6243b2f6.zip 10404 BLAKE2B ca12efc5e174a34ed7381f8b4ffff2b9afcde68bfa34f26e3b199b5c20113c51971f855c3f66733335142c2664d9bf1babef8f78db3b13ff2e25d8400ba706b0 SHA512 8eaae4f3f0c3172ff3924db8e40fae21dcb771240732f5813fafda1d0d57668a60728ce507cd97271c8065bfa0939b4b8c598a781586630532d62d9e398a5fe4
++DIST github.com%2Fmuesli%2Fcancelreader%2F@v%2Fv0.2.2.mod 108 BLAKE2B 47750a17c566bd551bef6b18444b533d21f1f3e72208d05174a333deb56e51ca05c4746fd1ba46b7cc8d789cb92432131e3b368a83963c13d836d52576691601 SHA512 7dd0d2ab29819cbd211eb6a21b6862f1edcafb6b10e7e35ee11fef1b93930d599e93679b860b0f33347b22abbe4965b5591fb4928bb0be470dc86f563e1db866
++DIST github.com%2Fmuesli%2Fcancelreader%2F@v%2Fv0.2.2.zip 17969 BLAKE2B c942cc2e90125d994170849b1732b4ead0fddfc75ea740d9a54cb5483f9ed22ed2fbcf75ab66f7f85758e7ad2e5a619d1d20e8e6ce0a95d684cf26158c3bfbd9 SHA512 d53c98adb0235c71d29b84ef9b6b308888bf8ff2d894d54a672203270b30db4a90e745b94cf67dc918b779c9a26e1ab95dbc7fb823c396d340a4aa7218cffbb7
++DIST github.com%2Fmuesli%2Ftermenv%2F@v%2Fv0.16.0.mod 235 BLAKE2B 12e754137ec8f9723d641b54f5a6574f1a745be05b0dee234f5e146ab262519ba181d65ec6c7912ebf8f77e50a922e6610b167b3a36e6bfffe6e0f8aa7f9be89 SHA512 d64292a02e5e5bd7b4a871c1d7f08c3244352d50c7ca28f69f23016b5706c6f00b9af3054d89b3511c10b552c383e6d77de0ee24a83bee985d816380bf2d60f4
++DIST github.com%2Fmuesli%2Ftermenv%2F@v%2Fv0.16.0.zip 433551 BLAKE2B 65d5cb42a27aed1bf70baebb3854887440d33eb494ec1df35fc466f7a30924c7e164530b599ad4bcb77eeb3a8f20aa11b5dfb3aab1ab3c00ed8f7c1cfdf8ea55 SHA512 244bc0a80056ae7fbbbd47fdf0f6ee9094f2e1af7ba465c4544ff903224e569c01ac750819456513e51c387f4a74e32260c073fe115a39c42aa52b1b80aa1194
++DIST github.com%2Fncruces%2Fgo-strftime%2F@v%2Fv1.1.0.mod 47 BLAKE2B bf14d38f836bd8b9c88d5fbd3c0c7818a311182bd1e9f8afa05d020d9b04f5c27c952660977b07a5c25b8328ac080ef1c1d1332c6cffb058371a9a92ca3579bc SHA512 7ba441e55746150b2043ed164966b0fcb49f7bdb769dd01c43c3add923483084ac4e6e3637cbfd39cc2c98ff9aa735d8a8c3a6b15a59e737e7ca66c51afe5f15
++DIST github.com%2Fncruces%2Fgo-strftime%2F@v%2Fv1.1.0.zip 16535 BLAKE2B e154680a79acb2230c4914c63081f215a7d6361a75e8a478f9115fccf17c3462e4ba61df8ef25ed92d0f528493ae5b1e11c84f58ca28a7c3277f299ea27be078 SHA512 8b7a7d3c7278ae18a3158355a0342ee8f03a564f6932ba2a0e3a6efc88252ee5febf13127958ffc83e576dcbbe198a256fa8e9676776c00af9b13de039485554
++DIST github.com%2Fnfnt%2Fresize%2F@v%2Fv0.0.0-20180221191011-83c6a9932646.mod 30 BLAKE2B f341cbc3c99d90e1f30ce42b1e0442916e1c5e79d673a0a77347b4f9de6a145c630e4e4b8c11a4aed24f4d8e7344121524605bf85f6c8a29055ce2ad83ecc42e SHA512 2014d24781e25f535cef3ec241bf618048237c877e4299a1fcfc8f2598cf59f8f7cda2e1ec3617dab6879bb612addb6f796764a0de6c5400fe3c8ba77c3c41cd
++DIST github.com%2Fnfnt%2Fresize%2F@v%2Fv0.0.0-20180221191011-83c6a9932646.zip 21438 BLAKE2B 4a8c00534953ce7dd836750cebad46a6c74581d6260c6da1bb4fab90b3ef9e811a0beb8c85ebe1080e670a470a5480ca01c0a7bf061ac79353e8fe3fd837ffa4 SHA512 7a4b7824bc8b2431d731acca009b1cb2de5e9432a9a2c43f5dfd3b65cd83696b8f299c6f98a97b16fbde101e8a3bedf1d21f0ba2633c377c77d44df44b4e1d62
++DIST github.com%2Foklog%2Fulid%2F@v%2Fv1.3.1.mod 29 BLAKE2B f74d75a495f683f4e9047201721611229ecddc37ed01b5d4b5d81a06220a6385f06d0f99e514bf19cc2030fbdba6de3a08fd38b750e6651a822b10bf69c45327 SHA512 b426d975637bd2b4dddc10d7c88b70f8b946201f311859f22520d53ae0a2d9911ab358460c089771f7900d7a8740bbc0c6d3814ab8f955108fc31b7b602ab5cf
++DIST github.com%2Foklog%2Fulid%2F@v%2Fv1.3.1.zip 21676 BLAKE2B e526b9b4942340554bbdd07d83f4cb9678348c600793658644deeb1c64880d420fac1a95002cfd846e7c24d5aa5b1768b5bb1f71a1aed5e44e3755fe2a7c80c0 SHA512 6e24127bb86e9a0990567541b268c9ffb3a91d9cbb379b59b5120ed7f34d6e7f5f32b9efcbbe17553466fc07c06d34017644d7f751775b734b186af1e94d9629
++DIST github.com%2Fopencontainers%2Fgo-digest%2F@v%2Fv1.0.0.mod 52 BLAKE2B 451e6b2dce76ac1525c48f536a0f9fc9ae773978ca7b9356bd75473e075877d0127217cbb5695f1fe406295c02a7a9d5424f2f7d4520505d0119834c11645785 SHA512 708918e1cabb5710f63858f35ef5bb197666b2ab8220ee48b47575b77805e44b083dc7577ad3bcf9414fd801653c21be9582086ca73fbd9c5589380a7450a400
++DIST github.com%2Fopencontainers%2Fgo-digest%2F@v%2Fv1.0.0.zip 34573 BLAKE2B 156844533eaaa6410ac116ec0bddc68ac155aebafc017c51e6fdbfe0425a02dc878e8515795e9300b6ddeef776aafabb60ad0c420a1acb9b0fbcfa1fc0f84905 SHA512 be04251b483e39b4cf503ee442344d3ac1eabcc7c41acb56c25d65ee35eea414f798f159fc168ecf5594b15b9d5349c96cb9741a6c5202cab4bfeb104353a9a1
++DIST github.com%2Fpelletier%2Fgo-toml%2Fv2%2F@v%2Fv2.2.4.mod 50 BLAKE2B 963884733cc7539f510b85f7cd6286b9c8c2f19427c4376ceb016a31a9055688a4dbea15f0b8a04538710b1b09d953bd68b78e53e35b19fdb47e40fc88c00906 SHA512 afd06e00f97d30134e934f4937ec5b7fc5dd0476e4e1186733900e1830988be03d5a3e4d36bdc3c4deff9e76da7bc8dd115d3a391504038f8b0c5fdacbbb741a
++DIST github.com%2Fpelletier%2Fgo-toml%2Fv2%2F@v%2Fv2.2.4.zip 942178 BLAKE2B 53ee118e481dde522190d630e05f84d795d09cebad07719f70b120b9c5ef1a1e5d5347542b2267ae767dec114f37b03b53ef84ceb8ed0f38141108d5b52efeed SHA512 6cde1ccf25e966037a29f40d6f145bc13bcca0e13120346dadf8ea3c487b925edeee93a5865775d90b200d1f6f17abf98849e077cd168fba6b31134c1bf50434
++DIST github.com%2Fpkg%2Ferrors%2F@v%2Fv0.9.1.mod 29 BLAKE2B 7fb53b19bd1be0e783039647b42ecbe2070f51af102e473ec6d3544eea0ffa5863f1874ca1615348d5f8abbaa39c841b4fe18d43a8a615fa648cf22f35955e38 SHA512 0c156e21d35c45a89c1a1b69ff1976b4f7511b3870bf96126121f5a5effa3723eb45bf080e840d5c8b96898c65207dba83eb3e1a23668dd8a5e20ee6be775cc0
++DIST github.com%2Fpkg%2Ferrors%2F@v%2Fv0.9.1.zip 17866 BLAKE2B bb8d50b9e736f5f1e129482bd50f720b7dbe80935fcb6cfbec6d5a5f5ba5d5434476d66a362f12bedc304e89c9886d4868d310710aa100c357900a742d4ee341 SHA512 82b0ed1ceadd44a2871b56e733a118003b1bae9e38fe95251e0aa06a0a4c9b4940c485336fa11335974e0df536dcd0491ec1b2e545ecdddc7f9ce59771f86321
++DIST github.com%2Fremyoudompheng%2Fbigfft%2F@v%2Fv0.0.0-20230129092748-24d4a6f8daec.mod 49 BLAKE2B 455de079c14f51d03584c8ae0a1e79cd9bee663d772a6bf0c8108881a3c57ec9177a02002e9073a17e5f758b00d8c7118cce2cdd14625f2737f34146016d8197 SHA512 8db6684c19f38b0ac0da9d6473000d8c4f4b1f8d30dc38ac1e03ced6ff30b1fb37a8a1ea971f5044260166345407f2d66887c5a320f5d1e8b638ce33c459555e
++DIST github.com%2Fremyoudompheng%2Fbigfft%2F@v%2Fv0.0.0-20230129092748-24d4a6f8daec.zip 20779 BLAKE2B 09cbafde6078e59f6cd27c74fabe5a45dde51b28d4438e4b2fc78f51fb3ac9b3a27c0c688f86d5d356847a65eda5bb8714c6866436dcdecc9499962818bb0665 SHA512 85630617e06e4c699bcf52e1b2603dcf198e7a50dea8c03333c020ec0fdaf4270b1d52eab380608b0b62a07d14122137ff8c85400acd15e5ca08fc44c2e0a9df
++DIST github.com%2Frivo%2Funiseg%2F@v%2Fv0.4.7.mod 39 BLAKE2B bd427a0d0869c1625ce1e69a2b5881004702b29b2453cb22bd7f93e949c1d28516b184b358a112de36fc5844eb9f79278929776f004a44dceb09ee79affbbf0d SHA512 24aed27104c6b3c7afa3d97e9be08efcd771fbfaebadfabef86161d626d46471fba92f61513931e34811755af29f5a4d32ceb77aea598060cf8c1ee513d7438c
++DIST github.com%2Frivo%2Funiseg%2F@v%2Fv0.4.7.zip 481951 BLAKE2B 5cf561cd58f1ceab4e46417f16e01ee3f647301525f0d38bd43cc6078a7701a17e74937875cac1d7b8c11e94a464f9db5f7ff61cdf1ff86d16f966ce881b0517 SHA512 31b3e79237b3976bd32a7d3172cec798b70416bbe391034c72fe53b8f3b2ffe7ed681c86df4fd1d7d15b4d8c71ddacf0881044600f2a28abcdd17590269eff15
++DIST github.com%2Fsecure-systems-lab%2Fgo-securesystemslib%2F@v%2Fv0.9.1.mod 396 BLAKE2B dd8eb4499510f1e7d7e497b9b45c0fde0608e5ed86c0b0986457fa5339878d639d9b917c0b9cd999363b3c5e4500c4242c81a9d89077e97252feda7275555b20 SHA512 e12df4a860a94201152e5aa8dc24d84d627b56f76a8ecc0ce98fe46b17fa7288fbd28e6b08dbf4ae0f3e63f3030f8053552edaaea8429bcc7c3c129fa0eed5a1
++DIST github.com%2Fsecure-systems-lab%2Fgo-securesystemslib%2F@v%2Fv0.9.1.zip 54938 BLAKE2B b10441fd874927c37d206c2f3bfb420582ed5437f03487a441244ccad449e23ca13784ef129d2631c0270a054ca82c6ea2db11117c7ea556147b8d9d2f8105cb SHA512 d55daf9d8c62cdcd2130967505d82732990be43364776b1f4e0e072e3ec7d638143de8025502bcbafed651aeb60e6b81a4ace09dc8ab12f388737e4f5e921f50
++DIST github.com%2Fshibumi%2Fgo-pathspec%2F@v%2Fv1.3.0.mod 47 BLAKE2B b5fe1f2082beafc31b8061dda23fcedaa5a0a99f8814fd7c84644140f5532bf96d7e496323bfe995e4d9c56590ab8a4a8724be2fd7443bc048d160b94f157ebd SHA512 2fa58418a93edb8d9e80e6ae85222855782ba34bcd224ca7549da8c5171bf686482234801e1719ec9b4a62edbd66f8d24bc09b0f2fcd902ba4906e75a72d283a
++DIST github.com%2Fshibumi%2Fgo-pathspec%2F@v%2Fv1.3.0.zip 12014 BLAKE2B c070e97990e7e5c06a2a84c36b8af68ed123ba043dddec601272448c3e7634d8d50dea3defaae1c83dd0334beb88bc60350e3d3e3eeb96fad9ca3606897b665e SHA512 1ff22d1f097764c4581bc87ab038fad4cf9fab1f6460ca6e9d73358b5c3fbffc226cac7ff6c78f4c61dbaf8f7c4e167ed63aa6ae81d55e57034f184826f1e2bc
++DIST github.com%2Fsigstore%2Fprotobuf-specs%2F@v%2Fv0.5.0.mod 313 BLAKE2B 7ab7527ca0c343839b87734356506b5cb7502c109ae815e26021a226bfb18ead0b654e734acf8fb9ac713c2511aba5f1d2a03e9fe4c612fe86ab7b2a7c14d769 SHA512 c1ca605133b393e4b7e8ed65b817edd19a87b650bde75e4ace8bf970deaada47e920db664547069080e3358721c7aae755c304a7a4e10618e4b5f850d7548f1b
++DIST github.com%2Fsigstore%2Fprotobuf-specs%2F@v%2Fv0.5.0.zip 498556 BLAKE2B 63da136195123a3e26c99318ed6528758827363e952859d4b8d11c315ca1af467ec9de44ba6a1677cadf7b34b12bbd8a64adc59012cfc15bc1c7bcab7b91bb2c SHA512 086e0795af70a080fabe49c3987775bef13f7ac13de92c759287ca6662e8a33108c8adc0091d0291c96f4a07b13ba39d48f4f9fb70521c3d44e76dee04dd6ec7
++DIST github.com%2Fsigstore%2Frekor%2F@v%2Fv1.4.3.mod 11819 BLAKE2B 18d835476f648889749176b84dfa16a2a53f0426d7af470036d2e251088801d702ffc634f5dc6e2cdfd2c5ebe8fb104cfb4be7ab610b935c323f3f0ca4712266 SHA512 1e122f92c24ab176418821b74f33e57a399a9e14478c86bcbac20270e8667f3b8db919d4f0dde72f785fbbeb84be43461e1aaab48f99db58888fccb129fb5e60
++DIST github.com%2Fsigstore%2Frekor%2F@v%2Fv1.4.3.zip 1220674 BLAKE2B dc030eba9796f1ed3a8c6a1d945b5d573a87647605e43da68dbbdaabaef74c6f6efe4814d48e9d2004fcbd74f81fb996f16c08fa14c6854deae24be571e11d7d SHA512 5307b872c7b81295304499e410aa2b92535cc8516a225ddab8301d56df5ef4bd3c673cc8b8d796f24780e0678b8042f03ae57ae1c0443d3e6a0167f038c6a016
++DIST github.com%2Fsigstore%2Frekor-tiles%2Fv2%2F@v%2Fv2.0.1.mod 11803 BLAKE2B 2f352243d0f81d97221ade4483e3ee8f3b0719722c75f8ccbe5c4500ff737f1eb9e0e7b3ca0faa48960bf63d54f00c9f84992cff4aceef4aba450565436203aa SHA512 4c90ae74dcf76f248d379949b4527cd08b6df4f99f4ad4bcd236d445594b91b302bc15afd9ed0d9ad5e342ebba082da1c14c1e9d25c3cd928a43f18c9d10bdde
++DIST github.com%2Fsigstore%2Frekor-tiles%2Fv2%2F@v%2Fv2.0.1.zip 303482 BLAKE2B 7b448987539cc040a16db34603836314947b213b4b88dca0fd468bc782525de8ab1018f485446d45dcac83bb26fc81a1279c25de99f654b4d1c1690022f8fad7 SHA512 aeeee15241ae61c0fb939bce13c8d729da74317ead62dd360cdaf629b3005d92893e7d850e71ab9633fc5580183305858e55202f7626bc06fd074e2a89f4b6ea
++DIST github.com%2Fsigstore%2Fsigstore%2F@v%2Fv1.10.0.mod 1601 BLAKE2B c792c5c4bab90ba91c190b6833c9f6be35fca06e739ccd159d236465670389c44435721d932c620b9569c394a26adae83d8c2694bdfb315d1438f020bcd7ea22 SHA512 bc2f41ad31c8fcef8a15a8ee6cf2335d4572624db81a79f1fe3c98784d5601c83041fe5144e6a433553adb450d23f4c2e5bc11c390e9248b28e42e20fdc8f928
++DIST github.com%2Fsigstore%2Fsigstore%2F@v%2Fv1.10.0.zip 262854 BLAKE2B 97b2e6017e45dd5163d19595d816243745392e69545e83c22bfcedef8e7f3c73c21cb7a17eb911f216467f1f337c516f47f6d9ae3a7168451bf32191b20cc162 SHA512 50238987549d0525e6666f187e76e8434908d0503a0590e357a1b897ce3aefba744fde2b30636e74875f5f1c6d45e2eff866d1c0e0c48c3c84ab23de7fd0d1b4
++DIST github.com%2Fsigstore%2Fsigstore-go%2F@v%2Fv1.1.4.mod 5006 BLAKE2B bf6d0e367238cc2e90ff6dfccbd4ad53aa618d138ea11377aa1092592455d781ddaba9af78e97379d8a6c973c3b58e5c30fb7526684fde24f18959ec8d8c700f SHA512 d4706162e743eb25dc88f850e0fac8450cd64cc6bb67624c695585fd0d43d25e5792c55626d188939f101f4c670d34a1850e72f5c518f3641ced8e37e6765eb3
++DIST github.com%2Fsigstore%2Fsigstore-go%2F@v%2Fv1.1.4.zip 254067 BLAKE2B 1cb20f2eb30dc11b5c84d4c18cd9b9ec542e3a3298ccfdd8f177f7afb0eb4f0659ee5cf05efc175a328c43b1b4a156bd7afe8630dfa92c8720b91691f4cd7cdc SHA512 bb95acc7e564605173661246941286f04afc80dceaacd69d98543d9c104b2fb7be8943b663e8413c39d9c70cd74e80dc869c29eac020fe95d3e78344eb9f2bed
++DIST github.com%2Fsigstore%2Ftimestamp-authority%2Fv2%2F@v%2Fv2.0.3.mod 8467 BLAKE2B 598c7d4ecf29d62c8f6fda1485d93a25b28b47c564c43b8b2296372e2b7593d24c287a095fdf10a81247f8d20a89f3b9f0a6b0793f4532d72ef09cadaf51484a SHA512 d63ece237dc73649db1f083795a083d46aa780c11bd9a0fe80129d06994e9d208887cc8b03ba605d9f80431b4bd08da9ba95fd29a8020119c065a49f81281163
++DIST github.com%2Fsigstore%2Ftimestamp-authority%2Fv2%2F@v%2Fv2.0.3.zip 206616 BLAKE2B 73e7b559ad1cd5ef42df56fdb93d7e5ce4b6c44e1160a98d16a4923456fa01a09e82028e7a618402099309ac92517a77ab78425b81968bde0374399d21fcc7a8 SHA512 c3600733d553070562ae99ca81f03b2f699c4a41cf1d9eedd3d171ed19549d7bbdef96f884dd6bec69f22370d41f49b061cb7710d96671b1226b017a0276c9e0
++DIST github.com%2Ftc-hib%2Fwinres%2F@v%2Fv0.3.1.mod 141 BLAKE2B f985625cad21581a6ac190e96449a50d915024d70344235d3bb3c598fc4c0598537a3900f9f49f4ecfe3befc575d2419b414c57c4f92a704a0aa0501bac8a063 SHA512 6a220f68f3f1707cb8bc309b67672849e5622bbbf4acae8a87162c820d8867694960f5573af9c6b16b3da5593a477fd886d093f489d71f31921cab70a3c98320
++DIST github.com%2Ftc-hib%2Fwinres%2F@v%2Fv0.3.1.zip 74569 BLAKE2B c6fd82aa3db4acfba048fd1bc63f78cb5e171bf72d83adf76424112ea5a7b52cbbc97822b3fd15034c6c7c43cc0d194cab22ab3ff0ac473e2f5a570f5d7d77a6 SHA512 6d85d1a13e72a7164e16d0a092d62282338069433f13130eda43cd6a78ab018570acfb37b24a21cb39665678f78fe6a96d25ddf7d77286dff1ab899b47986c6d
++DIST github.com%2Ftheupdateframework%2Fgo-tuf%2Fv2%2F@v%2Fv2.3.0.mod 1231 BLAKE2B 65f9a7d94a49bb895cf216d8371fd1f2261ad8785e8ea43389366fca47867da62ca554f4808f738072af2dfa828cd442d92c8092d350f25e42b98c45ba213e53 SHA512 c40a3c9240dcb24ac8f6f00318fabd35f47a2557852a58b92adbd3954fb2fa7ab0e8608e337c7c290af7540e9a35d9148ae19dfc8aa5a05865bbb01768dc7836
++DIST github.com%2Ftheupdateframework%2Fgo-tuf%2Fv2%2F@v%2Fv2.3.0.zip 164919 BLAKE2B acb9a3023aa51365747a375cc8a14673ab0c0e3c5bccbbddcbb8610cf2344bf46985e820386d44ab86fecc4c49e9303c1b79fb695d0d4b075ce1bc7880e30a5b SHA512 eb2e9a6c24e2bdec738d5f400b1101f3d623e1f1f760f32340f4e4cc91b49eb6ad710917129ce190473b35c8189d73494f810de428bddefa34cdf494d2f151d7
++DIST github.com%2Ftidwall%2Fgjson%2F@v%2Fv1.19.0.mod 121 BLAKE2B b11aa0c2641a926562709e27fa9c57157dcfb9aff947b4fbdfdf1a513080f124ba6b6727dcb08487b46710d0e8fd1fb04ce12198e75c3efd4e7f4edf8caf0a09 SHA512 eebec23cee2bf71d4a33bf8e749293a68b374cf9d63a937449e37c8b9e9cfaac8e15641fe6a39bdfe19e262ae3e349864d9fde819bd087c5729b233662bc18ae
++DIST github.com%2Ftidwall%2Fgjson%2F@v%2Fv1.19.0.zip 79336 BLAKE2B b4565ea5d426b074798a0a071dff0b887aaed8bd6a755ea8c3046d1c51dfa75a577528692fd76d1b030ec9540b171efedfadbf32d1367812e3e960c9c4fde7fa SHA512 61a13f2d6eae5018b960361714b280d3161da2c025c2626aac9fd060d5f073cfa8943797d1846504c92a0bbcb575697322179efbee26a220da8d5c6c693d21d8
++DIST github.com%2Ftidwall%2Fjsonc%2F@v%2Fv0.3.3.mod 41 BLAKE2B 262e06ac98df65d9de1922e62068ef9324e0f03db077229450a80118e2fff4ac84f504521d22730ce4e17a0ebe5c12533e087b7743a82507be4f9d43a445b74a SHA512 35ef2ed36c0cae881f932b2e047d727b465ce99f5dad4305f48e2cb56ead4190aea44ea13218291ca2bbca59cab7387985e52eaa2a2acd3d47b87344593f1ce5
++DIST github.com%2Ftidwall%2Fjsonc%2F@v%2Fv0.3.3.zip 3648 BLAKE2B 5db7df9880d2b5d5bcaf96afcaf4c158991bf64a96e5e4a37eaa0a3c5e21b144f41d3f15a989195a87c3309d588ab6c3e9bf2e1d24c62b5b0c94691f352a28f6 SHA512 ce6c6268eaefdec2610327d0c0545dc6bc6494a681984e297062080c818b67bdb94f2d79cc656103adf1a27e71e54167aae50be4ac3668c8dc9397040ed574ad
++DIST github.com%2Ftidwall%2Fmatch%2F@v%2Fv1.1.1.mod 41 BLAKE2B eda6c6808269e3ad5a8a72ad7605ef0d4e34c7b650aaa07d486e16edbc690744f94989e0100f8f028691bb77e1ab091fa93cb6e164defab335d5c4a83725246c SHA512 b792dca982ab257a5fc83d90b51ca74afc0a2e5c86c54c45197a36ee77380ef6cb88fe4659b49300a3e49d2588199c5b094d66f8bf2a5e3d6104333286e5a143
++DIST github.com%2Ftidwall%2Fmatch%2F@v%2Fv1.1.1.zip 6893 BLAKE2B e688cc58eee23536aa07b011eae0d327d189fdbcc4d32059a3a30d61d6fe8ec62772051774747a02e84fda7514388746c5d1d61e53ff0c93995b89e3582ec5d8 SHA512 ab7a6eb77be97acaef7c2d5c4a5f414f4ab56463aa767ab6d74c60d8e898d641641dec83980558232e00a964605a8db6c10d1aaa22a5ceaae0ae603d24afb82c
++DIST github.com%2Ftidwall%2Fpretty%2F@v%2Fv1.2.0.mod 42 BLAKE2B 8ffb00e4eb7ab5ed5638e2239e7e07e2dfcb49cee724a7aa12ae685ee6abaf45bc77fd8906b0e95042a73e01f681789136af3eff27591337dd565478acb09097 SHA512 08a2a72106634a000b5a9feefcf8d9ff36c9377ca34219c6e4a679b76ad66cb9caa5e734d0f6ceca69a051644094a4cb24d75bb341cf9f02f7db804c37016876
++DIST github.com%2Ftidwall%2Fpretty%2F@v%2Fv1.2.0.zip 12439 BLAKE2B 904ddc48679a5c3df98022b28d89de8fa28c356a00f9abbfecb020adcfb3e356bd729060937de8c9a6fef24051a5fffba46c313c224e9e1de2bec65a59ea1983 SHA512 f8d95848bba07e0bd4b6f4c0ecd9759639a08db4c2620304bf3597acb2b92b410581fb10d1d4c412d531a83e4476d6940932839892c71c51db973ce2cceeeb24
++DIST github.com%2Ftransparency-dev%2Fformats%2F@v%2Fv0.0.0-20251017110053-404c0d5b696c.mod 126 BLAKE2B 46ae3861be9d12f64df4d22a9f35c8a81afbd5c9069cc41e507b2b4cce880509111dae60f49809db31374a9a5f7931d809c772258ab3d81e992aa8760d91bed8 SHA512 f72d197129360eabb9e103cedb89aa5c0107092182786aa51b2d00de8ed69548b25fc165fb78a2ad099f6e9bfe1a4efca59da93edbb670c2611ade642d88679e
++DIST github.com%2Ftransparency-dev%2Fformats%2F@v%2Fv0.0.0-20251017110053-404c0d5b696c.zip 85114 BLAKE2B 2d9d66787ef9580be01f70109aace94cc36ecd1685d2bf40871253d8d51af89dec3e8bd74008e12f1fa185e451962aac809021bccc0de39526cfc723c50a6272 SHA512 9f225568ab99aa7e4e79ec12e2ad12d57addf8c59fafc2e5ee6d0941ec0824984e30669fb4bc054288dc2d9dcff57b3c5711bc6679b06160a0fe68b9e0245461
++DIST github.com%2Ftransparency-dev%2Fmerkle%2F@v%2Fv0.0.2.mod 92 BLAKE2B bb404d3c24813ccbd9dae4dd59a1b7a511d96e65371294ffba32caf9f3eaee70dea6ed5e1fc2236f40fe5f4b00e7efcbb12b9e64a0327baf9f5b47105f9bfd94 SHA512 28cae33957c48e95904c624876dd99006e886165c0c95b3e31c821671df1fb69ad8031e97f115657b440983337230c8557623360fba58f69cabe467deb39cfa3
++DIST github.com%2Ftransparency-dev%2Fmerkle%2F@v%2Fv0.0.2.zip 160416 BLAKE2B 789d927afdfb02d2fe987b09bbf8791404fbc7cf1b3edd09c8953f5737ddf2c6464e1d80508c4e06d5851f6ffeae731d0fea48d0192184039e5a3f987f6259ce SHA512 d108d3916b55d12cb40f94b7d79a164ad1055498adeaa27c6ff1a68e853855d8f5851458a6d044ccd83adf141c64967ee30acbc0fcf704cbe1e37c77b02c01b9
++DIST github.com%2Fwailsapp%2Fwails%2Fv3%2F@v%2Fv3.0.0-beta.24.mod 7538 BLAKE2B bdad8595047b8e8dfa83086baa598bb31cb4393bcf9e045ca8321de8fdab09dc3bfc6fbd5c461fad249f04b1842cac9bdc660be1125943c761895553b796f23e SHA512 00506e74c550463fa4c43ed8398200f6e13fcaa3f34c4594e6b2c6eab7feef71428057f528e2e7af1e6c6e03569704f2b33c0439f627ad4056e21a91cc881105
++DIST github.com%2Fwailsapp%2Fwails%2Fv3%2F@v%2Fv3.0.0-beta.24.zip 25001209 BLAKE2B 0e88980bdd3ec1995db928b21a33af393961b028967187eb3cbbf76e53521a1b9edfc7fb0ef22ebaf5df6bb99de66f6d3e26a6b4ad44abbb0b214462a0a5e4bf SHA512 2a7b8a8176eff704c760d116483d01d7d0b5886d44e6fff6963dda812c4be98a2490fb40e17c59f7efc26c1e403d3e6ca6172f4a22a4e541b65a10f7830021c0
++DIST github.com%2Fxo%2Fterminfo%2F@v%2Fv0.0.0-20220910002029-abceb7e1c41e.mod 100 BLAKE2B af7b649e47543c4459cd72c1a97d0ea3312f0ac3f9699383b84422092ebeb07247ed996a8e3a600390b61c385e4f0d0787ac99c5a74645b30e3dd4f58f50d355 SHA512 f3972aa04ec2ebb24e1942bc8daf45cb9431a8ef1ece2d6ae33aa45505da8426cea9678ad8cdedf94639d3ad191116306a66889dba64700358ed205b666c2c85
++DIST github.com%2Fxo%2Fterminfo%2F@v%2Fv0.0.0-20220910002029-abceb7e1c41e.zip 42016 BLAKE2B 11d56bce2f7b9f2a6eda41c05ad0e898d2b53aa2807e4827e5c20335ee5a72675e048ecb4a129b7b56fa38bc22bc093a8a1bffcec9db7adfd83ac43898a79347 SHA512 2da62fe1d8fadb09c336732f4b8b1eb8697acb18565b3327a51a7ce80e1ec8efffcf13d773090fa9e2ab20b0574ad40db0dd936f430fd9e00c2f47a962c10582
++DIST go.mongodb.org%2Fmongo-driver%2F@v%2Fv1.17.6.mod 1473 BLAKE2B 1f1276fbcc0f1cf5c3fd185622eda724078a4ec09d99c49ece749e758c3626709bed9034c1c81d36a730208352c40133fb1b16d521b3573cbf073d1157ebf803 SHA512 863226d5caefb8dc08a0c52a1836b137936ce3fcf880fde7a37dd1b9118b2aa9f5c54ef20b226dd95c3f7ea1b92f5b02f73116a2c04a74906f87049a707086c7
++DIST go.mongodb.org%2Fmongo-driver%2F@v%2Fv1.17.6.zip 6521702 BLAKE2B c018b1070921816a1f8eeb63762233d63f3a18fb879e9cd7161bad375ffc8047abfb6b100aaf6ceecd60890c569ab8d79499043e4c6c9787ed87bc5806a19804 SHA512 86b2defb62131619ffdd5b8b9acfb4ac764ab410dd5324715a7cbff032780df684aa29b07fbfc06bb93c794d830eb8387f543f986e52260f6da1447a3f0c1e3f
++DIST go.opentelemetry.io%2Fauto%2Fsdk%2F@v%2Fv1.2.1.mod 478 BLAKE2B d5fe2086375e7e989705ae4a9752ac8c2f8d613acee584b2fbc94f2538477da4da7187cdd8af3b75530bf4ca473d86bc35be4d238b016aff8627e27c820be930 SHA512 100756f1c92e3dc2d860d151c9c433edb7ced5deff4727a89e34ee7ea2a04c20ba363dda837ba59771a9e58e6333407e35e9254e3681acdcd23ac6a0d9598634
++DIST go.opentelemetry.io%2Fauto%2Fsdk%2F@v%2Fv1.2.1.zip 46873 BLAKE2B c0571177b3ea2f41dab2083ec464ddf213b04fc7d94299124b5342199d9eba476533155a52160e98503c76b7c025540647215d6e41037da4256f2bde56f5b3da SHA512 601cd33abbc5c6e4d5f0b65afeb89d2dba5dc72c0d3ec342190545630158610024c9600235c37294753af93905542acb942ea7b7849011988ab9d26e4fcd777b
++DIST go.opentelemetry.io%2Fotel%2F@v%2Fv1.38.0.mod 598 BLAKE2B 03bad3689df62a337026040af415974f6c3e8075ccdff108c874d99b71fea0e6f891862adde01cdaa1247c2c417f43ee4947d7eea6fa76c3982ad239c0b6bb9c SHA512 8909906e057e9d56dc2c24555e7e8d833ec1d04497442488a21741671d56dabb835c2d627fbffc8f9612eba29511f001033f0bdc8bfbffb3d6bdb76810536ea0
++DIST go.opentelemetry.io%2Fotel%2F@v%2Fv1.38.0.zip 2529279 BLAKE2B 58b377acf851b4e1713e0a95a511c4b61b9d230a1a8acb6303ab6fde4f2a4d0bb02c83655dd382e862fd383c81622ddf7592fdf48e69678fcdbe7c45c5ed01d5 SHA512 7b20c27eb4ffb3d8da8bbd6d7b12924e2935e33b2777d229e52eb47b1c027c7040fe6b86bfc4697f6b21391330938fbd7d0e27894c56f2519faead4bf49bbc62
++DIST go.opentelemetry.io%2Fotel%2Fmetric%2F@v%2Fv1.38.0.mod 563 BLAKE2B 423a49052e202ab1d88d523ba300aab83a882f89997a74780f37fb1bfb92da254f62f5aa47d6dc8755f4ce4197405811bde1356a2d26477d48d836553351db32 SHA512 81c02f812331a0a2f5963009b623c0c1e4d63fe7c77b48352f80efedce86eba84844903dfde855d79294f1a8d821242d1388e5cf29236bd4dcc9040b5c898c11
++DIST go.opentelemetry.io%2Fotel%2Fmetric%2F@v%2Fv1.38.0.zip 34539 BLAKE2B 2306fd13ad1f7ce916001ec13f89403ace610dc268ae46b6bf70772c400a3ac77deb3e89e051fc6ff178f31b63f9b223d7680ccf0b77ae4aede623556dc30b2e SHA512 616e60794cb0093b18020b14c8b508d1abec24857820cdec987239b06cdce7e08b7979dee5376c310a10ee3ea90dfc6af39f9431b0e0b2ccee0ee344c4e39d76
++DIST go.opentelemetry.io%2Fotel%2Ftrace%2F@v%2Fv1.38.0.mod 408 BLAKE2B 19f910ed6b940a34cecd840563538f6b0eed8ecf99c1dbe880ee113f6378d5fbb4d769e8d25a0abffacb6acf66f29d51e5f271b2d461a467930ba9f87e2922eb SHA512 cb1a55fce1f5d0ad21d7cc3e3be41003c74fc92d05ca379814256162e05c18602fd12a637552331195fe6fe1e16bf102e7280b81e8496d0dbc612a8d877e333a
++DIST go.opentelemetry.io%2Fotel%2Ftrace%2F@v%2Fv1.38.0.zip 73852 BLAKE2B 5b38af8eafb68a35123723ea607ffddfba94b10909f2d5c3dd85f971404fa91e6d71cb60b9ee5cf1ef2d0d251fffa45d149aa02b2737314753e896cc424b3d9d SHA512 e0c2a44edcb2b8057a9b5de56111ffdba352d27b5889dcbc81980fcbe0730ec3c03130b34d49aa6f71d2f5af48c9513f3b3804b3b670c4b1e4fb6b34e6ed134c
++DIST go.yaml.in%2Fyaml%2Fv3%2F@v%2Fv3.0.5.mod 275 BLAKE2B f1750f79a8a503d233a67c9378e1625b471a61f4e5b07f3979f36c6287695d8bdc4c53f592500716c0368d42791965e350e29697ad8ef1f509f0ab89a5410d6a SHA512 40a0e9dd6fe673918064f54b6921e2666a8aca0a0a670754495eb685d9d38a4914d0da678504c48ecaed673ecbce6584f05ea2bda3ad61ad65995b498910fbf4
++DIST go.yaml.in%2Fyaml%2Fv3%2F@v%2Fv3.0.5.zip 107640 BLAKE2B 13f20a792f21ca0f5a4380df708e165ef21440ec109b6eafd295b36e82bbe8feeed864e1a4688fcc0f8a2e5f7e6d18a1047b3a5a6bf98bce6c5fd8a969b36318 SHA512 b5dbbe576e7e511c81bb6c9777ec9110495a23dce719e4861ac358c31e99c42986288e8737958f72a080133f497f03a55b88c260b2ba66d7744f61fe725b9b7e
++DIST golang.org%2Fx%2Fcrypto%2F@v%2Fv0.53.0.mod 192 BLAKE2B f07648039d383c6e5e54c08ed301e9c9a55c46fe9affccc627c7b5fc0283c3b1692143b3be0262f54e7c6a08623c9fe560ffc046f416d9f257a412cef4c36037 SHA512 94828e458522222493628e28b6667d65060c54061d44980bf39c1d9dcd1d01224e61ee1f8ff5755e4a3793c6c536371cda3049fdf5ed83c0c6f5a60d5c071457
++DIST golang.org%2Fx%2Fcrypto%2F@v%2Fv0.53.0.zip 2265171 BLAKE2B f8a4e5cc266f471ca053d8ee5b0e61adaddec2d2b710a886ad691dd145ab567ee02f157edb3b70d8548e6ae08a418a75bd4b6d9706f8d01263fec469e977b38b SHA512 5bc8e53716b08a8c5891fa4807e62ce4b251281cffea7c90624da3b0cc8e3de72aac8ebcf2c2d28b8c14f66e38fdfa8f55edf3b5037738e6ad70f836d9c30304
++DIST golang.org%2Fx%2Fimage%2F@v%2Fv0.43.0.mod 72 BLAKE2B 7a52ab50753861aae4f4f942daab3118f52b96c89f2ade56481f302c21d04bc8130889ef99980e0b3835bfc2d0d29c623f59f9024cfd7034a9d0e75d2c21a1d6 SHA512 f01a46112b176b77657944f400d2ec7c5613b946527e9e6331a607e9d4e0424e829b08f88b19c56e13584cbf5bb8f3c21d43bef3149b9eebd5c809ad4710e430
++DIST golang.org%2Fx%2Fimage%2F@v%2Fv0.43.0.zip 5329009 BLAKE2B 4208379a0e86f37de0c3a3376ae971660ba44d0b132acb3215457bfb40033a6be19f994b6e5f230a5cca4f72c527565ad1471e78bc92d6c34680e91b91f5f53f SHA512 690df4e50194e4f8ccea23e4a1d08aa65efabf12f2758ed801a4011be2bb5443d7df083360199f5b7524d814575b46510994e325e7dc94ac06b30e93b830a334
++DIST golang.org%2Fx%2Fmod%2F@v%2Fv0.42.0.mod 86 BLAKE2B e22eb541c966118fca556fb4dffc09d52e326d28bc0fa00fb194803b033cf83a6da3ca28e23b1483bf06cefd0348c0ee39a3018b3d11059225522cc0503d9ace SHA512 91e08eb9225de64c0e829906b20d70d839646781bd4f9154e6e00c0d2132f6f539f2c0e8ec2170d9a91571ce866b6d1653478b7dd0a61781c538a32a21b946a2
++DIST golang.org%2Fx%2Fmod%2F@v%2Fv0.42.0.zip 185160 BLAKE2B 91783289856ad7e8ccc4b38a11b24b251a8816ee7566fa84128641c9517ed62c3b6991279c849082f7226a316d623bd6edeec28e12eaaa520c48dbabce666f7e SHA512 0eeb913cc86d027ee0e79cd172a0e092ef8a02d9465c2405e434281fb862d4af5a89741d7b7be4f48d367f1ae33267edc625fe69d86a3db98c6a81f407257ab4
++DIST golang.org%2Fx%2Fnet%2F@v%2Fv0.56.0.mod 157 BLAKE2B ccbd580e21fc54034f11c6b769ca7ec72340eda23d57dc1909d4063d4ae1aa0f36f0064af6d1eb25848715a040a9715b6d9013268a0ab3b7a78d275d486e04a8 SHA512 75d9c39403b4ee6208df0ba166c80950469389231a42baffb1d425383411f5f95f7d17571613e98c7fff3e1c0cb9bae0278d5d1c5fa127bd94616328bf15dfd1
++DIST golang.org%2Fx%2Fnet%2F@v%2Fv0.56.0.zip 1868474 BLAKE2B 8e28b6b09ec02871a45effab2cca79983ea93a08d319b274edf533e310113ab7143ce2a3a083132d1d24a37400c5dd489ab2b2f49297707540a7c290694e9879 SHA512 c73293747fa43f8b8074f9b88c03485bf0e575c24e9dc0d5052354db810fe021d93b26cfcaffb9ac2fc3aba4663d7c17052fb05a5db55a77fa6b0feeef6931fb
++DIST golang.org%2Fx%2Fsync%2F@v%2Fv0.24.0.mod 36 BLAKE2B 4e65d75f6da036022a3cc33ed2e5af36c7908c1a9ff8feaae6e9e07081d608eb17a16ed4d77a902bc5d0d6c30e705facaed9442d298704607fcfcf44bcff00ae SHA512 0a24d09f4114fe170070938f9f0f90a0c6825e9aa6f5d55f36c438e3c18105499b2f0874154ef86608c503049d348a25a065f9ca02f2b8dfddc83362e9afb88c
++DIST golang.org%2Fx%2Fsync%2F@v%2Fv0.24.0.zip 26232 BLAKE2B f00129287376d1cca97d614ba47e899041a5814b01fedc4654130c6cdffa2a39df660df11e801097fd8f4548e619556d704d5c3c570083bb47a40d681e697662 SHA512 de34c222ba4b221802b515f699df03579513f8c35bb2103dac13d435682da6ff24d6acae11f950b8495464b84715383b7b464ef4b7daefb179a7119eb410f51a
++DIST golang.org%2Fx%2Fsys%2F@v%2Fv0.0.0-20210809222454-d867a43fc93e.mod 33 BLAKE2B b74677ab15ab6b31640d71b052db667b0fb585ed6d1044e26bc5e4cf8da90e1ede81f8876babea843dd322b8b707189138e70c24d13d931f1f6dd04978ac222c SHA512 85e511b1261c1935f5ee4754ad31d1d946f9e10f0af9905f44c4348d6ce5104319c03fb38517dde616698f6487b0c62788cfa96bc0ffb3b6db80accd7e552655
++DIST golang.org%2Fx%2Fsys%2F@v%2Fv0.1.0.mod 33 BLAKE2B b74677ab15ab6b31640d71b052db667b0fb585ed6d1044e26bc5e4cf8da90e1ede81f8876babea843dd322b8b707189138e70c24d13d931f1f6dd04978ac222c SHA512 85e511b1261c1935f5ee4754ad31d1d946f9e10f0af9905f44c4348d6ce5104319c03fb38517dde616698f6487b0c62788cfa96bc0ffb3b6db80accd7e552655
++DIST golang.org%2Fx%2Fsys%2F@v%2Fv0.49.0.mod 35 BLAKE2B a64786ba4b67cffa233026912ce399cf59212bca2a0e28379e4f7a6fab39efd324ad524c40114fac1639a12425f8dcfb18f08f23216bf00d2fc7f1d41f414d10 SHA512 a307d84c89d7a12775fcb0274d2c9c5a54315cc6559596ab94b40e0b53f192e55373ca0f5f17768158090a456d23591cf4052a70579a080f2761ee0f62654a4f
++DIST golang.org%2Fx%2Fsys%2F@v%2Fv0.49.0.zip 2115196 BLAKE2B 248fdf2b2a0eb825ebe995de664c9f57b11cc560d0d2872bb37a8b61f595eb47e4b2c65fffa03701e7f6e871afe8d95da41c012c2ea3cf4b07582179bbd0de3c SHA512 3d9415b9b64e2a26908a0142e2a76ca791eb3a8ad0d23271d728762b97c21aaa2ef57217da36422ac6492a2488092a4e8f70ff2b5158596740a0b659d125e258
++DIST golang.org%2Fx%2Fterm%2F@v%2Fv0.44.0.mod 70 BLAKE2B 89a93d9a897d8c67f4be6e9a3d374588795b74b67fe3977eefbe04dbd0484339bf67b67de7f4bd2a6dea660d30a7b002071b32f8465d748e0c4716e23ea182e1 SHA512 22f13e8806c2f6126011252cc9dbd31846329850d802f0a2cad2f781ac7f237bcfdce8e163fc61dbf75ff6f82628cb9938ff753a8b2508220baff9597a0b2c9d
++DIST golang.org%2Fx%2Fterm%2F@v%2Fv0.44.0.zip 21694 BLAKE2B 786e52bf7a59bee1def8eed69d932b0ece60f3a6b31f1e72de8f37a1403c7ecf203d4c06c99532bf3e61b12e0ac9fe2be42289e0e4d6356688bbc5c0f761f28e SHA512 ea783bcdfcd46ff43c71bab079492540820cb799de4f321acc08d977bf1a823d895387224fffd111d914a1666ac8caeb8d31f896bea3e2fd7e02f4c78cc071a1
++DIST golang.org%2Fx%2Ftext%2F@v%2Fv0.43.0.mod 190 BLAKE2B 160063680c53dbb29a9a9dfa3fb6737bb96c31504cad4721179bfa3cf8231b6a8b266dbd5cebb0a5eaf8779250aa9ce3f680e06fb73376b5dc77932625d94bb5 SHA512 ed15daf004681793b8a9fd5ba6852b3a5df47b1261254bd8aab6c6e78601712f0b6d87c275953af39e21cd8fc68a7e289f9f4938f3b8299103188ce2cabea022
++DIST golang.org%2Fx%2Ftext%2F@v%2Fv0.43.0.zip 7337809 BLAKE2B 3783c19b35d10d169f0c29f4906310ac58f1b1f98d3135b48195598be07b3b47209defefcd965b317e689582ddbdf0af8d9dd0c542378abc264a47adc0098fda SHA512 d88533dc27054a619b8f9c2c87b32a0546cfff2676123ac72c74b538e79032e4ecaceda916acd597789f8837fbdea92f7867fe36f5dff63fbd22f3b280c9c48a
++DIST google.golang.org%2Fgenproto%2Fgoogleapis%2Fapi%2F@v%2Fv0.0.0-20250929231259-57b25ae835d4.mod 347 BLAKE2B ee677faf510f5aa6f7ea3ac50f79bd1a33c021f8ba4bb3286e6976310f373b9e4fefedaf16fec8d22c26ceacf4c78b68533b2328292d61e88ad522be44271b75 SHA512 aa51ed6d9ceadc01977e5c2cd10e54805c073d947fdaf04db2ca929f02cd58442b70c1b33ed8951d072b599695e6b6dd9b5ca0a58fd8280b690fc0267d880f7c
++DIST google.golang.org%2Fgenproto%2Fgoogleapis%2Fapi%2F@v%2Fv0.0.0-20250929231259-57b25ae835d4.zip 238913 BLAKE2B 487db211aa56583b65b156611fd3e482240d0b53932d486c6f847102bb4d321e156712d36d640c333849a370ff42d349982e234b1da6b7cb7511b79acae76c5e SHA512 e398db14ab6514b3685acc7e01005a4f5e125a352423bdf61db0b6d1462a76a7dfc70feaa67ffa22b83b24a73ce9a9a2e0b14ad8cd2330f9128344c4e911a78c
++DIST google.golang.org%2Fgenproto%2Fgoogleapis%2Frpc%2F@v%2Fv0.0.0-20251103181224-f26f9409b101.mod 105 BLAKE2B aa91d0a0d7bb0c9c604a58367305709d961919c00beff9a56bf98ec10b87d38970d1dfabdb16e7c92932857e8e45112ccfc6f5916c1345a5cb9e212e8ea3a3ae SHA512 3ae3fef216ae6c3126d9e71f1f5ed6e8b59fff1fb7690b56499487cbc7ae5868b20337fd798ea467d58855c85d14aad3b645921d998cf5138baaf26265d43912
++DIST google.golang.org%2Fgenproto%2Fgoogleapis%2Frpc%2F@v%2Fv0.0.0-20251103181224-f26f9409b101.zip 39792 BLAKE2B 4fee8dbac708c2fffdfd8ab6d14f8936a63033c0fd91947425eb4c6341292710ee68a8149b9157f62def782df35d629d945655821a1799e9ff6705f510ae5265 SHA512 6257b3b36106deab320ffdf1bdf3c2a3ceff542dffbc4c94a5a10e9def39042435614d260ac377cc67adbea135b852c8a7b69af8824760f462eaa9c1cae7e852
++DIST google.golang.org%2Fgrpc%2F@v%2Fv1.76.0.mod 1816 BLAKE2B 4a3f3669e757a6e30db4eb52069b667f1b79069d3e6c299dbadf1b8576ff4322e734853cf33288a94661e230c4026565157d95da36602bf2e1b3d75131ca7732 SHA512 fbc223addb2da4f4d212abe14a3ad0731b56f253e849eea2d37e8b5cdaebf7f3d07d6e423124b18014b1d5c8ca5e5f00bb0fe6e3a458fcaa53385b3947b39a17
++DIST google.golang.org%2Fgrpc%2F@v%2Fv1.76.0.zip 2730079 BLAKE2B 782d9587509c78215f615965422b9144d8dc32bfc244d100da83508d6f49e747b886b0cd23cc7d39d2cae6c0f0ec589f63cd9224b52639da678bd7595f789a80 SHA512 9a07f0ec98d2eed2cf398c5eea9244eb3042f4f370f663e891a2effffbe5a11fc4af41e7eabbc02b614e0757c99577cb749b25a2b8c646729d97f53569837c3c
++DIST google.golang.org%2Fprotobuf%2F@v%2Fv1.36.12.mod 124 BLAKE2B 910db0deb3132395289fc2090bb841f73ad9122a7fec86e724eb00e5011d1e3188da2d393fab99d906d7ea373da089ed8491abbc2f1e26bcaec1ae09fbf368fa SHA512 0b400139a771d8651da5bd9e5695d5d2809c5844b9d53432855238d7338714d0529d4c3d5ce7e6897b0f5e286a3611834769200dae1b1faaa6c01ed9abc80143
++DIST google.golang.org%2Fprotobuf%2F@v%2Fv1.36.12.zip 2354385 BLAKE2B 346342389acdc2f83d27ddf635f13dcf223265ec4cf34dad6a8e585b5e60d9502b26564173605745ad37039b41a4a396f8137437e9347f1d19476a67be5c53b2 SHA512 214679b6c52da0925e31cf5cee5986c455c296a84eb002106b18139f1e3f3bdad81e9cc16e4114470593bafc1b649974dbf0e759e804469a60c2300d4ab954c4
++DIST magpie-0.1.7041.tar.gz 109511887 BLAKE2B 3e6d2701b97329b6b79a3e79adf04f2e4a84e5f4abdb2efc94d2388bc96239c0db584e98428529a8cf849fa70edca48e919689607241ec0ac1170311fb51a3c5 SHA512 abcb5369fe3157e86849aad72c453e304e808a116ba6f158f5476d7e319cecc4f64dde0c90c97607857839e968380725633ce4817c4cd5877813b64320386831
++DIST modernc.org%2Flibc%2F@v%2Fv1.79.0.mod 1232 BLAKE2B d31bd4738fd65101eecf2ec1908be3b8572f10bddf2ab5c5ab2f208fcd59f709d44705f08879bb9ec5c7cc3644c3f7c0092189ce6be14cb856314718619d22ab SHA512 3ede7af37a6ddb966a456c11c022027b4cb809c33f4a3ae9330800c8e304101f7c5852771613ba3605032110c920b2787797b6e1dc5d657d04e7fb8d646760f0
++DIST modernc.org%2Flibc%2F@v%2Fv1.79.0.zip 18992132 BLAKE2B 00c31bcd5b3a0d1874dcba3db3e0d6fd9f062ffd23ce78d65199db172fd82de563a3258b8bfd05ab0ed069ff9aee63d9b7ba76d6702edef35106d75b64219a52 SHA512 db80026a7d3de05f0f107155f0dc4f145bdefd9a54670bba576ea6019f1e69d909503afe571c6b9a677d380eea70f479d63bbf9ff3ee94dbfd6c01ca0f945cac
++DIST modernc.org%2Fmathutil%2F@v%2Fv1.7.1.mod 114 BLAKE2B d2a1428b27ea3d2d5d1ee1cfcdea79d77a0b5f83dfcb2ee015549bccff2f283c40e395709232821cef154324b3451f46e334dfaa32703c82d09dec8b7b77f2e9 SHA512 bc878879c8bb2834b7e1443069b48f4465d62628d23b95a9c2d36151a44330c2e95ac03121444688570b19c4b452d0afb39dfd931a13cf5db8232bddc797920b
++DIST modernc.org%2Fmathutil%2F@v%2Fv1.7.1.zip 133068 BLAKE2B 20990071b79fd2227a7726c6dde4ff758f58e5f5775be2b544088aeb68fa4fd8f21880b50ef153134a85cea9e0b2892d7118855a9df55ae3253fb2ec7e04364f SHA512 8b207974564ada2bfbd2423664aaa15287c2252dcf832128ab4d2f6c1aa01aaad7f0ba083436a55cb82cf0f4a6c323f9bc935be742039d7522c94d301074e68c
++DIST modernc.org%2Fmemory%2F@v%2Fv1.12.1.mod 223 BLAKE2B 6952b678c5bcea1ed191bf033bccc76beb93168ba968ea4e099318b5f68cc41f859657e07b89150ba1ace819ad7cae19cb45aa0725c0ddd257eae006a692ad81 SHA512 7c1369a2095e57a96faa1964d3121628cc9a6d24adc6ba7c8fcbe4932e34c2ff2c60fbca14e62e77da7b459d85133f6e3315072be939651417aad07c2d3b0cf9
++DIST modernc.org%2Fmemory%2F@v%2Fv1.12.1.zip 44915 BLAKE2B b91bff9d4eb37750e38e31270c2618128b86f9708b1adc2f8c693988d6dec711f9d5b21c1a65ddf84fab4ccc7c2803682c253a4fef68b16e5221bd3b9e8437e5 SHA512 f4b7f045fa14d6070dfb12dab9a39256fc0505d9f2cde658a1d712473f28ae9d38f08b2030df8797222458ac49a45414ee6720f97a805e7faa951fc0169abc25
++DIST modernc.org%2Fsqlite%2F@v%2Fv1.61.0.mod 1061 BLAKE2B 53217db327243672a9053e08c31f68bb0bc3155c6f3a51201086092103f1f90c91a999201da04869183b0d6643759429e6349a10827da1ca38953cff2f629fb4 SHA512 856eef4b0868819d0e1268912c40d5c23e217466a77a01458d5ebfced184bc1e6007789938299458a0fc763acf5eb46e8b87a94fc0179cef0f8278a988916d5d
++DIST modernc.org%2Fsqlite%2F@v%2Fv1.61.0.zip 23465906 BLAKE2B a7e94bce9473597d1d234fdcb63c157bd637a7adfb39f84bbc9d842c20e1a0439b8ca6c3f7e1bb38222035965b942d7c07dd36711ea954294957073ff54edc51 SHA512 28940bd34b3c6e4aac8f0cd62b4d748f7b15b478651e9b32196aef43bd7f4cd3754d45177423206fc58dd8ef9debeeeaf01aa2096f1ca8e7c3dd2e81c55261c7

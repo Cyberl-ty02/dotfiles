@@ -1,5 +1,5 @@
 app-admin/chezmoi
-app-admin/doas
+app-admin/sudo-rs
 app-admin/sysklogd
 app-editors/emacs
 app-eselect/eselect-repository

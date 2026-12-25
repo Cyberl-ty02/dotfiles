@@ -3,6 +3,20 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+if [[ -d $HOME/.local/bin ]]; then
+  case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+  esac
+fi
+
+if [[ -d ${BUN_INSTALL:-$HOME/.bun}/bin ]]; then
+  case ":$PATH:" in
+    *":${BUN_INSTALL:-$HOME/.bun}/bin:"*) ;;
+    *) export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH" ;;
+  esac
+fi
+
 # Honor the editor selected by /etc/profile (including eselect editor).
 if [[ -z ${EDITOR:-} ]]; then
   if command -v neomacs >/dev/null 2>&1; then
@@ -23,13 +37,6 @@ if [[ -d ${XDG_CONFIG_HOME:-$HOME/.config}/emacs/bin ]]; then
 fi
 
 setopt HIST_IGNORE_ALL_DUPS
-if [[ -d ${BUN_INSTALL:-$HOME/.bun}/bin ]]; then
-  case ":$PATH:" in
-    *":${BUN_INSTALL:-$HOME/.bun}/bin:"*) ;;
-    *) export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH" ;;
-  esac
-fi
-
 bindkey -e
 WORDCHARS=${WORDCHARS//[\/]}
 

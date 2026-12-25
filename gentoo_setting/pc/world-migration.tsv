@@ -1,7 +1,8 @@
 旧world项目	当前状态	新根原生版本	说明
 app-admin/chezmoi	原生已装	app-admin/chezmoi-2.74.1	安装已核对；运行及旧数据按迁移验收范围检查
-app-admin/doas	原生已装	app-admin/doas-6.8.2	安装已核对；运行及旧数据按迁移验收范围检查
+app-admin/doas	已移除	app-admin/doas-6.8.2	2026-12-22 经批准卸载二进制、PAM 配置、/etc/doas.conf 与 world 条目；PC 由 sudo-rs 统一，旧公开模板仅存 Git 历史，私有回退包保留
 app-admin/eclean-kernel	原生已装	app-admin/eclean-kernel-2.99.10	安装已核对；运行及旧数据按迁移验收范围检查
+app-admin/sudo-rs	原生已装	app-admin/sudo-rs-0.2.16	标准命名、PAM、重启和约325秒 Portage 任务通过；PC 唯一日常密码提权入口，util-linux su 与 Polkit 保留
 app-admin/sysklogd	原生已装	app-admin/sysklogd-2.7.2	安装已核对；运行及旧数据按迁移验收范围检查
 app-antivirus/clamav	原生已装	app-antivirus/clamav-1.5.3	正式病毒库已更新，真机干净样本／EICAR 正负测试通过，临时样本已删除
 app-antivirus/clamtk	原生已装	app-antivirus/clamtk-6.18-r2	安装已核对；运行及旧数据按迁移验收范围检查

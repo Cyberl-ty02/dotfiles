@@ -28,8 +28,21 @@ WSL 保持独立配置；旧 glibc PC 配置不再并行维护，可从 Git 历�
 不把 glibc JDK／应用库加入宿主搜索路径。所有 JVM 均使用 **Dragonwell Standard 21**，
 需要 glibc 的应用使用独立私有运行库或 Flatpak；不回退到捆绑的 JDK 25。
 
-从 LiveCD 将配置仓库放进目标根的 `/root/dotfiles`。进入 chroot、初始化主树和安装
-Git 后，在仓库根执行以下命令。带 `--apply` 才会写入，写入前会备份目标 `/etc/portage`。
+从 LiveCD 将配置仓库放进目标根的 `/root/dotfiles`。进入 chroot、初始化主树后，
+先用 stage3 的构建设置引导 Git。2026-12-25 的干净 musl LLVM stage3 预演中，
+Git 默认的 `rust` USE 会提前引入 Rust-bin 和 GCC。首次安装可使用独立临时规则：
+
+```sh
+install -d /etc/portage/package.use
+printf '%s\n' 'dev-vcs/git -rust' > /etc/portage/package.use/newroot-bootstrap
+emerge --pretend --verbose --autounmask=n \
+  dev-vcs/git app-eselect/eselect-repository app-portage/portage-utils
+emerge --ask --oneshot --autounmask=n \
+  dev-vcs/git app-eselect/eselect-repository app-portage/portage-utils
+```
+
+确认初次引导的依赖图未引入 GCC、Rust-bin 或 systemd 后再安装。在仓库根执行
+以下命令。带 `--apply` 才会写入，写入前会备份目标 `/etc/portage`。
 
 ```sh
 python3 gentoo_setting/scripts/deploy-portage.py musl repos
@@ -41,17 +54,53 @@ python3 scripts/restore-repository-patches.py --apply
 ```
 
 仓库配方补丁预检通过后，先在 stage3 原配置下装好 curl、mold 与同槽 LLVMgold。
+按当前 Clang 主版本选择 LLVMgold，避免首次安装提前切换整套 LLVM：
+
+```sh
+printf '%s\n' 'llvm-core/llvm binutils-plugin' >> /etc/portage/package.use/newroot-bootstrap
+clang_major=$(clang -dumpversion | cut -d. -f1)
+emerge --pretend --verbose --autounmask=n \
+  net-misc/curl sys-devel/mold "=llvm-core/llvmgold-${clang_major}"
+emerge --ask --oneshot --autounmask=n \
+  net-misc/curl sys-devel/mold "=llvm-core/llvmgold-${clang_major}"
+```
+
 按硬件检查 `portage/make.conf`、签名路径和包级规则，再执行：
 
 ```sh
 # 仍在 gentoo_setting/pc 内
 python3 ../scripts/deploy-portage.py musl config
 python3 ../scripts/deploy-portage.py musl config --apply
+rm -f /etc/portage/package.use/newroot-bootstrap
 ```
 
 `repos` 只登记 overlay，保留目标主树的同步方式。 `config` 部署构建配置与已登记的
 Portage 用户补丁；保持补丁的包级或版本边界。配方补丁和源码补丁分别处理。
+PC 的 `config` 预览和应用均检查实际链接器：mold 和当前 Clang 槽的 LLVMgold 可用且
+ThinLTO 程序能编译运行时优先 mold；缺失或测试失败时验证 LLD，并将目标
+`DEFAULT_LINKER` 设为 `lld`。两个入口都无法运行时停止部署。日后装齐工具后重新
+预览、应用即可恢复 mold，仓库的默认模板仍保持 mold。
 Locale、可选 xmake 入口、Flatpak、签名与最后的软件预演按博客对应小节执行。
+
+2026-12-25 已验证官方 `stage3-amd64-musl-llvm-openrc-20261115T170104Z` 的
+归档及 DIGESTS 签名、SHA512 和 BLAKE2B，在隔离 chroot 内使用五仓的只读
+核验基线完成 39 项实际引导安装（含 Git 2.56.1、LLVM／LLVMgold 22、mold 2.42.1）
+及 PC 配置部署，CHOST、ELIBC、LD 分别为 `x86_64-pc-linux-musl`、`musl`、`ld.mold`。
+
+干净根的初次预演确认 GLib／HarfBuzz／Pillow 依赖环；安装基础软件前可临时使用
+`dev-python/pillow -truetype`，安装后移除此规则并恢复完整 Pillow。完整清单应使用
+`--update --deep --newuse`，以允许 LLVMgold 从引导槽 22 升级至 23。当前仓库已
+删除 KPlotting 6.31.0 配方，6.32.0 需要受门控的 ECM；新机若选择 KTorrent，
+可暂以 `net-p2p/ktorrent -stats` 关闭可选统计插件，待协调版本可用后恢复。
+已有 KPlotting 6.31.0 的工作机继续使用原功能。
+
+以上临时 USE 规则只在新机 VDB、配置的用户级隔离副本中复验。
+基础 world、SonicDE/XLibre 桌面和完整 PC manifest 的补充预演均返回 0，
+目标根分别计划 365、891、1241 项；替代根解析还分别列出 5、11、14 项宿主
+构建依赖。目标没有原生 GCC／systemd，选择 LLVMgold 23、libgcc 23.1.6；
+完整清单继续选择 Dragonwell 21、Telegram 7.4.7。更新的 libgcc／libunwind
+和 Telegram／Abseil 仍按原门控保留。除上述 39 项引导外，尚未实际合并
+完整软件清单或完成新机真实启动、硬件与桌面交互验收。
 
 Flatpak 主包以 `scripts/flatpak-apps.txt` 为唯一清单；不要把 Flatpak runtime
 误当作原生 Portage 依赖，两者管理范围不同。Flatpak 下载和系统配置可以在 chroot
@@ -62,6 +111,13 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
 
 - Clang／libc++、全局 ThinLTO 与 mold 保持；不默认全局 `~amd64` 或编译缓存。
   内核使用 LLD，GNU-EFI／rEFInd 保留 BFD 例外。
+- 2026-12-25 隔离测试 mimalloc 3.4.5 和 mold 2.42.1 的可选系统分配器：
+  以通用 `-march=x86-64`、Clang/musl 和 `MI_OPT_ARCH=OFF` 构建，
+  mimalloc 六项测试及 mold 八项共享库、TLS、归档等测试通过；普通 mold、
+  mimalloc mold、LLD 的 C/C++ ThinLTO 程序均可运行。相同 697 个对象的三轮
+  链接对照未形成可推广的性能结论。现阶段保留默认分配器，仅在明确验收后按包
+  启用 `sys-devel/mold mimalloc`；不设置全局 `LD_PRELOAD`。
+  实测原生 x86-64 通用指令集构建通过，其他 CPU 架构仍需对应实机验证。
 - LLVM／Clang／LLD／LLDB 23.1.6 已作为宿主默认工具链安装，并用 libc++、ThinLTO
   和 mold 完成编译运行检查；LLVM 22 保留兼容槽。Mesa CLC、Eigen、Firefox 与
   uutils 继续显式使用 22；`mesa_clc` 当前只支持 LLVM 18–22，其共享
@@ -83,6 +139,15 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
   xmake 的 LLVM 项目模板与 Makefile 转接修复见 [xmake 补丁组](patchsets/xmake-trybuild/)。
   本机兼容策略已启用；QtSerialPort 的真实 Portage 暂存 A/B 与两项上游测试、
   tree 的 Make 暂存构建及运行通过。不等同于整个 world 验收，也未证明提速／省空间。
+  XanMod 提供 `configure-portage-xmake.py --kernel --apply` 实验入口；
+  安装及升级前先验证工具可用性，工具缺失时在构建前回退原构建器。
+  2026-12-22 已在独立目录通过该入口完成 `7.3.10-musl-x64v3` 的完整
+  `bzImage`／`vmlinux` 和 6,586 个模块编译；经同一入口隔离执行
+  `modules_install` 后，6,586 个候选的 vermagic、模块签名尾标和 depmod
+  全部通过。一次性实验包装器把状态写为 `failed` 且错误为空，因此不把它
+  记作干净的包装全绿；产物和隔离安装已独立核验，未启用当前系统的内核
+  转发选择器，也未做 Secure Boot 签名或真实启动。首次新机安装仍按
+  stage3 的原生 Kbuild 配方引导。
 - 日常 emerge 优先复用本机 binpkg，并检查 USE／依赖变化；不默认启用 ccache。
   新补丁及工具链／编译参数变更后的重建显式使用 `--usepkg=n`，不能假定旧包
   自动感知源码补丁或编译参数。普通更新先预演 `--update --deep --newuse @world`，
@@ -97,6 +162,61 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
   手工解包替换现用 JDK 或新增一套 overlay；切换时同时调整 JVM mask、Maven／IDE 和
   Flatpak glibc 运行时边界。Maven 3.10 起要求 JDK 27，因此目前暂缓
   `dev-java/maven-bin-3.10` 以上版本，继续使用仍在维护的 Maven 3.9 slot。
+
+## 权限管理（PC）
+
+2026-12-22 已通过 Portage 将 sudo-rs 0.2.16 切换为标准 `sudo`、`visudo`、
+`sudoedit`。在 sudo-rs 与独立 `su` 验收后，PC 已移除 OpenDoas、
+`/etc/doas.conf` 及相关 PAM 配置，当前仅以 sudo-rs 作为日常提权入口；
+util-linux `su` 与 Polkit 保留用于恢复和桌面认证。精确候选版本的局部测试
+关键字及 USE 位于 `portage/package.accept_keywords/desktop` 和
+`portage/package.use/desktop`。WSL 配置也已统一改用 `app-admin/sudo-rs`，
+但尚未在 WSL 实机验收。
+
+新机先建立并实际验证独立 `su` 管理员入口，再安装 sudo-rs。保留配方提供的
+`/etc/sudoers-rs` 与 PAM 默认入口，经管理员审阅后用 `visudo` 添加本地策略：
+
+```sudoers
+Defaults timestamp_timeout=5
+Defaults timestamp_type=ppid
+Defaults use_pty
+%wheel ALL=(root) ALL
+```
+
+`secure_path` 亦应由 root 根据实际系统安全目录及已安装 LLVM 槽生成。
+使用 `/etc/sudoers.d/20-local-policy`（root:root、0440），验证完整主文件和
+所有包含项，确认 wheel 成员及既有授权相符。通过 `visudo -c -f /etc/sudoers-rs`
+检查后再测试 PAM、`sudo -v`、同父进程 `sudo -n`、跨进程拒绝和 `sudo -K`。
+不将电源、eix-sync 或任意维护命令迁入免密规则；eix 的 locale 由
+`/etc/eix-sync.conf` 的原有 `!! export LC_ALL=C.UTF-8` 钩子处理。
+
+普通 Codex 与桌面进程以用户身份运行。长时间维护可一次本机认证启动已审查的
+完整任务，五分钟缓存到期不结束已启动任务；新权限调用需重新认证。
+root Doom 从受信且 root 所有的仓库副本运行 `sh gentoo_setting/scripts/deploy-doom.sh --root`。
+
+2026-12-22 联合重启后，实际运行 XanMod `7.3.10-musl-x64v3`，Secure Boot 与
+模块签名强制均生效。原生 SonicDE 会话的 securebits 恢复为 0；标准 `sudo`
+的 PAM 认证、同父进程非交互 root 命令、`sudoedit`、指定 root 组、拒绝
+未授权 RunAs 用户及清除认证缓存再次通过。完整 sudoers 检查通过，sudo-rs
+及 Sonic Login Manager 的安装文件检查分别为 26/26 和 207/207。
+此前同父进程缓存、跨父进程／TTY 隔离与 310 秒已认证任务均已实测；
+移除前，重启后的独立终端也曾分别通过 doas 和 util-linux su 的实际 root 会话认证，
+Polkit 本机授权正常。2026-12-22 又以 root 所有的固定测试入口从标准 sudo
+一次认证启动实际 Portage 任务，约 325 秒后完成 `app-text/tree-2.2.1`
+源码重装，跨越了五分钟认证缓存；任务结束后的新 `sudo -n` 调用被拒绝。
+任务内的预演失败、超时子进程、重复锁和空间阈值均按预定条件停止，未放宽
+sandbox 或写入全局免密规则。随后按单独批准移除 `app-admin/doas` 与
+`/etc/doas.conf`，确认 `/usr/bin/doas`、`/etc/pam.d/doas` 和 world 条目
+均已消失，`visudo -c -f /etc/sudoers-rs` 通过，util-linux `su`、Polkit 与
+私有回退包保留；原公开模板从当前树移出并保留在 Git 历史。真实损坏源码／
+半安装状态的恢复和长期稳定观察仍待后续。
+
+新内核的 NVIDIA 模块、Wi-Fi、蓝牙控制器和 PipeWire 设备正常枚举。私有
+CUDA 运行环境中的 cuBLAS、cuFFT、cuSOLVER、cuDNN、cuSPARSE、cuRAND、NVML
+及设备结果回读通过。蓝牙鼠标交互、实际声音输出与休眠唤醒仍需日常使用确认。
+重启后的 ESP 与模块树只有 7.3.10，不能把已失效的 7.3.8 菜单作为可用回退；
+已备份启动配置并移除失效菜单，当前内核和 initramfs 摘要不变。
+保留现有 root／HOME 两份快照及独立恢复资料。
 
 ## SonicDE 替代与常规更新
 
@@ -123,6 +243,8 @@ musl 宿主构建脚本修复仍独立预检。Bun／FlClash 私有运行时和 
 及20GiB根分区余量。当前运行的桌面进程不强制关闭，重新登录验收另行记录。
 
 常规入口 `../scripts/upgrade-sonicde.sh` 默认只执行 `desktop`，不再默认更新图形栈。
+只同步和恢复仓库时使用 `sync`，该模式完成快照、备份、补丁恢复、新闻及配置保护
+检查后退出，便于单独审核后续安装计划。
 它在同步前分别保存 root／home 只读快照、`/etc/portage`、五个仓库的 HEAD、二进制
 差异和未跟踪文件，并在无仓库嵌套子卷的根快照之外独立保全仓库差异。日常同步不会
 把配置仓库中的 `/etc/portage` 整树复制到活动配置；策略变更仍走
@@ -271,6 +393,40 @@ Qt 6.12.1 中文离屏绘制、VLC、Konsole、Sonic Win、Dolphin 版本入口�
 登录服务运行、网络连通正常；实际重新登录、锁屏解锁、影音及输入交互仍待验收。
 保留本轮回退包及既有 root／HOME 快照，根可用约 33 GiB。
 
+2026-12-22 五仓同步及补丁恢复通过，SonicDE／XLibre 上游提交未变，
+继续保留现有 KDE 实现和兼容包。KPlotting 6.32.0 的 ECM 依赖以及
+Telegram 7.5.3 的 Abseil 关键字限制仍未解除，沿用核心组件升级门控。
+普通更新全部完成 40 项（33 升级、4 新装、3 重建），包括 Fcitx 5.1.23、
+OpenCC 1.4.2、uv 0.13.9、util-linux 2.42.4，以及 librime、NetworkManager、
+Krita 的依赖联动重建。管理员 VDB 与 `qcheck -P` 文件检查通过，配置保护无待合并文件；
+保留库重建、受限 world 和 depclean 预演均为零项。系统与用户 Flatpak 更新回查为空，
+WPS 365 更新至 12.1.2.29183_807310，NVIDIA GL 扩展保持与宿主驱动匹配。
+Fcitx、OpenCC、uv、fd、Konsole、KTorrent 和 Dragonwell Standard 21 版本入口通过，
+网络连通和登录服务正常；Krita 使用独立临时配置经 XCB 检查版本通过，
+offscreen 检查遇到 X11 错误，实际绘图及桌面重新登录仍待使用验收。
+保留本轮升级前的一对 root／HOME 只读快照，上一轮快照已完成回收；
+源码缓存无过期候选，旧 uv 二进制包留作回退。根可用约 33 GiB，ESP 可用约 883 MiB。
+
+2026-12-25 五仓同步及补丁恢复通过，独立从源码升级 libsecret 0.21.8.2-r2，
+`qcheck -P` 的 246 个文件全部通过。配置保护、保留库重建、受限 world 和
+depclean 预演均无待处理项。继续保留现有核心组件门控；KPlotting 6.32.0
+仍需与 SonicDE ECM 协调，Telegram 7.5.4 仍依赖受关键字限制的 Abseil
+20260107.1。本次 SonicDE／XLibre 提交未变，也未出现 Ark、Filelight、
+Gwenview、KWalletManager、Yakuake 或 Discover 的完整 SonicDE 替代。
+当天后续上游差异审查仍未发现这些门槛的解除；GTK 4.22.5-r2 的变化为
+GStreamer 条件依赖，现用 GTK 未启用该 USE，留待下一轮常规同步升级。
+当前 world 清单与实机一致，登录服务和 Konsole／Dolphin 版本入口通过。
+原 `org.kde.plasma.mediacontroller.so` 由 `sonicde-base/sonic-workspace` 提供，
+在 Qt 6.12.1 的独立 `QPluginLoader` 进程中实际加载成功。当天补充验收时，
+临时注册无音频输出的 MPRIS 诊断服务，当前真实 `sonicshell` 进程加载该模块，
+并实际读取播放器的根对象、Player 对象及 Position 属性；服务随后注销。
+未重启桌面，正常面板的鼠标交互、真实音频输出及休眠唤醒仍需使用验收。
+WPS 365 通过 Flatpak 更新至同版发行的新提交 `e6fe25bcc653`；
+空的用户级 Flatpak 安装已移除重复 Flathub 远端，并回收无引用对象。
+已确认本轮回退快照只读且未发现旧快照的挂载或引导引用，回收上一对 root／HOME
+快照并等待 Btrfs 完成删除；当前保留本轮回退快照。旧 binpkg 和 distfiles
+清理检查无候选，已验收的隔离安装根、临时挂载与构建进程均已退役。
+
 ### 系统信息查询工具
 
 系统信息中心的部分页面使用可选命令；安装桌面本体不一定安装这些工具。
@@ -381,7 +537,7 @@ initramfs。6,590 个模块签名尾部、五个 NVIDIA 模块 CMS 签名和 ver
 内核 Secure Boot 签名均通过；暂存 initramfs 含 NVMe、Intel 无线、
 i915、r8169 与 NVIDIA 驱动及 201 个固件文件，USB 蓝牙仍按设计由真实根
 加载。新内核、initramfs、System.map 与 config 已逐字节发布到 1GiB ESP，
-rEFInd 同时保留 7.3.8 和 7.2.14 独立入口。当前启动仍为 7.2.14；
+rEFInd 同时保留 7.3.8 和 7.2.14 独立入口。当时启动仍为 7.2.14；
 只有下一次计划内重启后实际核验 Secure Boot、显卡、Wi-Fi、蓝牙、音频和
 CUDA 成功，才可把 7.3.8 记为运行时通过。
 
@@ -429,7 +585,10 @@ Make／Ninja、无编译阶段和二进制包；源码构建通过不代替运�
 
 ## 当前验收边界
 
-普通软件更新及保留库重建已通过，SonicDE 6.8.2／Qt 6.11.3 已真机启动。
+2026-12-22 联合重启后的当前真机基线为 XanMod `7.3.10-musl-x64v3`、
+LLVM／Clang／LLD／LLDB 23.1.6、SonicDE 6.8.2／Qt 6.12.1 与
+sudo-rs 0.2.16；LLVM 22 只作为兼容槽保留。普通软件更新及保留库重建已通过，
+Qt 6.11.3 是 2026-11-30 前期批次的历史验收基线，不再代表当前桌面版本。
 字体、Neomacs、Codex／VSCodium、独立 root Zsh 与 VSCodium 原生 Zsh 入口已验证。
 `scripts/configure-root-zsh.py` 默认识别调用者；root／chroot 直接调用时显式传入
 `--user` 指定源账户，不假定新机器沿用本机用户名。
@@ -444,6 +603,12 @@ VSCodium 启动器同时为 Chromium 和 Node 扩展转发调用 shell 的 HTTP(
 模型默认值、登录及历史。插件使用扩展自带后端，不配置 `chatgpt.cliExecutable`，
 不额外注入模型目录或路由参数；配置、重载与旧目录的保留边界见
 [VSCodium 说明](../../vscodium/README.md#gentoo-codex共享配置与可选-magpie-路由)。
+Magpie 的原生 musl GUI 采用 [Gentoo-Zh 源码配方](patchsets/magpie-native-0.1.7041/)；
+2026-12-21 已完成 WebKitGTK 2.54.3 与 Magpie 0.1.7041 的源码安装、
+文件校验和隔离 GUI 启动，原生网关接管 3425 并继续服务 Codex。
+RTK 使用原生用户级入口，context-mode 的 CLI 使用 Bun 全局安装，并保留 Codex
+自身的插件市场注册与缓存。旧 Magpie Flatpak、应用数据及用户级无人引用运行时
+已卸载；VSCodium 与其他系统级 Flatpak 仍使用各自所需运行时。
 Sonic Terminal 26.08.3 已回补上游最小化修复，新窗口的最小化／恢复与最大化状态
 保持回归通过，见 `patchsets/sonic-terminal/`。旧终端任务不自动关闭，新开独立
 窗口可使用 `konsole --separate`；已有进程仍需方便时正常退出后再开。

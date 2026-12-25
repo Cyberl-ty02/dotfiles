@@ -12,7 +12,7 @@ WSL 配置独立保留，不能把 musl PC 配置直接应用到 WSL。
 ## 软件源同步的 locale
 
 PC/WSL 各自的 `eix-sync.conf` 部署到 `/etc/eix-sync.conf`。其中的 eix
-初始化钩子给同步进程设置 `LC_ALL=C.UTF-8`，使 `su`、`doas` 和直接 root
+初始化钩子给同步进程设置 `LC_ALL=C.UTF-8`，使 `su`、`sudo` 和直接 root
 执行 `eix-sync -a` 时均可解析 Gentoo 的英文 Git 时间戳。已有配置应合并
 此钩子，避免覆盖其他自定义钩子。此设置不改变桌面或登录 shell 的语言。
 
@@ -39,7 +39,10 @@ Git 的姓名与邮箱继续留在未托管的 `~/.gitconfig`；仓库只部署
 ## 分阶段恢复
 
 1. 安装 Gentoo，建立普通用户和网络；不要直接复制旧机器的 `/etc`。
-2. 安装 Git、chezmoi、doas 与基础 shell 工具。
+2. 安装 Git、chezmoi 与基础 shell 工具。PC 已移除 OpenDoas 与
+   `/etc/doas.conf`，仅以 [sudo-rs](pc/#权限管理pc) 作为日常提权入口，
+   util-linux `su` 与 Polkit 留作恢复和桌面授权；WSL 配置也统一改用
+   `app-admin/sudo-rs`，但尚未在 WSL 实机验收。
 3. 克隆本仓库，运行 `scripts/bootstrap-user.sh` 预览用户配置。
 4. 新装时按 [musl](pc/#新机安装与-chroot) 或 [WSL](wsl/#apply) 说明预览并部署
    Portage。glibc 实体机从自己的 stage3 配置开始，见 [glibc 安装指南](https://kagaranakaki.top/posts/gentoo-glibc/gentoo-glibc/)。

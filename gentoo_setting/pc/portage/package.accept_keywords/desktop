@@ -2,7 +2,10 @@
 */*::sonicde ~amd64
 */*::xlibre ~amd64
 app-admin/chezmoi ~amd64
+# sudo-rs 首次迁移仅接受已验收候选，后续版本单独评估。
+=app-admin/sudo-rs-0.2.16 ~amd64
 =app-editors/neomacs-9999 **
+app-misc/magpie ~amd64
 app-misc/yazi ~amd64
 app-shells/thefuck ~amd64
 app-text/typst ~amd64

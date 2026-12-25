@@ -15,6 +15,20 @@ if [[ $- != *i* ]] ; then
 fi
 
 
+if [[ -d $HOME/.local/bin ]]; then
+    case ":$PATH:" in
+        *":$HOME/.local/bin:"*) ;;
+        *) export PATH="$HOME/.local/bin:$PATH" ;;
+    esac
+fi
+
+if [[ -d ${BUN_INSTALL:-$HOME/.bun}/bin ]]; then
+    case ":$PATH:" in
+        *":${BUN_INSTALL:-$HOME/.bun}/bin:"*) ;;
+        *) export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH" ;;
+    esac
+fi
+
 # Put your fun stuff here.
 
 # Honor the editor selected by /etc/profile (including eselect editor).
@@ -34,13 +48,6 @@ fi
 # Doom CLI 使用本账户的框架。
 if [[ -d ${XDG_CONFIG_HOME:-$HOME/.config}/emacs/bin ]]; then
     export PATH="${XDG_CONFIG_HOME:-$HOME/.config}/emacs/bin:${PATH}"
-fi
-
-if [[ -d ${BUN_INSTALL:-$HOME/.bun}/bin ]]; then
-    case ":$PATH:" in
-        *":${BUN_INSTALL:-$HOME/.bun}/bin:"*) ;;
-        *) export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH" ;;
-    esac
 fi
 
 # Enable a local proxy: proxy [host] [http-port] [socks-port].

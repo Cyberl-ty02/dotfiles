@@ -114,8 +114,8 @@ Flatpak 的原生 Zsh 终端也使用包内 `/app/bin/host-spawn`，保持 PTY�
 
 ## Gentoo Codex：共享配置与可选 Magpie 路由
 
-Magpie 的 Linux 图形版在 musl PC 上使用用户级 Flatpak `local.yetone.Magpie`，
-以 GNOME 运行时提供 GTK／WebKitGTK。使用时保持 Magpie 在运行，网关仅监听
+Magpie 的 Linux 图形版在 musl PC 上使用 Portage 原生源码包
+`app-misc/magpie`。使用时保持 Magpie 在运行，网关仅监听
 `127.0.0.1:3425`。Magpie 的出站代理在 Settings 中选自动，配置见下文；VSCodium 按
 现有 `proxy` → `codium` 流程启动。启动器将回环地址补入
 `NO_PROXY`／`no_proxy`，同时保留原有排除项，让编辑器直连本机网关。
@@ -156,16 +156,13 @@ Flatpak、共享目录与 shell 代理，不选择模型。不需要专用菜单
 
 ### 重建本机配置
 
-以下仅适用于 Gentoo musl PC 的两个 Flatpak，不用于 Windows／WSL。
-Magpie 的 **Codex** 行对应 OpenAI 扩展；开放共享 Codex 目录，并撤回旧的隔离
-`CODEX_HOME` 覆盖，让官方默认路径生效：
+以下适用于 Gentoo musl PC。原生 Magpie 的 **Codex** 行对应 OpenAI 扩展，
+直接读取共享的 `~/.codex`；VSCodium 的 Flatpak 启动器也显式使用该目录：
 
 ```sh
 install -d -m 0700 "$HOME/.codex"
-flatpak override --user --filesystem="$HOME/.codex" \
-  --filesystem="$HOME/.vscode-oss/extensions:ro" \
-  --unset-env=CODEX_HOME --env=MAGPIE_ADDR=127.0.0.1:3425 \
-  local.yetone.Magpie
+magpie update auto off
+MAGPIE_ADDR=127.0.0.1:3425 magpie
 ```
 
 待活动请求结束后正常重启 Magpie，再从 **Agents → Codex** 选择模型。
@@ -175,6 +172,7 @@ flatpak override --user --filesystem="$HOME/.codex" \
 ```sh
 install -d -m 0755 "$HOME/.local/bin"
 install -m 0755 gentoo_setting/pc/scripts/launch-codium.py "$HOME/.local/bin/codium"
+install -m 0755 private_dot_local/bin/executable_codex "$HOME/.local/bin/codex"
 ```
 
 从旧适配器升级时，在用户设置中仅删除指向 `~/.local/bin/codex-runtime` 的
@@ -190,50 +188,91 @@ install -m 0755 gentoo_setting/pc/scripts/launch-codium.py "$HOME/.local/bin/cod
 重开、确认无旧路径占用及现用配置引用后，删除旧 `codex-staging`。必要的原始会话、
 配置和数据库备份仍集中保留，现用主目录不受影响。
 
-### Magpie 与 billion-context
+### Magpie 原生安装与更新
 
-宿主使用 Bun 用户级全局安装 `bun install -g billion-context`。`dot_zshrc` 和
-`dot_bashrc` 在 Bun 的 bin 目录存在时加入 PATH，重复加载不会重复添加。
-本机 2026-12-21 验证版本为 0.1.219，实际入口在 `~/.bun/bin/bili`。
+`gentoo-zh/app-misc/magpie-bin` 提供 glibc 预编译 GUI。本机采用
+[源码配方](../gentoo_setting/pc/patchsets/magpie-native-0.1.7041/)，
+由原生 WebKitGTK 4.1、GTK3 和 Go 构建。2026-12-21 已安装 v0.1.7041，
+在隔离显示环境中验证图形窗口和网关，并迁移实际配置至 `~/.config/magpie`。
+原生程序接管原端口，现有 Codex 继续工作；旧 Magpie Flatpak、便携 Git、
+内置 Node、override 与无人引用的用户级运行时已清理。迁移前配置留在本机私有
+状态备份中。
 
-Magpie Flatpak 需要能够读取 Bun 的全局包及执行 Node.js。GNOME 49 运行时缺少
-Node.js，宿主 musl Node 也不能直接作为其 glibc 运行时使用。可从
-[Node.js 官方 LTS 发布](https://nodejs.org/en/download) 获取 Linux x64 发行包，
-核对官方 `SHASUMS256.txt` 后，仅将其中的 `bin/node` 安装至 Magpie 私有数据目录。
-当前已验证 Node 24 LTS。先在 Magpie 沙箱内检查 `command -v node`，已有可用
-运行时时可跳过私有 Node 安装。
+更新由 Portage 管理，更新配方或上游合入后先预演。保持 Magpie 内置更新关闭：
 
 ```sh
-app=local.yetone.Magpie
-bun_home="${BUN_INSTALL:-$HOME/.bun}"
-runtime="$HOME/.var/app/$app/data/bili-runtime/bin"
-flatpak override --user \
-  --filesystem="$bun_home/install/global:ro" \
-  --filesystem="$bun_home/bin:ro" \
-  --env=PATH="/app/bin:/usr/bin:$HOME/.local/bin:$runtime:$bun_home/bin" "$app"
-flatpak run --command=sh "$app" -c 'node --version; bili --version; bili plugin list'
+magpie update auto off
+emerge -pv --update app-misc/magpie
+# 由拥有 Portage 权限的用户执行
+emerge --update app-misc/magpie
 ```
 
-原有 `/app/bin`、`/usr/bin` 优先，Bun 升级直接更新共享的包。待 Magpie 自带
-可用 Node 后，可从 PATH 覆盖中去掉私有 runtime 路径并删除该私有 Node；
-若上游原生支持 Bun 工具发现，也可撤回相应的 PATH 和只读目录覆盖。
-修改覆盖后待活动请求结束，再正常重启 Magpie。2026-12-21 已确认图形界面显示
-billion-context 0.1.219。
+Linux 的 `private_dot_local/bin/executable_codex` 对应 Windows 的
+`windows_setting/private_dot_local/bin/executable_codex.cmd`，部署到
+`~/.local/bin/codex`。它按修改时间选择
+`~/.vscode-oss/extensions/openai.chatgpt-*/bin/linux-x86_64/codex`
+（保留 `linux-aarch64` 分支，并回退到 `~/.vscode/extensions`），不固定扩展版本。
+原生 Magpie `ls` 已识别 Codex 和 VSCodium；使用共享 `~/.codex`，
+保留扩展自带后端。
 
-Magpie 的 Agents → Codex 使用共享的 `~/.codex`；其资源库中的 billion-context
-页面另有上游支持名单，当前明确排除 Codex。
-[官方实现](https://github.com/yetone/magpie/blob/main/internal/library/bili.go)
-说明 Codex 的 `bili plugin install codex` 只安装 MCP 工具，需要运行中的 bili
-代理，并不会自动压缩 Codex 请求。原装 VSCodium Codex 0.177.4 已在 Magpie
-沙箱通过版本检查。保留原装后端和 Magpie 管理的路由，等待上游支持此集成。
-[billion-context 官方说明](https://github.com/ranxianglei/billion-context)
-另提供 `/bili/` 网关前缀用于显式路由；该方案尚未通过本机 ChatGPT 登录、
-原装扩展及现有会话的端到端验收。
+### context-mode、Bun 与 VSCodium Node
+
+Magpie 的 Codex context-mode 开关首次启用时会调用 Codex 自己的
+`codex plugin marketplace add mksglu/context-mode` 与
+`codex plugin add context-mode@context-mode`，并通过解析 `~/.codex/config.toml`
+中的 `[plugins."context-mode@context-mode"]` 判断启用状态。原生 Magpie 使用
+宿主 Git、Node 和 RTK。原生 RTK 的统计目录为 `~/.local/share/rtk`，
+共享 Codex 的 `writable_roots` 与 Magpie 的所有权记录均已迁移至此目录。
+VSCodium 启动器 `gentoo_setting/pc/scripts/launch-codium.py` 在目标路径缺失时，
+为其 Flatpak 数据目录下的 `cargo/bin/rtk` 和 `rtk` 分别建立到
+`~/.local/bin/rtk` 与 `~/.local/share/rtk` 的符号链接。宿主和编辑器使用同一份
+RTK 二进制及统计数据，已有文件或链接会保留。
+
+用户级 CLI 统一使用 Bun 安装和更新。`dot_zshrc`、`dot_bashrc` 在 Bun
+全局命令目录存在时将其加入 PATH，同时提供 `~/.local/bin` 的 RTK 与
+Codex 扩展入口，重复加载不会新增相同目录。
+
+```sh
+bun install -g context-mode
+context-mode setup --agents codex
+context-mode doctor --agents codex
+```
+
+Codex 官方插件市场缓存仍提供 MCP、hooks 和 skills，Magpie 也据此识别
+启用状态。全局 CLI 负责安装、修复及诊断，保留 Codex 管理的插件注册和缓存。
+2026-12-21 全局 CLI 及 Codex 插件均为 2.2.23；用户完成官方 setup 的信任步骤，
+宿主及 VSCodium 沙箱中的 doctor 均通过配置解析、插件列表、MCP 握手、
+hooks 注册和试运行、skills 检查；实际会话的 hook-seen 复查也已通过。
+原生 Magpie 官方 Web 界面的
+`GET /api/library/ctxmode` 返回 Codex 已启用、版本 2.2.23、Node 26.13.1
+满足最低版本要求。`billion-context` 已卸载，Bun 全局仅保留 context-mode。
+2026-12-25 原生 Magpie 0.1.7041 网关及 RTK 1.4.0 复查通过；
+Codex 插件和 Bun 全局 CLI 均更新至 context-mode 2.2.24。
+插件更新后 Codex 会重新要求信任改动的 hooks，官方 `context-mode setup --agents codex`
+可重新确认四项 hook 的状态。本次 setup、doctor、MCP、hook-runs 与 hook-seen 均通过；
+MCP 版本联网检查超时，已另经本机代理核对 npm registry 与官方 Git 标签。
+
+VSCodium 的 Flatpak 启动包装器会把 `$XDG_DATA_HOME/node/bin` 加入 PATH。
+context-mode 的 MCP 与四个 hooks（SessionStart、UserPromptSubmit、PreToolUse、
+PostToolUse）直接调用 `node`，因此
+[`gentoo_setting/pc/scripts/install-codium-node-wrapper.sh`](../gentoo_setting/pc/scripts/install-codium-node-wrapper.sh)
+在该目录放置 `node` 包装器，以 `ELECTRON_RUN_AS_NODE=1` 复用 VSCodium 自带
+Electron，不固定 VSCodium 版本、不复制 Node 运行时。本机验证 `node --version`
+为 v24.21.0，`node:sqlite` 可用。重新建立沙箱数据时从仓库根执行：
+
+```sh
+gentoo_setting/pc/scripts/install-codium-node-wrapper.sh
+```
+
+安装前配置备份集中在 `~/.local/state/magpie-context-mode-backup/`。关闭插件
+时在 Magpie 中关闭开关，或执行 `codex plugin remove context-mode@context-mode`；
+VSCodium 改用原生安装或具备满足要求的沙箱内 Node 后，运行 Node 包装器脚本
+的 `--cleanup` 退役。
 
 ### Magpie 同步自动选代理
 
 在 Magpie 的代理设置中选 **自动**。本机在
-`~/.var/app/local.yetone.Magpie/config/kioslaverc` 记录 FlClash 的 HTTP/mixed
+`~/.config/kioslaverc` 记录 FlClash 的 HTTP/mixed
 监听地址，供 Magpie 的 Linux 系统代理探测读取。新建文件时可用下例；已有文件则
 只编辑 `[Proxy Settings]` 段，端口按本机设置填写。
 
@@ -248,7 +287,9 @@ NoProxyFor=localhost,127.0.0.1,::1
 Magpie 从菜单正常启动即可。启动进程里若显式继承了 `HTTP_PROXY`、
 `HTTPS_PROXY` 或 `ALL_PROXY`，这些变量会优先于上述探测。自动模式会跳过
 未监听的回环代理并尝试直连；直连仍取决于 WebDAV 服务器是否能从当前网络访问。
-该配置只影响 Magpie Flatpak 内的代理发现。
+原生 Magpie 与宿主 KDE 共用该自动代理配置。
+迁移后网关及插件检测已通过；本机日志曾报告 WebDAV 备份口令不匹配，
+需在 Magpie 同步设置中核对原备份口令。
 
 真实供应商的密钥、模型元数据和会话都留在本机，不提交仓库。
 

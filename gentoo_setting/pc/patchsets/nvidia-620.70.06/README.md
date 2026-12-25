@@ -17,7 +17,7 @@
 保留；仅模块模式跳过用户态组件、GCC/glibc/Python 依赖和硬件探测，沿用
 `linux-mod-r1` 的编译、安装、签名及目标 depmod，不加载当前系统模块。
 
-新内核安装后，必须先检查 `/lib/modules/7.2.14-musl-x64v3/build` 的真实构建树、
+新内核安装后，必须先检查 `/lib/modules/<目标内核 release>/build` 的真实构建树、
 生成头文件、Module.symvers、native helper 和 kernel.release。已有 Gentoo-Zh
 `virtual/linux-sources-3-r13` 支持 XanMod，直接复用；不需要额外 provider 补丁，
 也不使用 `--nodeps` 或再拉一套 gentoo-sources。
@@ -49,8 +49,9 @@ persistenced、powerd、static-libs、wayland 和 dist-kernel。专用 env 明�
 
 ## 实际验收与限制
 
-正常预演只引入 pahole、既有 sources virtual 和五模块包，没有 GCC/glibc；新内核
-版本为 `7.2.14-musl-x64v3`。五个驱动所属 `video/` 模块的 vermagic 匹配，PKCS#7
+正常预演只引入 pahole、既有 sources virtual 和五模块包，没有 GCC/glibc；2026-11
+该轮验收的新内核版本为 `7.2.14-musl-x64v3`，后续升级随实际目标内核 release 变化。
+五个驱动所属 `video/` 模块的 vermagic 匹配，PKCS#7
 签名使用预期公开证书逐一由 OpenSSL CMS 验证。实验根 kmod 未启用可选 OpenSSL
 解析，可能不显示 signer 名称；不能把显示字段当作密码学验签的替代。
 
