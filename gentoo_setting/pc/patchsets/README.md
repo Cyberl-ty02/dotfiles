@@ -23,6 +23,7 @@
 | [Neomacs musl 兼容](neomacs-aacf292/) | 上游 aacf292；Gentoo live 配方 | 编译兼容、栈段测量及配方修复；完整引导、安装、SQLite、GUI 和 Rime 输入通过 | 上游覆盖对应源码与安装修复后，重新验收 |
 | [Dragonwell Standard 21 LTS](dragonwell-21.0.13/) | 21.0.13.0.13+9，amd64 musl；现有 Gentoo-Zh/Gentoo 仓库 | 原生安装及编译／中文检查通过；可选同版私有 glibc 构建也由该包管理，不注册第二个 VM，无原生 GCC/glibc | 上游提供等价 Standard musl 配方、Java 21 provider 与所需私有运行时后复验 |
 | [Firefox ESR 153.7](firefox-153.7/) | Gentoo 固定基线，官方配方与语言包回补 | 精确应用／撤回与新版无 GCC 依赖预演通过；musl Rust 宿主脚本加载修复后正常沙箱安装及离线中文渲染通过 | 基线含对应安全版本且 Rust／LLVM helper 已统一后复验 |
+| [Thunderbird ESR 153.9](thunderbird-153.9/) | 现有 Gentoo ESR 配方；musl 条件分支 | 严格预检／幂等测试、正常沙箱完整源码构建、语言包及原生入口检查通过；GUI／账号待验收 | 上游提供等效动态 musl 构建脚本或配方自带 wrapper 并完成重建复验 |
 | [FlClash 私有 glibc 前端](flclash-private-runtime/) | 0.9.3 验收基线，现有 Gentoo-Zh；FDO 26.08／Standard 21 | 正常沙箱安装、受保护 AOT/Core、私有 JNI／托盘、GUI 代理启停和隔离 TUN TCP 通过；用户已确认真机 TUN 日常正常 | 上游提供等价 musl 界面／配方及权限路线后复验 |
 | [CUDA 数学调用、数据包与托管核心 SDK](cuda-13.4/) | CUDA 13.4 核心／Clang 数据层，独立 SDK venv 管理 CUDA13.0 Python 库 | 新内核 CUDA/NVML、NVCC/CMake/CTest/RDC、八项 PyTorch 数学及600秒有限负载通过；不等于长期生产或多 GPU 验收 | 官方支持本目标或已有等价包；按对应路线分别复验撤回 |
 | [gcompat 加载器路径](gcompat-1.1.0/) | GURU gcompat 1.1.0 ebuild | 配方草案；对应手工路径已验证，完整 ebuild 未验收 | 配方提供正确的 amd64 加载器路径且完成安装验证 |

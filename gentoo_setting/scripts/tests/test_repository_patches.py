@@ -158,6 +158,49 @@ src_configure() {
         self.assertEqual(original, {path: path.read_bytes() for path in original})
         self.assertFalse((directory / 'files/firefox-musl-rustc-wrapper').exists())
 
+    def thunderbird_fixture(self, incompatible=False):
+        directory = self.root / 'mail-client/thunderbird'
+        directory.mkdir(parents=True)
+        recipe = '''MOZ_ESR=yes
+
+src_prepare() {
+\t:
+}
+
+src_configure() {
+\t# Show flags set at the beginning
+\teinfo "Current BINDGEN_CFLAGS:\\t${BINDGEN_CFLAGS:-no value set}"
+\teinfo "Current CFLAGS:\\t\\t${CFLAGS:-no value set}"
+}
+'''
+        for version in ['153.9.0', '162.0']:
+            value = recipe
+            if incompatible and version == '162.0':
+                value = value.replace('src_configure()', 'changed_configure()')
+            (directory / f'thunderbird-{version}.ebuild').write_text(value)
+        patches = RESTORE.thunderbird_patches(PC, self.root.parent, self.generated)
+        return directory, patches
+
+    def test_all_thunderbird_esrs_receive_fix_and_repeat_safely(self):
+        self.root.rename(self.root.parent / 'gentoo')
+        self.root = self.root.parent / 'gentoo'
+        directory, patches = self.thunderbird_fixture()
+        self.apply(patches)
+        for recipe in directory.glob('*.ebuild'):
+            self.assertIn('export RUSTC_WRAPPER=', recipe.read_text())
+        self.assertTrue((directory / 'files/thunderbird-musl-rustc-wrapper').is_file())
+        self.apply(patches)
+
+    def test_incompatible_thunderbird_esr_does_not_partially_patch_first(self):
+        self.root.rename(self.root.parent / 'gentoo')
+        self.root = self.root.parent / 'gentoo'
+        directory, patches = self.thunderbird_fixture(incompatible=True)
+        original = {path: path.read_bytes() for path in directory.glob('*.ebuild')}
+        self.apply(patches, expected=2)
+        self.assertEqual(original, {path: path.read_bytes() for path in original})
+        self.assertFalse(
+            (directory / 'files/thunderbird-musl-rustc-wrapper').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

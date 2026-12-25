@@ -179,6 +179,28 @@ def firefox_patches(base, repos_root, temporary):
     return result
 
 
+def thunderbird_patches(base, repos_root, temporary):
+    """Apply the musl Rust build-script fix to current Thunderbird ESRs."""
+    directory = repos_root / 'gentoo/mail-client/thunderbird'
+    recipes = sorted(path for path in directory.glob('thunderbird-*.ebuild')
+                     if 'MOZ_ESR=yes' in path.read_text().splitlines())
+    if not recipes:
+        return []
+    source = (base / 'patchsets/thunderbird-153.9/repository/'
+              '0001-musl-rust-build-scripts-dlopen.patch').read_text()
+    recipe_patch, separator, wrapper_patch = source.partition('--- /dev/null\n')
+    if not separator:
+        raise ValueError('Thunderbird musl patch has no separate wrapper addition')
+    wrapper = temporary / 'thunderbird-musl-wrapper.patch'
+    wrapper.write_text(separator + wrapper_patch)
+    result = [wrapper]
+    for recipe in recipes:
+        patch = temporary / (recipe.stem + '-musl-rust.patch')
+        patch.write_text(recipe_patch.replace('thunderbird-153.9.0.ebuild', recipe.name))
+        result.append(patch)
+    return result
+
+
 def apply_repository_command(command):
     # Repository sources must remain readable by Portage's unprivileged user.
     # Keep the caller's private backup umask out of git apply.
@@ -287,6 +309,7 @@ def restore(ap, args, temporary):
         if repo == 'gentoo':
             repository_patches.extend(nvidia_patches(base, args.repos_root, temporary))
             repository_patches.extend(firefox_patches(base, args.repos_root, temporary))
+            repository_patches.extend(thunderbird_patches(base, args.repos_root, temporary))
         directory = temporary / repo
         directory.mkdir()
         for path in prepare_repository_patches(args.repos_root / repo, repository_patches, directory):

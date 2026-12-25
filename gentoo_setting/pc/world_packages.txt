@@ -58,6 +58,7 @@ llvm-runtimes/clang-runtime
 llvm-runtimes/clang-runtime:22
 llvm-runtimes/libatomic-stub
 llvm-runtimes/libgcc
+mail-client/thunderbird
 media-fonts/harmonyos-sans
 media-fonts/nerdfonts
 media-fonts/noto
