@@ -413,9 +413,14 @@ depclean 预演均无待处理项。继续保留现有核心组件门控；KPlot
 仍需与 SonicDE ECM 协调，Telegram 7.5.4 仍依赖受关键字限制的 Abseil
 20260107.1。本次 SonicDE／XLibre 提交未变，也未出现 Ark、Filelight、
 Gwenview、KWalletManager、Yakuake 或 Discover 的完整 SonicDE 替代。
+当天后续上游差异审查仍未发现这些门槛的解除；GTK 4.22.5-r2 的变化为
+GStreamer 条件依赖，现用 GTK 未启用该 USE，留待下一轮常规同步升级。
 当前 world 清单与实机一致，登录服务和 Konsole／Dolphin 版本入口通过。
 原 `org.kde.plasma.mediacontroller.so` 由 `sonicde-base/sonic-workspace` 提供，
-在 Qt 6.12.1 的独立 `QPluginLoader` 进程中实际加载成功；真实任务栏交互仍待用户验收。
+在 Qt 6.12.1 的独立 `QPluginLoader` 进程中实际加载成功。当天补充验收时，
+临时注册无音频输出的 MPRIS 诊断服务，当前真实 `sonicshell` 进程加载该模块，
+并实际读取播放器的根对象、Player 对象及 Position 属性；服务随后注销。
+未重启桌面，正常面板的鼠标交互、真实音频输出及休眠唤醒仍需使用验收。
 WPS 365 通过 Flatpak 更新至同版发行的新提交 `e6fe25bcc653`；
 空的用户级 Flatpak 安装已移除重复 Flathub 远端，并回收无引用对象。
 已确认本轮回退快照只读且未发现旧快照的挂载或引导引用，回收上一对 root／HOME
