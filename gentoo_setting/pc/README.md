@@ -427,6 +427,19 @@ WPS 365 通过 Flatpak 更新至同版发行的新提交 `e6fe25bcc653`；
 快照并等待 Btrfs 完成删除；当前保留本轮回退快照。旧 binpkg 和 distfiles
 清理检查无候选，已验收的隔离安装根、临时挂载与构建进程均已退役。
 
+2026-12-26 原生 `sys-apps/pnpm` 12.30.1 已安装并写入 world；context-mode 全局
+CLI 已由 Bun 迁移到 pnpm，安装与 Codex 插件缓存一致的 2.2.25，移除 Bun 全局
+旧副本并由官方 setup 恢复 hooks 信任，宿主 doctor 通过。Bun 本体暂时保留，
+待博客线程确认可安全退役后再移除 PATH 与全局目录。
+同日将 Thunderbird ESR 改回原生 Portage：`mail-client/thunderbird` 与
+`thunderbird-l10n` 153.9.0 使用 [musl Rust wrapper 补丁组](patchsets/thunderbird-153.9/)
+在正常沙箱完成源码构建和安装，22 项配置仓库测试、`qcheck -P`、版本入口及现有
+配置档可见性通过；用户级桌面入口和 MIME 关联已迁移到原生
+`thunderbird-esr.desktop`，备份保存在
+`~/.local/state/thunderbird-native-migration-20261226/`。系统级 Flatpak
+`org.mozilla.thunderbird_esr` 的卸载仍需 Polkit 口令确认，尚未完成；GUI、账号
+登录和实际收发邮件待使用验收。
+
 ### 系统信息查询工具
 
 系统信息中心的部分页面使用可选命令；安装桌面本体不一定安装这些工具。
