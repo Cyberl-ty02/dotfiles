@@ -45,3 +45,12 @@ gentoo_setting/scripts/bootstrap-user.sh
 ```sh
 gentoo_setting/scripts/bootstrap-user.sh --apply
 ```
+
+## License
+
+The root [AGPL-3.0 license](LICENSE) remains the repository default. The
+original personal configuration paths listed in
+[LICENSES/README.md](LICENSES/README.md) are licensed instead under the
+[MITNC-1.1](LICENSES/MITNC-1.1.txt) non-commercial license. Third-party
+patches, rEFInd icons, and other files with their own notices remain under
+their respective licenses.

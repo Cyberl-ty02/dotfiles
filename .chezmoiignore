@@ -9,6 +9,7 @@ AGENTS.md
 .tmp/
 .vscode/
 LICENSE
+LICENSES/
 README.md
 doas_dot_conf
 dos_freebsd_update.txt
