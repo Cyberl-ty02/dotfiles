@@ -263,6 +263,11 @@ Bun 迁移到 pnpm：`pnpm add --global context-mode` 安装与 Codex 插件缓�
 `context-mode doctor --agents codex` 的配置、插件、MCP、hooks 与 skills 检查通过。
 Bun 本体、`.bun/bin` PATH、`~/.bun`、`~/.bunfig.toml` 与 Bun 编辑器扩展均已
 随后退役清理，当前仅由 pnpm 管理全局 CLI。
+2026-12-27 Windows 实机也完成迁移：Scoop 安装 pnpm 12.31.0，Node.js 为
+26.15.1，pnpm 全局 context-mode 2.2.25 与 Codex 插件一致；官方 setup 恢复
+四项 hooks 信任，doctor 通过。VSCodium 扩展清单同步通过，Code Runner 和
+npm 包管理器设置已应用，旧独立 Bun 与其全局目录、PATH、配置和缓存已清理。
+Windows 具体恢复命令见 [Windows 配置说明](../windows_setting/README.md#magpie-and-context-mode)。
 
 VSCodium 的 Flatpak 启动包装器会把 `$XDG_DATA_HOME/node/bin` 加入 PATH。
 context-mode 的 MCP 与四个 hooks（SessionStart、UserPromptSubmit、PreToolUse、

@@ -139,12 +139,36 @@ The Codex configuration and hooks remain managed by `context-mode setup
 plugin setup should not be layered over the existing MCP and hook configuration
 without first reviewing the generated diff.
 
-User-level `context-mode` should be installed or migrated with pnpm, matching
-Gentoo. The shared VSCodium settings use `node` for CodeRunner JavaScript and
+User-level `context-mode` is managed with pnpm, matching Gentoo. Scoop supplies
+`PNPM_HOME` and its global `bin` directory on the user PATH. Keep the existing
+`.local\bin` directory on PATH as well so Codex is discoverable from other
+programs. Install the CLI matching the installed Codex plugin and verify it
+before removing any previous global installation. For the verified 2.2.25
+baseline:
+
+```powershell
+scoop install pnpm
+pnpm config --global set globalPackagesConfig.permissions.context-mode.skills true
+pnpm add --global context-mode@2.2.25
+context-mode setup --yes --agents codex
+context-mode doctor --agents codex
+```
+
+The shared VSCodium settings use `node` for Code Runner JavaScript and
 TypeScript and `pnpm` for `npm.packageManager`; `oven.bun-vscode` is excluded.
-Before retiring Bun on an existing Windows installation, remove its PATH/task
-leftovers and the Bun editor extension, then verify `pnpm`, `context-mode` and
-the Codex hooks natively.
+Use `vscodium/sync-extensions.ps1 -Apply` to synchronize the manifest. After
+the new CLI passes doctor, retire the standalone Bun package with `scoop
+uninstall bun`, remove its dedicated persisted data, caches and configuration
+only after verifying no other tool needs them, and confirm `bun` and `bunx`
+no longer resolve in a fresh session. Application-owned runtimes remain under
+the respective application's management.
+
+On 2026-12-27 the Windows host completed this migration using Node.js 26.15.1,
+Scoop pnpm 12.31.0 and context-mode 2.2.25. The blog selects its pinned pnpm
+12.30.1 inside the project. The Codex doctor and VSCodium extension-manifest
+checks passed, along with the blog's frozen install, build and strict compiler
+diagnostic regression. The old Bun CLI, user environment entries and editor
+extension were removed.
 
 On the audited host, the native `context-mode@context-mode` Codex plugin is
 installed and its four hooks are trusted. `context-mode doctor --agents codex`
