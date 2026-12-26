@@ -57,7 +57,8 @@ ebuild 文件名，保留完整上下文校验；共享 wrapper 只添加一次�
 `~/.local/state/thunderbird-native-migration-20261226/`。旧的
 `userapp-Thunderbird-*.desktop` 启动器只包含 Flatpak 启动命令，已按内容核对后
 移除；桌面上的 `org.mozilla.thunderbird_esr.desktop` 链接改为指向原生入口。
-不要删除 `~/.thunderbird` 配置档来“清理” Flatpak 残留。
+系统级 Flatpak `org.mozilla.thunderbird_esr` 已卸载；`freedesktop-sdk-25.08`
+仍被 Wemeet 使用而保留。不要删除 `~/.thunderbird` 配置档来“清理” Flatpak 残留。
 
 ## 移除条件
 

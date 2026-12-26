@@ -437,8 +437,8 @@ CLI 已由 Bun 迁移到 pnpm，安装与 Codex 插件缓存一致的 2.2.25，�
 配置档可见性通过；用户级桌面入口和 MIME 关联已迁移到原生
 `thunderbird-esr.desktop`，备份保存在
 `~/.local/state/thunderbird-native-migration-20261226/`。系统级 Flatpak
-`org.mozilla.thunderbird_esr` 的卸载仍需 Polkit 口令确认，尚未完成；GUI、账号
-登录和实际收发邮件待使用验收。
+`org.mozilla.thunderbird_esr` 已卸载；`freedesktop-sdk-25.08` 仍被 Wemeet 使用而
+保留。GUI、账号登录和实际收发邮件待使用验收。
 
 ### 系统信息查询工具
 
