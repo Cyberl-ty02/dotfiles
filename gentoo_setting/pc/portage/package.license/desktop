@@ -18,7 +18,6 @@ sys-firmware/intel-microcode intel-ucode
 # Exact GSP firmware data for the accepted open NVIDIA modules.
 sys-firmware/nvidia-gsp-firmware::gentoo-zh NVIDIA-2025
 sys-kernel/linux-firmware linux-fw-redistributable no-source-code
-sys-libs/musl-cxx-runtime gcc-runtime-library-exception-3.1
 
 # Private NVIDIA user-space libraries, same official vendor source.
 x11-drivers/nvidia-userspace-musl::gentoo-zh NVIDIA-2025

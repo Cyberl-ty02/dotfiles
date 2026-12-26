@@ -30,7 +30,7 @@ dev-build/xmake	原生已装	dev-build/xmake-3.1.2	安装已核对；运行及�
 dev-cpp/highway	原生已装	dev-cpp/highway-1.4.0	安装已核对；运行及旧数据按迁移验收范围检查
 dev-db/postgresql	原生已装	dev-db/postgresql-18.6	PostgreSQL 18.6 工具与旧集群隔离启动／停止通过；新库只读元数据仅默认三个库，postgres 库用户关系／函数／大对象计数0；用户确认目前使用正常，实际旧库恢复与逐库业务审计单列
 dev-java/openjdk-bin	原生替代已安装	dev-java/dragonwell-bin-21.0.13.0.13_p9	Standard 21 LTS；Portage/eselect 与中文编译运行、字体和证书检查通过
-dev-lang/bun-bin	原生已装	dev-lang/bun-bin-1.4.4	安装已核对；运行及旧数据按迁移验收范围检查
+dev-lang/bun-bin	已移除	dev-lang/bun-bin-1.4.4	2026-12-26 博客工具链迁移至 Node.js/pnpm 后经限定 atom 的 depclean 卸载；PATH、Bun 镜像、VSCodium 任务、Portage 门槛与私有 musl 运行库已清理，历史补丁保留 Git 记录
 dev-lang/rust-bin	原生已装	dev-lang/rust-bin-1.98.1	安装已核对；运行及旧数据按迁移验收范围检查
 dev-python/uv	原生已装	dev-python/uv-0.13.4-r1	安装已核对；运行及旧数据按迁移验收范围检查
 dev-util/clinfo	原生已装	dev-util/clinfo-3.1.26.09.26	安装已核对；运行及旧数据按迁移验收范围检查
@@ -45,7 +45,7 @@ kde-apps/gwenview	原生已装	kde-apps/gwenview-26.08.3	安装已核对；运�
 kde-apps/kwalletmanager	原生已装	kde-apps/kwalletmanager-26.08.3	安装已核对；运行及旧数据按迁移验收范围检查
 kde-apps/yakuake	原生已装	kde-apps/yakuake-26.08.3	安装已核对；运行及旧数据按迁移验收范围检查
 kde-plasma/discover	原生已装	kde-plasma/discover-6.7.6	安装已核对；运行及旧数据按迁移验收范围检查
-mail-client/thunderbird	Flatpak已装		org.mozilla.thunderbird_esr 153.7.0esr；隔离中文界面通过，邮件账户未迁移
+mail-client/thunderbird	原生已装	mail-client/thunderbird-153.9.0	2026-12-26 改回原生 Portage musl 构建；原 ~/.thunderbird 配置档保留，Flatpak 主包、用户级桌面入口与 MIME 关联已移除
 media-fonts/nerdfonts	原生已装	media-fonts/nerdfonts-3.5.1	安装已核对；运行及旧数据按迁移验收范围检查
 media-fonts/noto	原生已装	media-fonts/noto-20261101	安装已核对；运行及旧数据按迁移验收范围检查
 media-fonts/noto-cjk	原生已装	media-fonts/noto-cjk-20190416	安装已核对；运行及旧数据按迁移验收范围检查

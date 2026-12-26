@@ -32,15 +32,15 @@ Target:
   repository timestamps older than three days. The official binary package
   repository still verifies signatures, and package Manifest checks remain enabled.
 - WSL remains CLI/dev focused:
-  - Git/GPG/SSH, Doom Emacs, Rust, Python/uv/pixi, Bun, Java, Typst.
+  - Git/GPG/SSH, Doom Emacs, Rust, Python/uv/pixi, Java, Typst.
 - Hardware/full-desktop packages remain masked:
   - kernel, firmware, GRUB, shim, nvidia-drivers, SDDM, and SonicDE;
   - the XLibre overlay is registered for parity and package metadata, but its
     server is not selected in world. WSLg supplies the display stack, while
     individual applications may still use Xwayland.
 - Development additions from the active WSL config:
-  - the mold package (enabled after a Clang ThinLTO link test), `bun-bin`,
-    and the Rust binary toolchain;
+  - the mold package (enabled after a Clang ThinLTO link test) and the Rust
+    binary toolchain;
   - clinfo, CUDA tooling, and thefuck are included in `world_packages.txt`.
 - Kept package-level fixes:
   - `darts` uses GCC + C++14;

@@ -79,11 +79,11 @@
     "code-runner.clearPreviousOutput": true,
     "code-runner.enableAppInsights": false,
     "code-runner.executorMap": {
-        "javascript": "bun run",
+        "javascript": "node",
         "powershell": "powershell.exe -NoLogo -File",
         "python": "$pythonPath -u",
         "shellscript": "bash",
-        "typescript": "bun run"
+        "typescript": "node"
     },
     "code-runner.fileDirectoryAsCwd": true,
     "code-runner.runInTerminal": true,
@@ -130,7 +130,7 @@
         "https://raw.githubusercontent.com/": true
     },
     "notebook.lineNumbers": "on",
-    "npm.packageManager": "bun",
+    "npm.packageManager": "pnpm",
     "npm.autoDetect": "on",
     "python.analysis.autoImportCompletions": true,
     "python.analysis.diagnosticMode": "openFilesOnly",

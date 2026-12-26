@@ -53,6 +53,10 @@ CLICE 本身不提供 DAP 调试器。以后若确需 C/C++ 调试，可以安�
   仅提供显式运行入口。
 - `aminer.codegeex`、独立 clangd、ccls 与 `twxs.cmake` 不重新启用。
 
+`oven.bun-vscode` 随 Bun 退役从清单移除并加入排除清单，避免扩展包同步重新安装。
+VS Code 内置 npm 扩展的 `npm.packageManager` 与 `npm.scriptRunner` 已支持 pnpm，
+当前设置为 `pnpm`，无需另装 pnpm 专用扩展。
+
 ## 执行同步
 
 Linux 默认仅预览：
@@ -231,8 +235,8 @@ RTK 二进制及统计数据，已有文件或链接会保留。
 用户级 CLI 统一使用 pnpm 安装和更新。`dot_config/pnpm/config.yaml.tmpl`
 将 `globalBinDir` 指向 `~/.local/bin`；`dot_zshrc`、`dot_bashrc` 已在目录存在时
 将其加入 PATH，也提供 RTK 与 Codex 扩展入口，重复加载不会新增相同目录。
-Bun 全局命令目录的 PATH 暂时保留，待在另一线程确认博客工具链可退役 Bun 后
-再移除。
+Bun 已于 2026-12-26 退役，`.bun/bin` PATH、`dot_bunfig.toml` 与旧 Bun 全局副本
+已移除，仅保留 pnpm 管理的用户级 CLI。
 
 ```sh
 pnpm add --global context-mode
@@ -247,9 +251,9 @@ Codex 官方插件市场缓存仍提供 MCP、hooks 和 skills，Magpie 也据�
 hooks 注册和试运行、skills 检查；实际会话的 hook-seen 复查也已通过。
 原生 Magpie 官方 Web 界面的
 `GET /api/library/ctxmode` 返回 Codex 已启用、版本 2.2.23、Node 26.13.1
-满足最低版本要求。`billion-context` 已卸载，Bun 全局仅保留 context-mode。
+满足最低版本要求。`billion-context` 已卸载，当时全局 CLI 由 Bun 管理。
 2026-12-25 原生 Magpie 0.1.7041 网关及 RTK 1.4.0 复查通过；
-Codex 插件和 Bun 全局 CLI 均更新至 context-mode 2.2.24。
+Codex 插件和当时的 Bun 全局 CLI 均更新至 context-mode 2.2.24。
 插件更新后 Codex 会重新要求信任改动的 hooks，官方 `context-mode setup --agents codex`
 可重新确认四项 hook 的状态。本次 setup、doctor、MCP、hook-runs 与 hook-seen 均通过；
 MCP 版本联网检查超时，已另经本机代理核对 npm registry 与官方 Git 标签。
@@ -257,7 +261,8 @@ MCP 版本联网检查超时，已另经本机代理核对 npm registry 与官�
 Bun 迁移到 pnpm：`pnpm add --global context-mode` 安装与 Codex 插件缓存一致的
 2.2.25，移除 Bun 全局旧副本，并由官方 setup 恢复四项 hooks 信任。
 `context-mode doctor --agents codex` 的配置、插件、MCP、hooks 与 skills 检查通过。
-Bun 本体保留，待博客线程确认可退役后再移除 `.bun/bin` PATH 与 `~/.bun`。
+Bun 本体、`.bun/bin` PATH、`~/.bun`、`~/.bunfig.toml` 与 Bun 编辑器扩展均已
+随后退役清理，当前仅由 pnpm 管理全局 CLI。
 
 VSCodium 的 Flatpak 启动包装器会把 `$XDG_DATA_HOME/node/bin` 加入 PATH。
 context-mode 的 MCP 与四个 hooks（SessionStart、UserPromptSubmit、PreToolUse、

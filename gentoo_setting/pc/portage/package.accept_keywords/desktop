@@ -13,7 +13,6 @@ dev-build/xmake ~amd64
 
 # Dragonwell Standard 21 LTS 允许同 slot 后续维护版本。
 dev-java/dragonwell-bin:21::gentoo-zh ~amd64
-dev-lang/bun-bin ~amd64
 
 # 允许官方 platformdirs 后续测试版本，不固定 stage3 的旧版本。
 dev-python/platformdirs::gentoo ~amd64
@@ -52,7 +51,6 @@ sys-kernel/xanmod-kernel::gentoo-zh ~amd64
 sys-libs/gcompat ~amd64
 sys-libs/kpmcore ~amd64
 sys-libs/libucontext ~amd64
-sys-libs/musl-cxx-runtime ~amd64
 
 # Private NVIDIA musl loader/core user-space experiment.
 sys-libs/nvidia-musl-compat::gentoo-zh ~amd64

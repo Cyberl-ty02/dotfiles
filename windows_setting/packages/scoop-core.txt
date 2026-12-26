@@ -1,5 +1,4 @@
 7zip
-bun
 chezmoi
 fastfetch
 fd
@@ -8,6 +7,7 @@ gh
 lazygit
 oh-my-posh
 pixi
+pnpm
 ripgrep
 rust
 shfmt

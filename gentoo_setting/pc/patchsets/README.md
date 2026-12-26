@@ -18,7 +18,6 @@
 | [lowdown 配置宏](lowdown-3.1.1/) | 3.1.1 源码 | 上游修复回补；应用/撤回及全新根沙箱编译安装通过 | 目标版本包含上游 cc78c692 |
 | [ipset 导出表](ipset-7.24/) | 7.24-r1 源码 | 本地补丁；全新根沙箱编译安装及帮助命令通过 | 上游导出表不再要求不存在的符号 |
 | [nftables 头文件顺序](nftables-1.1.7/) | 1.1.7 源码，启用 xtables | 本地补丁；全新根沙箱编译安装通过 | 上游解决 libc/UAPI Ethernet 定义的包含顺序 |
-| [Bun 私有 musl 运行库](bun-1.4.4/) | 1.4.4 amd64；Gentoo-Zh 固定基线 | 独立 stage3 正常沙箱安装及中文／Intl 通过，SONAME QA 无警告；主根集成与 CLI 也已通过 | 上游提供完整原生 musl 配方与运行库依赖 |
 | [mold 的 musl 线程栈](mold-musl-stack/) | mold 2.42.1 配方验收基线，musl 条件分支 | 正常沙箱重建、8MiB 非可执行栈、同对象 curl ThinLTO 重链接及库初始化通过 | 上游提供等效栈保证，撤回后原重现与初始化通过 |
 | [Neomacs musl 兼容](neomacs-aacf292/) | 上游 aacf292；Gentoo live 配方 | 编译兼容、栈段测量及配方修复；完整引导、安装、SQLite、GUI 和 Rime 输入通过 | 上游覆盖对应源码与安装修复后，重新验收 |
 | [Dragonwell Standard 21 LTS](dragonwell-21.0.13/) | 21.0.13.0.13+9，amd64 musl；现有 Gentoo-Zh/Gentoo 仓库 | 原生安装及编译／中文检查通过；可选同版私有 glibc 构建也由该包管理，不注册第二个 VM，无原生 GCC/glibc | 上游提供等价 Standard musl 配方、Java 21 provider 与所需私有运行时后复验 |
@@ -101,12 +100,12 @@ emerge --pretend --update --deep --newuse --autounmask=n @world
 Manifest 的 DIST 条目按归档文件名合并，保留同步后新增的上游版本；已有同名
 归档必须具有相同大小与完整哈希，冲突即停止。这里只对经过校验的 Manifest
 记录作结构化合并，源码／ebuild 补丁仍完整检查上下文，不启用模糊应用。
-已退役的 Bun／FlClash 基线配方由各自 0000 补丁临时保留，不覆盖新配方；
-新版本兼容性验收后删除该补丁。Firefox 优先使用原生 ESR 配方，同版 NVIDIA
-revision 仅适配路径；具体门槛见各补丁组说明。
+已退役的 FlClash 基线配方由 0000 补丁临时保留，不覆盖新配方；新版本兼容性验收
+后删除该补丁。Bun 已于 2026-12-26 退役，对应 musl 补丁组、Portage 门槛与私有
+运行库已从现行配置移除，历史补丁保留在 Git 记录中。Firefox 优先使用原生 ESR
+配方，同版 NVIDIA revision 仅适配路径；具体门槛见各补丁组说明。
 它不同步仓库、安装包、启动服务或修改签名材料。新机 chroot 使用相同路径，也可通过
-`--repos-root` 指定源码仓库根。Bun Manifest 仅去除已被上游删掉的旧版本上下文，
-不改变归档哈希；Neomacs 上游已移除过时 DOCS 并改用新 crate 图标路径时，跳过历史
+`--repos-root` 指定源码仓库根。Neomacs 上游已移除过时 DOCS 并改用新 crate 图标路径时，跳过历史
 资源补丁0002，保留 SQLite 调整。其余源码补丁仍由 Portage 解包时校验，live 源码变化
 可能使其失效，届时停止复核，不自动锁回旧提交。未验收的 GURU gcompat 配方草案
 不在自动恢复范围内。

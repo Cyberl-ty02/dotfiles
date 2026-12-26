@@ -5,12 +5,11 @@ PC 与 WSL 共用的用户级开发工具国内镜像已经迁入仓库根目录
 
 | 仓库文件 | 用户路径 | 用途 |
 | --- | --- | --- |
-| `../../dot_bunfig.toml` | `~/.bunfig.toml` | Bun npm registry |
 | `../../dot_cargo/config.toml` | `~/.cargo/config.toml` | Cargo sparse index |
 | `../../dot_config/go/env` | `~/.config/go/env` | Go module proxy chain |
 | `../../dot_config/pip/pip.conf` | `~/.config/pip/pip.conf` | pip index |
 | `../../dot_config/uv/uv.toml` | `~/.config/uv/uv.toml` | uv default index |
-| `../../dot_npmrc` | `~/.npmrc` | npm registry |
+| `../../dot_npmrc` | `~/.npmrc` | npm registry（pnpm 同样读取） |
 | `../../dot_pixi/config.toml` | `~/.pixi/config.toml` | Pixi Conda and PyPI mirrors |
 
 开发工具配置优先使用 CERNET 高校联合镜像。Portage distfiles 采用 USTC、
@@ -30,7 +29,6 @@ Gentoo-Zh 镜像依据：https://gentoozh.org/en/mirrorlist/ 。
 临时绕过镜像时，优先使用工具自己的命令行参数或环境变量：
 
 ```sh
-BUN_CONFIG_REGISTRY=https://registry.npmjs.org bun install
 npm --registry=https://registry.npmjs.org install
 UV_DEFAULT_INDEX=https://pypi.org/simple uv sync
 GOPROXY=https://proxy.golang.org,direct go mod download

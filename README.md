@@ -15,7 +15,7 @@
 
 ## 国内开发镜像
 
-Portage 镜像按机器保存在各自的 `portage/` 目录；Bun、Cargo、Go、npm、pip、
+Portage 镜像按机器保存在各自的 `portage/` 目录；Cargo、Go、npm/pnpm、pip、
 Pixi 与 uv 的用户级镜像由根目录 chezmoi source 直接管理。镜像说明和官方源
 恢复方法见 `gentoo_setting/development_mirrors/README.md`。
 

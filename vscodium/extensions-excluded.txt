@@ -9,6 +9,7 @@ llvm-vs-code-extensions.vscode-clangd
 ms-python.flake8
 ms-python.isort
 ms-vscode.test-adapter-converter
+oven.bun-vscode
 redhat.java
 swellaby.rust-pack
 swellaby.vscode-rust-test-adapter

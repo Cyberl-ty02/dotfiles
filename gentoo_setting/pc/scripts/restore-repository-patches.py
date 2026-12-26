@@ -224,7 +224,7 @@ def restore(ap, args, temporary):
     groups = {
         'gentoo': [('dragonwell-21.0.13', '0002'), ('mold-musl-stack', '*'),
                    ('sec-keys-short-gnupghome', '*')],
-        'gentoo-zh': [('bun-1.4.4', '*'), ('dragonwell-21.0.13', '0001'),
+        'gentoo-zh': [('dragonwell-21.0.13', '0001'),
                       ('dragonwell-21.0.13', '0003'), ('neomacs-aacf292', '0001'),
                       ('flclash-private-runtime', '*'), ('cuda-13.4', '*'),
                       ('magpie-native-0.1.7041', '*')]
@@ -239,13 +239,6 @@ def restore(ap, args, temporary):
     if magpie_recipes:
         groups['gentoo-zh'].remove(('magpie-native-0.1.7041', '*'))
         print('Magpie: another source recipe exists; review it before upgrading, skip historical import.')
-    bun = args.repos_root / 'gentoo-zh/dev-lang/bun-bin/bun-bin-1.4.4.ebuild'
-    bun_runtime = args.repos_root / 'gentoo-zh/sys-libs/musl-cxx-runtime'
-    if (bun.exists() and
-            'bun-linux-x64-musl-baseline.zip' in bun.read_text() and
-            bun_runtime.is_dir()):
-        groups['gentoo-zh'].remove(('bun-1.4.4', '*'))
-        print('Bun: historical musl recipe already applied; skip creation patch.')
     dragonwell = args.repos_root / (
         'gentoo-zh/dev-java/dragonwell-bin/'
         'dragonwell-bin-21.0.13.0.13_p9.ebuild')

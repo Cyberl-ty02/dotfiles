@@ -10,13 +10,6 @@ if [[ -d $HOME/.local/bin ]]; then
   esac
 fi
 
-if [[ -d ${BUN_INSTALL:-$HOME/.bun}/bin ]]; then
-  case ":$PATH:" in
-    *":${BUN_INSTALL:-$HOME/.bun}/bin:"*) ;;
-    *) export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH" ;;
-  esac
-fi
-
 # Honor the editor selected by /etc/profile (including eselect editor).
 if [[ -z ${EDITOR:-} ]]; then
   if command -v neomacs >/dev/null 2>&1; then

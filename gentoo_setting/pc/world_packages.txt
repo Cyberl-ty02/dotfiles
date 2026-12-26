@@ -32,7 +32,6 @@ dev-cpp/highway
 dev-db/postgresql:18
 dev-java/dragonwell-bin:21::gentoo-zh
 dev-java/maven-bin
-dev-lang/bun-bin::gentoo-zh
 dev-lang/rust-bin
 dev-lang/rust-bin:1.98.1
 dev-libs/leveldb
@@ -105,7 +104,6 @@ sys-fs/genfstab
 sys-kernel/dracut
 sys-kernel/linux-firmware
 sys-kernel/xanmod-kernel
-sys-libs/musl-cxx-runtime::gentoo-zh
 sys-libs/nvidia-musl-compat
 sys-power/power-profiles-daemon
 sys-process/btop

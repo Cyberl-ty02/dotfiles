@@ -11,7 +11,6 @@ Cyberl-ty02 are licensed under the [MIT Non-Commercial License 1.1
 
 - `.vscode/`
 - `dot_bashrc`
-- `dot_bunfig.toml`
 - `dot_cargo/`
 - `dot_config/`
 - `dot_npmrc`

@@ -11,7 +11,7 @@ The managed settings cover:
 - WSL networking, Git Bash, Windows PowerShell 5.1, Windows Terminal, and Yazi;
 - the shared cross-platform Doom-on-Neomacs configuration and VSCodium
   preferences;
-- domestic registries for Cargo, npm, Bun, pip, Pixi, and uv.
+- domestic registries for Cargo, npm, pip, Pixi, and uv.
 
 Chezmoi copies ordinary configuration into the user profile. The generated
 PowerShell profile is rendered from the tracked source in this checkout. The Doom
@@ -59,8 +59,8 @@ Optional installation is explicit and split by purpose:
 The package lists and shared `../vscodium/` extension manifests are
 intentionally conservative. Large local models, hardware utilities, game
 tools, recovery media, and niche applications are not automatically reproduced.
-Web development keeps npm from the winget-managed Node.js LTS package and Bun
-from Scoop. pnpm and Yarn are intentionally omitted.
+Web development keeps npm from the winget-managed Node.js LTS package and pnpm
+from Scoop. Bun and Yarn are intentionally omitted.
 
 ### Scoop uv persistence
 
@@ -138,6 +138,13 @@ The Codex configuration and hooks remain managed by `context-mode setup
 --agents codex`. Magpie can manage the native Codex plugin separately, but its
 plugin setup should not be layered over the existing MCP and hook configuration
 without first reviewing the generated diff.
+
+User-level `context-mode` should be installed or migrated with pnpm, matching
+Gentoo. The shared VSCodium settings use `node` for CodeRunner JavaScript and
+TypeScript and `pnpm` for `npm.packageManager`; `oven.bun-vscode` is excluded.
+Before retiring Bun on an existing Windows installation, remove its PATH/task
+leftovers and the Bun editor extension, then verify `pnpm`, `context-mode` and
+the Codex hooks natively.
 
 On the audited host, the native `context-mode@context-mode` Codex plugin is
 installed and its four hooks are trusted. `context-mode doctor --agents codex`

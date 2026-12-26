@@ -105,6 +105,11 @@ Locale、可选 xmake 入口、Flatpak、签名与最后的软件预演按博客
 Flatpak 主包以 `scripts/flatpak-apps.txt` 为唯一清单；不要把 Flatpak runtime
 误当作原生 Portage 依赖，两者管理范围不同。Flatpak 下载和系统配置可以在 chroot
 准备，桌面登录、密钥环、音视频与硬件功能必须在真实会话中验收。
+清单中的 WPS、QQ、微信、腾讯会议、VSCodium 与 LocalSend 都是 glibc 预编译应用。
+主仓 `app-editors/vscodium` 同样是预编译 glibc 包并由 musl profile 掩码，
+`net-misc/localsend-bin` 也声明 glibc 依赖；因此不能在当前 musl 宿主直接无兼容层
+替换。只有像 FlClash 一样建立独立的私有 glibc 运行时并完成真实使用验收，才考虑
+原生化，在此之前保留这些 Flatpak 及其必要运行时。
 Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md`，不提交私钥。
 
 ## 工具链与维护
@@ -237,7 +242,7 @@ firewalld／官方 GUI 的 OpenRC 路线不变。
 清理这些差异。同步后先运行统一补丁恢复的只读预检，全部通过才 `--apply`，
 再预演 world。Manifest 按完整 DIST 记录合并，保留上游新增版本，哈希冲突即停止；
 源码和配方不放宽上下文检查。上游已含新 ESR 时不导入旧 Firefox 配方，
-musl 宿主构建脚本修复仍独立预检。Bun／FlClash 私有运行时和 NVIDIA 配套链
+musl 宿主构建脚本修复仍独立预检。FlClash 私有运行时和 NVIDIA 配套链
 按各自验收门槛处理，不把普通软件更新扩大为未经验证的 ABI 替换。
 升级完成再查保留库、配置保护文件和实际入口；长构建保持单个 Portage 写入者
 及20GiB根分区余量。当前运行的桌面进程不强制关闭，重新登录验收另行记录。
@@ -357,7 +362,8 @@ Filelight、Gwenview、KWalletManager、Yakuake 或 Discover。
 
 同轮系统与用户 Flatpak 更新已完成，回查两侧均无待更新项；实际部署的 QQ 为
 3.2.36-55539、微信为 4.1.13.29、LocalSend 为 1.19.0、Thunderbird ESR 为
-153.9.0，NVIDIA 扩展仍使用与宿主匹配的 620.70.06 分支。远端 AppStream
+153.9.0（同日稍后改回原生 Portage，见下文），NVIDIA 扩展仍使用与宿主匹配的
+620.70.06 分支。远端 AppStream
 版本字段曾滞后，验收以部署后版本和提交为准，不凭旧显示字段推断降级。
 通过 `pkexec` 运行下载工具时，代理变量应在提权之后显式设置；放在
 `pkexec` 前面可能被清除。仅影响该维护进程，本地地址继续绕过代理。
@@ -429,16 +435,23 @@ WPS 365 通过 Flatpak 更新至同版发行的新提交 `e6fe25bcc653`；
 
 2026-12-26 原生 `sys-apps/pnpm` 12.30.1 已安装并写入 world；context-mode 全局
 CLI 已由 Bun 迁移到 pnpm，安装与 Codex 插件缓存一致的 2.2.25，移除 Bun 全局
-旧副本并由官方 setup 恢复 hooks 信任，宿主 doctor 通过。Bun 本体暂时保留，
-待博客线程确认可安全退役后再移除 PATH 与全局目录。
+旧副本并由官方 setup 恢复 hooks 信任，宿主 doctor 通过。博客工具链部署确认后，
+`dev-lang/bun-bin` 已通过限定 atom 的 depclean 卸载；仓库与实机移除 Bun PATH、
+`dot_bunfig.toml`、VSCodium 的 Bun 运行配置、Portage 门槛与仅供 Bun 使用的
+`sys-libs/musl-cxx-runtime`，历史 musl 补丁保留在 Git 记录中。
 同日将 Thunderbird ESR 改回原生 Portage：`mail-client/thunderbird` 与
 `thunderbird-l10n` 153.9.0 使用 [musl Rust wrapper 补丁组](patchsets/thunderbird-153.9/)
 在正常沙箱完成源码构建和安装，22 项配置仓库测试、`qcheck -P`、版本入口及现有
 配置档可见性通过；用户级桌面入口和 MIME 关联已迁移到原生
 `thunderbird-esr.desktop`，备份保存在
 `~/.local/state/thunderbird-native-migration-20261226/`。系统级 Flatpak
-`org.mozilla.thunderbird_esr` 已卸载；`freedesktop-sdk-25.08` 仍被 Wemeet 使用而
-保留。GUI、账号登录和实际收发邮件待使用验收。
+`org.mozilla.thunderbird_esr` 已卸载并从 `scripts/flatpak-apps.txt` 移除；
+`freedesktop-sdk-25.08` 仍被 Wemeet 使用而保留。GUI、账号登录和实际收发邮件待
+使用验收。
+当前系统级 Flatpak 剩余应用为 WPS、QQ、微信、腾讯会议、VSCodium 与 LocalSend；
+`flatpak uninstall --unused` 无候选，且 `org.freedesktop.Sdk/x86_64/26.08`（约
+1.8 GiB）目前仅由 VSCodium 使用。完成 VSCodium 的私有 glibc 运行时或原生替代
+验收前不删除该 SDK。
 
 ### 系统信息查询工具
 
@@ -620,8 +633,8 @@ Magpie 的原生 musl GUI 采用 [Gentoo-Zh 源码配方](patchsets/magpie-nativ
 2026-12-21 已完成 WebKitGTK 2.54.3 与 Magpie 0.1.7041 的源码安装、
 文件校验和隔离 GUI 启动，原生网关接管 3425 并继续服务 Codex。
 RTK 使用原生用户级入口，context-mode 的 CLI 使用 pnpm 全局安装到
-`~/.local/bin`，并保留 Codex 自身的插件市场注册与缓存。Bun 暂时保留供博客工具链
-验证，待在另一线程确认退役后再移除其 PATH 与全局目录。旧 Magpie Flatpak、应用
+`~/.local/bin`，并保留 Codex 自身的插件市场注册与缓存。Bun 已退役，相关 PATH、
+Bun 镜像配置、VSCodium 运行任务和 Portage 门槛均已移除。旧 Magpie Flatpak、应用
 数据及用户级无人引用运行时已卸载；VSCodium 与其他系统级 Flatpak 仍使用各自所需
 运行时。
 Sonic Terminal 26.08.3 已回补上游最小化修复，新窗口的最小化／恢复与最大化状态

@@ -22,13 +22,6 @@ if [[ -d $HOME/.local/bin ]]; then
     esac
 fi
 
-if [[ -d ${BUN_INSTALL:-$HOME/.bun}/bin ]]; then
-    case ":$PATH:" in
-        *":${BUN_INSTALL:-$HOME/.bun}/bin:"*) ;;
-        *) export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH" ;;
-    esac
-fi
-
 # Put your fun stuff here.
 
 # Honor the editor selected by /etc/profile (including eselect editor).

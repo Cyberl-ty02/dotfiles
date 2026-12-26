@@ -81,11 +81,11 @@
     "code-runner.executorMap": {
         "c": "cd \"$dir\" && clang \"$fileName\" -o \"$fileNameWithoutExt\" && $dir$fileNameWithoutExt",
         "cpp": "cd \"$dir\" && clang++ \"$fileName\" -o \"$fileNameWithoutExt\" && $dir$fileNameWithoutExt",
-        "javascript": "bun run",
+        "javascript": "node",
         "python": "$pythonPath -u",
         "rust": "cd \"$dir\" && rustc \"$fileName\" -o \"$fileNameWithoutExt\" && $dir$fileNameWithoutExt",
         "shellscript": "bash",
-        "typescript": "bun run"
+        "typescript": "node"
     },
     "code-runner.fileDirectoryAsCwd": true,
     "code-runner.runInTerminal": true,
@@ -133,7 +133,7 @@
     },
     "notebook.lineNumbers": "on",
     "npm.autoDetect": "on",
-    "npm.packageManager": "bun",
+    "npm.packageManager": "pnpm",
     "python.analysis.autoImportCompletions": true,
     "python.analysis.diagnosticMode": "openFilesOnly",
     "python.analysis.typeCheckingMode": "basic",

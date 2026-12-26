@@ -40,7 +40,6 @@ njpwerner.autodocstring
 openai.chatgpt
 openai.codex-audio
 oracle.oracle-java
-oven.bun-vscode
 pkief.material-icon-theme
 redhat.vscode-yaml
 remisa.shellman
