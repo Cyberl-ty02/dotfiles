@@ -1,5 +1,6 @@
 7zip
 chezmoi
+elan
 fastfetch
 fd
 fzf

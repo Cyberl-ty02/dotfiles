@@ -187,6 +187,30 @@ so the short `chezmoi apply` command works from any directory. Use
 `chezmoi --no-pager diff` before applying when reviewing upstream changes; this
 also avoids depending on a Unix pager such as `cat` on Windows.
 
+## Lean 4 proof tooling
+
+The Windows host uses Scoop's `elan` package for the official Lean theorem prover.
+Install the version manager, add the toolchain pinned by the project, and confirm
+the resolved binaries:
+
+```powershell
+scoop install elan
+elan toolchain install leanprover/lean4:v4.37.1
+elan default leanprover/lean4:v4.37.1
+lean --version
+lake --version
+```
+
+Scoop sets `ELAN_HOME` under the persisted `elan` application directory, so
+Elan-managed toolchains stay outside the roaming user profile. Repositories that
+contain a `lean-toolchain` file select their pinned version automatically; for the
+Cyberl Blog proof gate run `pnpm run check:proofs`. Do not install the unrelated
+`lean-cli` Scoop package, which is LeanCloud's deployment CLI rather than the Lean
+theorem prover.
+
+On 2026-12-28 this host installed Scoop `elan` 4.5.0 with
+`leanprover/lean4:v4.37.1`; Lean 4.37.1, Lake 5.0.0 and the blog proof gate passed.
+
 ## PowerShell 5.1
 
 `powershell/profile.ps1` provides PSReadLine history search, an optional
