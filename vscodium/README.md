@@ -126,6 +126,11 @@ Flatpak 的宿主机命令通过已有的 host-spawn 入口执行，不为此扩
 `SHELL` 指向 `zsh` 包装器，使扩展的 Shell 检测和终端 profile 都能使用宿主
 环境；不增加沙箱权限。工作区信任保持启用；Restricted Mode 会忽略终端
 profile，需在提示条点击 **Manage** 信任工作区后重载 RSCode。
+RSCode 1.151.0.6 的 Linux 终端移植仍读取
+`terminal.integrated.profiles.osx`／`defaultProfile.osx`，沙箱内又没有
+`/etc/shells` 中的宿主 Zsh；因此设置同时保留 `.linux` 与 `.osx` 两套
+`flatpak-spawn --host /usr/bin/zsh -l` profile。上游改用 `.linux` 后删除
+`.osx` 兼容项即可。
 
 RSCode 1.151.0.6 在 WebView（例如 Codex 对话框）接管键盘时会主动 blur GPUI，
 但 WebView 尚未桥接 GPUI 的输入法提交，导致 Fcitx 的 XIM 提交丢失。当前通过

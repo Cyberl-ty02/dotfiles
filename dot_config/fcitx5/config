@@ -1,0 +1,7 @@
+[Hotkey]
+ModifierOnlyKeyTimeout=250
+
+[Hotkey/TriggerKeys]
+0=Shift_L
+1=Shift_R
+2=Control+space
