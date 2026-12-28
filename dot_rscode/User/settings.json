@@ -73,6 +73,8 @@
         "editor.wordSeparators": "`~!@#$%^&*()=+[{]}\\|;:'\",.<>/?"
     },
     "C_Cpp.intelliSenseEngine": "disabled",
+    "chat.editor.fontSize": 11,
+    "chat.fontSize": 12,
     "chatgpt.openOnStartup": true,
     "cmake.configureOnOpen": false,
     "cmake.exportCompileCommandsFile": true,

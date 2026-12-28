@@ -21,6 +21,7 @@ check_sorted() {
 echo "Checking shell syntax"
 sh -n "$settings/scripts/bootstrap-user.sh"
 sh -n "$settings/scripts/deploy-doom.sh"
+sh -n "$settings/scripts/sync-rscode.sh"
 sh -n "$settings/scripts/sync-vscodium.sh"
 sh -n "$settings/pc/scripts/maven-host.sh"
 sh -n "$settings/pc/scripts/cuda-python.sh"
@@ -40,6 +41,7 @@ for name in (
     "install-rscode-icon.py",
     "launch-codium.py",
     "restore-repository-patches.py",
+    "resume-codex.py",
 ):
     path = root / name
     ast.parse(path.read_text(), filename=str(path))
@@ -71,8 +73,34 @@ echo "Checking JSON configuration"
 python3 -m json.tool \
   "$repo_root/dot_config/private_VSCodium/User/settings.json" >/dev/null
 python3 -m json.tool \
+  "$repo_root/dot_rscode/User/settings.json" >/dev/null
+python3 -m json.tool \
   "$repo_root/windows_setting/AppData/Roaming/VSCodium/User/settings.json" \
   >/dev/null
+python3 - "$repo_root" <<'PY'
+from pathlib import Path
+import sys
+from xml.etree import ElementTree as ET
+
+root = Path(sys.argv[1])
+for relative in (
+    "gentoo_setting/pc/desktop/fontconfig/local.conf",
+    "gentoo_setting/pc/scripts/cjk-readable.conf",
+    "dot_var/app/io.github.rokartur.rscode/config/fontconfig/conf.d/60-cjk-readable.conf",
+):
+    ET.parse(root / relative)
+PY
+if grep -qx 'com.vscodium.codium' \
+    "$settings/pc/scripts/flatpak-apps.txt"; then
+  echo "Retired VSCodium must not remain in the Gentoo Flatpak bootstrap list" >&2
+  exit 1
+fi
+if grep -Fq '.vscode-oss' \
+    "$repo_root/private_dot_local/bin/executable_codex" \
+    "$settings/pc/scripts/resume-codex.py"; then
+  echo "Retired VSCodium extension paths must not remain in Codex launchers" >&2
+  exit 1
+fi
 
 echo "Checking package atoms with Portage"
 python3 - "$settings" <<'PY'

@@ -25,8 +25,9 @@ Pixi 与 uv 的用户级镜像由根目录 chezmoi source 直接管理。镜像�
 同一份 Doom Emacs 私有配置；Windows 框架与生成状态留在 Emacs 默认的
 `%APPDATA%\.emacs.d`，仓库只保存可迁移的个人配置和部署入口。
 
-VSCodium 的可迁移用户设置由各端 chezmoi source 部署；通用与平台扩展清单
-集中在 `vscodium/`，避免依赖编辑器内的第三方 Settings Sync 插件。
+RSCode 的可迁移用户设置由各端 chezmoi source 部署；通用与平台扩展清单
+集中在 `vscodium/`（目录名为兼容历史路径保留）。Gentoo PC 以 RSCode 为主力，
+VSCodium 已退役并仅保留回退说明，避免依赖编辑器内的第三方 Settings Sync 插件。
 
 ## 其他配置
 
@@ -37,6 +38,8 @@ Emacs 私有配置。Git 身份、SSH 密钥和主机凭据不受管理。
 Fcitx5 使用 `dot_config/fcitx5/profile`、`dot_config/fcitx5/config` 和
 `private_dot_local/share/fcitx5/rime/default.custom.yaml` 管理输入法与简体明月拼音方案。
 `config` 将左右 Shift 单击设为中英文临时切换键（250 ms），并保留 Ctrl+Space。
+RSCode 1.151.0.6 的 GPUI 不向 WebView 转发单独修饰键，因此 Codex 对话框内暂用
+Ctrl+Space 切换；Shift 在终端和其他 GTK/Qt 应用中继续有效。
 Rime 0.31 的简体转换由 `zh_hans` 控制；旧配置若用 `simplification` 覆盖整个
 `switches`，须在保留个人词库的前提下备份并移除该旧补丁后重新部署 Rime。
 词库、构建缓存和其他机器状态不进入仓库。

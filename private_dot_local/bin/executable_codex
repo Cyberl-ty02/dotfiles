@@ -10,7 +10,7 @@ case "$(uname -m)" in
         ;;
 esac
 
-for root in "$HOME/.vscode-oss/extensions" "$HOME/.vscode/extensions"; do
+for root in "$HOME/.rscode/extensions" "$HOME/.vscode/extensions"; do
     [ -d "$root" ] || continue
     for dir in $(ls -1dt "$root"/openai.chatgpt-* 2>/dev/null); do
         binary="$dir/bin/$platform/codex"
@@ -20,5 +20,5 @@ for root in "$HOME/.vscode-oss/extensions" "$HOME/.vscode/extensions"; do
     done
 done
 
-printf '%s\n' 'Codex CLI not found under the VS Code or VSCodium ChatGPT extension directories.' >&2
+printf '%s\n' 'Codex CLI not found under the RSCode or VS Code extension directories.' >&2
 exit 1

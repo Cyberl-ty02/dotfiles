@@ -43,6 +43,7 @@ kde-plasma/powerdevil -filecaps
 # Matching LLVMgold plugin for the global mold + Clang ThinLTO default.
 llvm-core/llvm binutils-plugin
 media-fonts/nerdfonts intelonemono nerdfontssymbolsonly
+media-fonts/noto -extra
 media-libs/libvpx postproc
 media-video/ffmpeg opus vpx x264
 

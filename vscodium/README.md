@@ -5,6 +5,8 @@
 Gentoo Linux RSCode 设置在 `../dot_rscode/User/settings.json`，
 Windows VSCodium 紧急回退设置在 `../windows_setting/AppData/Roaming/VSCodium/User/settings.json`，
 Windows RSCode 主设置在 `../windows_setting/private_dot_rscode/User/settings.json`。
+Gentoo PC 已于 2026-12-29 退役 VSCodium，当前主编辑器是用户级 Flatpak RSCode；
+本目录名和清单名继续保留，以兼容 Windows 回退与历史配置。
 
 ## 唯一插件清单
 
@@ -47,7 +49,7 @@ CLICE 本身不提供 DAP 调试器。以后若确需 C/C++ 调试，可以安�
 并保持 `C_Cpp.intelliSenseEngine: disabled`，只使用其调试能力；不得在未经
 配置隔离时重新加入 clangd 或 ccls。
 
-供 Linux Codium 和编辑器内 Codex 线程执行的固定规则：
+供 Gentoo RSCode 和编辑器内 Codex 线程执行的固定规则：
 
 - `clice-io.clice` 是唯一的 C/C++／CUDA 语言服务。
 - `jeff-hykin.better-cpp-syntax` 只负责 TextMate 语法着色。
@@ -61,12 +63,16 @@ VS Code 内置 npm 扩展的 `npm.packageManager` 与 `npm.scriptRunner` 已支�
 
 ## 执行同步
 
-Linux 默认仅预览：
+Gentoo Linux 当前只同步 RSCode；默认仅预览：
 
 ```sh
-gentoo_setting/scripts/sync-vscodium.sh
-gentoo_setting/scripts/sync-vscodium.sh --apply
+gentoo_setting/scripts/sync-rscode.sh
+gentoo_setting/scripts/sync-rscode.sh --apply
 ```
+
+`gentoo_setting/scripts/sync-vscodium.sh` 仅作为手工重装 VSCodium 后的回退工具保留，
+不会自动安装 VSCodium；`gentoo_setting/pc/scripts/flatpak-apps.txt` 已移除
+`com.vscodium.codium`，正常的新机 Flatpak 部署不会恢复它。
 
 Windows 在更新本仓库后，用 PowerShell 执行；不需要运行完整系统 bootstrap。
 Windows 主编辑器使用 `-Editor RSCode`；默认目标保留为 VSCodium 紧急回退入口，
@@ -107,17 +113,28 @@ Standard 21 已核验。此项仅确认安装与配置，重载后的 Java 编�
 
 ## Gentoo RSCode Flatpak
 
-Gentoo 实机使用官方用户级 Flatpak `io.github.rokartur.rscode` 试用 RSCode，
-保留 Flatpak VSCodium 作为回退。RSCode 使用 WebKitGTK；在 `zh_CN` 环境下，
+Gentoo 实机使用官方用户级 Flatpak `io.github.rokartur.rscode` 作为主力编辑器；
+VSCodium 已退役，手工复装和回退资料集中在本节与 Git 历史。RSCode 使用 WebKitGTK；在 `zh_CN` 环境下，
+从 RSCode 官方 GitHub Release 下载对应的 `linux-x64.flatpak` 单文件包，按发布页
+核对 SHA-256 后执行 `flatpak install --user` 安装；不要从非官方镜像获取二进制。
 WebView 的 `sans-serif` 曾回退到文鼎楷体，导致 Project Manager 欢迎页等
 WebView 页面出现楷体与标题重叠。chezmoi 会把
 `../dot_var/app/io.github.rokartur.rscode/config/fontconfig/conf.d/60-cjk-readable.conf`
-部署到该 Flatpak 的用户配置目录，明确选择 HarmonyOS Sans SC 与 Noto Sans CJK SC。
+部署到该 Flatpak 的用户配置目录，以强绑定优先选择 HarmonyOS Sans SC，
+并为 `-apple-system`、`BlinkMacSystemFont`、`system-ui` 设置同一回退顺序。
+系统字体策略同时保留 IntoneMono Nerd Font Mono 作为等宽首选、Noto Serif 作为衬线
+首选，并通过 `media-fonts/noto -extra` 移除重复字重；`noto-cjk`、`noto-emoji`、
+Noto Color Emoji、Noto Sans Math 及基础 Noto 字体继续用于韩文、生僻字、Emoji 和
+数学回退，不按 Noto 名称整包删除。
 `../dot_rscode/argv.json` 将界面固定为 `zh-cn`，`../dot_rscode/User/settings.json`
 保存 Linux 设置，Maven 通过 `../private_dot_local/bin/executable_rscode-host-mvn` 调用
 宿主 `/usr/bin/mvn`。修改字体或语言配置后需完整退出 RSCode 再打开；
 已有 WebView 和运行中的进程不会热更新配置。
 Flatpak 的宿主机命令通过已有的 host-spawn 入口执行，不为此扩大沙箱权限。
+该上游单文件包自身声明 `filesystems=host`、`features=devel` 和
+`org.freedesktop.Flatpak=talk`，因此能够访问宿主机用户文件并调用宿主命令；
+本仓库的用户 override 只设置 `SHELL` 与 GTK/Fcitx 环境变量。这个信任边界
+必须保留，安装和升级前应核对官方来源与摘要。
 `../private_dot_local/bin/executable_rscode` 提供用户级 `rscode` 命令；
 `../private_dot_local/share/rscode-host/bin/executable_zsh` 与
 `../private_dot_local/share/rscode-host/bin/executable_bash` 只通过
@@ -126,6 +143,8 @@ Flatpak 的宿主机命令通过已有的 host-spawn 入口执行，不为此扩
 `SHELL` 指向 `zsh` 包装器，使扩展的 Shell 检测和终端 profile 都能使用宿主
 环境；不增加沙箱权限。工作区信任保持启用；Restricted Mode 会忽略终端
 profile，需在提示条点击 **Manage** 信任工作区后重载 RSCode。
+RSCode 的 Flatpak 调用会继承 shell 已设置的 HTTP(S) 代理环境；需要 Magpie 本机
+网关时保持 `127.0.0.1` 在 `NO_PROXY` 中，日常使用 `proxy` 后执行 `rscode` 即可。
 RSCode 1.151.0.6 的 Linux 终端移植仍读取
 `terminal.integrated.profiles.osx`／`defaultProfile.osx`，沙箱内又没有
 `/etc/shells` 中的宿主 Zsh；因此设置同时保留 `.linux` 与 `.osx` 两套
@@ -138,11 +157,39 @@ Flatpak 用户覆盖设置 `XMODIFIERS=@im=none` 和 `GTK_IM_MODULE=fcitx`，让
 WebKitGTK 改用 GTK/Fcitx Portal；隔离测试已确认 WebView 输入框能收到中文。
 该折中使 GPUI 原生搜索框不再走 XIM，可在需要时粘贴中文。上游补齐 WebView
 IME 桥接后移除 `XMODIFIERS=@im=none`。配置变更后必须完整退出并重新打开 RSCode。
+Fcitx 配置同时将左右 Shift 单击设为中英文切换，保留 `Ctrl+Space`。RSCode
+1.151.0.6 的 Linux GPUI 在 WebView 接管键盘时不转发单独修饰键，所以 Codex
+对话框内 Shift 不会到达 Fcitx；暂用 `Ctrl+Space` 切换，Shift 在终端和其他
+GTK/Qt 应用仍有效。此问题需要 RSCode 上游在 WebView 事件路径中转发修饰键。
+`../dot_rscode/User/settings.json` 将 `chat.fontSize` 设为 12、
+`chat.editor.fontSize` 设为 11，使 Codex 对话框和代码块略小；当前 RSCode
+不提供资源管理器独立字号，GPUI 窗口缩放也尚未实现，不能靠设置放大侧栏。
 
 Flatpak 自带的 16-bit PNG 在部分 Qt/KDE 图标查找路径下显示为空白。安装或更新
 RSCode 后由普通用户运行
 `python3 gentoo_setting/pc/scripts/install-rscode-icon.py`，脚本会从 Flatpak
 导出图标生成标准 8-bit RGBA 的用户 hicolor 图标并刷新缓存。
+
+## Gentoo VSCodium 退役与回退
+
+2026-12-29 起，Gentoo PC 不再安装系统级 Flatpak `com.vscodium.codium`，
+`~/.vscode-oss`、`~/.var/app/com.vscodium.codium`、`~/.config/VSCodium` 和
+系统启动器已清理；系统级旧 `codium`、`vscodium`、`musl-codium-resume` 入口也已移除，
+`codex` shim 优先且仅从 RSCode 或官方 VS Code 扩展目录查找后端。当前编辑器入口是
+用户级 `rscode`；扩展清单、通用回退设置、
+`sync-vscodium.sh`、`launch-codium.py` 与 Node 包装器保留在本仓库历史中，
+正常 bootstrap 不会重新部署它们。
+
+仅在需要紧急回退且已单独核对数据与依赖时，才手工恢复 VSCodium：
+
+```sh
+flatpak install --system flathub com.vscodium.codium
+```
+
+随后从 Git 历史恢复对应的 `~/.local/bin/codium` 与 `~/.local/bin/vscodium`
+入口，并仅在确认后运行 `gentoo_setting/scripts/sync-vscodium.sh --apply`。
+不要把 `com.vscodium.codium` 加回 `flatpak-apps.txt`；VSCodium 与 RSCode
+扩展目录不同，回退前需确认 Codex 扩展和用户数据目录没有被混用。
 
 ## Java21 与 Flatpak 边界
 
@@ -161,9 +208,8 @@ repositories／pluginRepositories，保留 Central 回退；本机已核对阿�
 镜像的样本 POM 与官方一致，并以默认 settings、独立空缓存通过合成项目测试。
 实际代理地址、凭据和用户 settings 不进入仓库，也不直接复制到 Windows。
 
-Flatpak 的原生 Zsh 终端也使用包内 `/app/bin/host-spawn`，保持 PTY／作业控制与
-宿主登录环境；原有 SDK sh 会话不强制关闭。代理由 `codium` 启动器按调用环境同时
-传给 Chromium 和 Node；已有实例需完整退出后重开才继承新环境，不关闭 TLS 校验。
+Flatpak 的 RSCode 宿主终端通过用户级 Zsh 包装器保持 PTY／作业控制与宿主登录环境；
+已有终端进程不会热更新，需新开终端或完整退出 RSCode 后重开。
 
 保留工作区信任、关闭遥测，不新增自动上传源代码的 AI 插件。模板生成器可能在
 用户主动调用时向服务提交项目选项，不自动提交真实项目、身份或私有源码。
@@ -172,13 +218,13 @@ Flatpak 的原生 Zsh 终端也使用包内 `/app/bin/host-spawn`，保持 PTY�
 
 Magpie 的 Linux 图形版在 musl PC 上使用 Portage 原生源码包
 `app-misc/magpie`。使用时保持 Magpie 在运行，网关仅监听
-`127.0.0.1:3425`。Magpie 的出站代理在 Settings 中选自动，配置见下文；VSCodium 按
-现有 `proxy` → `codium` 流程启动。启动器将回环地址补入
-`NO_PROXY`／`no_proxy`，同时保留原有排除项，让编辑器直连本机网关。
+`127.0.0.1:3425`。Magpie 的出站代理在 Settings 中选自动，配置见下文；RSCode 按
+现有 `proxy` → `rscode` 流程启动。Flatpak 会继承调用环境的代理变量，并保持
+`127.0.0.1` 在 `NO_PROXY` 中，让编辑器直连本机网关。
 
 ### 使用官方配置与原装后端
 
-CLI 与 VSCodium Codex 共用 `~/.codex`，包括配置、登录、会话、插件和 skills。
+CLI 与 RSCode Codex 共用 `~/.codex`，包括配置、登录、会话、插件和 skills。
 Magpie 按官方方式修改这份 `config.toml`；因此在 Magpie 中改变 Codex 的模型，
 也会改变 CLI 的默认模型，不再维持一份仅供编辑器使用的独立路由配置。
 
@@ -198,22 +244,23 @@ ChatGPT 登录下，Magpie 使用 `openai_base_url` 接入，Codex 自身模型�
 ### 日常启动
 
 先打开 FlClash 和 Magpie。在 Magpie 的 Providers 添加供应商，随后从
-**Agents → Codex** 选择模型。日常从终端启动同一个 VSCodium：
+**Agents → Codex** 选择模型。日常从终端启动 RSCode：
 
 ```sh
 proxy
-codium
+rscode
 ```
 
-`codium` 调用 [Linux 启动器](../gentoo_setting/pc/scripts/launch-codium.py)，只处理
-Flatpak、共享目录与 shell 代理，不选择模型。不需要专用菜单项。
+`rscode` 由 [用户级启动器](../private_dot_local/bin/executable_rscode) 调用 Flatpak，
+不选择模型，也不需要专用菜单项。Flatpak 会继承代理环境；VSCodium 的方案已不再
+作为当前流程。
 更改模型接入配置后，先结束当前任务，再执行 **Developer: Reload Window**；
 启动环境改变时需要正常退出全部编辑器窗口后重开。正在生成的请求不在中途切换。
 
 ### 重建本机配置
 
 以下适用于 Gentoo musl PC。原生 Magpie 的 **Codex** 行对应 OpenAI 扩展，
-直接读取共享的 `~/.codex`；VSCodium 的 Flatpak 启动器也显式使用该目录：
+直接读取共享的 `~/.codex`；RSCode 的 Flatpak 环境也使用该目录：
 
 ```sh
 install -d -m 0700 "$HOME/.codex"
@@ -222,12 +269,12 @@ MAGPIE_ADDR=127.0.0.1:3425 magpie
 ```
 
 待活动请求结束后正常重启 Magpie，再从 **Agents → Codex** 选择模型。
-不另行安装路由器或复制登录文件。需要更新用户级代理启动器时，从 dotfiles 根目录
+不另行安装路由器或复制登录文件。需要更新用户级命令时，从 dotfiles 根目录
 以桌面用户执行：
 
 ```sh
 install -d -m 0755 "$HOME/.local/bin"
-install -m 0755 gentoo_setting/pc/scripts/launch-codium.py "$HOME/.local/bin/codium"
+install -m 0755 private_dot_local/bin/executable_rscode "$HOME/.local/bin/rscode"
 install -m 0755 private_dot_local/bin/executable_codex "$HOME/.local/bin/codex"
 ```
 
@@ -266,12 +313,13 @@ emerge --update app-misc/magpie
 Linux 的 `private_dot_local/bin/executable_codex` 对应 Windows 的
 `windows_setting/private_dot_local/bin/executable_codex.cmd`，部署到
 `~/.local/bin/codex`。它按修改时间选择
-`~/.vscode-oss/extensions/openai.chatgpt-*/bin/linux-x86_64/codex`
-（保留 `linux-aarch64` 分支，并回退到 `~/.vscode/extensions`），不固定扩展版本。
-原生 Magpie `ls` 已识别 Codex 和 VSCodium；使用共享 `~/.codex`，
+`~/.rscode/extensions/openai.chatgpt-*/bin/linux-x86_64/codex`
+（保留 `linux-aarch64` 分支，并保留 `~/.vscode-oss/extensions` 与
+`~/.vscode/extensions` 作为手工回退路径），不固定扩展版本。
+原生 Magpie 已识别宿主 Codex 扩展路径；使用共享 `~/.codex`，
 保留扩展自带后端。
 
-### context-mode、pnpm 与 VSCodium Node
+### context-mode、pnpm 与 RSCode
 
 Magpie 的 Codex context-mode 开关首次启用时会调用 Codex 自己的
 `codex plugin marketplace add mksglu/context-mode` 与
@@ -279,10 +327,9 @@ Magpie 的 Codex context-mode 开关首次启用时会调用 Codex 自己的
 中的 `[plugins."context-mode@context-mode"]` 判断启用状态。原生 Magpie 使用
 宿主 Git、Node 和 RTK。原生 RTK 的统计目录为 `~/.local/share/rtk`，
 共享 Codex 的 `writable_roots` 与 Magpie 的所有权记录均已迁移至此目录。
-VSCodium 启动器 `gentoo_setting/pc/scripts/launch-codium.py` 在目标路径缺失时，
-为其 Flatpak 数据目录下的 `cargo/bin/rtk` 和 `rtk` 分别建立到
-`~/.local/bin/rtk` 与 `~/.local/share/rtk` 的符号链接。宿主和编辑器使用同一份
-RTK 二进制及统计数据，已有文件或链接会保留。
+RSCode 复用宿主工具链和共享 `~/.codex`，不再依赖 VSCodium 的 Flatpak 启动器。
+历史回退启动器 `gentoo_setting/pc/scripts/launch-codium.py` 只在手动重装
+VSCodium 后使用；正常 Gentoo 部署不会安装它。
 
 用户级 CLI 统一使用 pnpm 安装和更新。`dot_config/pnpm/config.yaml.tmpl`
 将 `globalBinDir` 指向 `~/.local/bin`；`dot_zshrc`、`dot_bashrc` 已在目录存在时
@@ -321,13 +368,12 @@ Bun 本体、`.bun/bin` PATH、`~/.bun`、`~/.bunfig.toml` 与 Bun 编辑器扩�
 npm 包管理器设置已应用，旧独立 Bun 与其全局目录、PATH、配置和缓存已清理。
 Windows 具体恢复命令见 [Windows 配置说明](../windows_setting/README.md#magpie-and-context-mode)。
 
-VSCodium 的 Flatpak 启动包装器会把 `$XDG_DATA_HOME/node/bin` 加入 PATH。
-context-mode 的 MCP 与四个 hooks（SessionStart、UserPromptSubmit、PreToolUse、
-PostToolUse）直接调用 `node`，因此
+旧 VSCodium 回退环境曾把 `$XDG_DATA_HOME/node/bin` 加入 PATH，供 context-mode
+的 MCP 与四个 hooks（SessionStart、UserPromptSubmit、PreToolUse、PostToolUse）
+直接调用 `node`。该包装器现已退役；只有手工恢复 VSCodium 回退环境时才参考
 [`gentoo_setting/pc/scripts/install-codium-node-wrapper.sh`](../gentoo_setting/pc/scripts/install-codium-node-wrapper.sh)
-在该目录放置 `node` 包装器，以 `ELECTRON_RUN_AS_NODE=1` 复用 VSCodium 自带
-Electron，不固定 VSCodium 版本、不复制 Node 运行时。本机验证 `node --version`
-为 v24.21.0，`node:sqlite` 可用。重新建立沙箱数据时从仓库根执行：
+的 Git 历史。此前验证过 `node --version` 为 v24.21.0，`node:sqlite` 可用。
+重新建立旧回退数据时曾执行：
 
 ```sh
 gentoo_setting/pc/scripts/install-codium-node-wrapper.sh
@@ -335,8 +381,8 @@ gentoo_setting/pc/scripts/install-codium-node-wrapper.sh
 
 安装前配置备份集中在 `~/.local/state/magpie-context-mode-backup/`。关闭插件
 时在 Magpie 中关闭开关，或执行 `codex plugin remove context-mode@context-mode`；
-VSCodium 改用原生安装或具备满足要求的沙箱内 Node 后，运行 Node 包装器脚本
-的 `--cleanup` 退役。
+当前 RSCode 流程不依赖该 VSCodium Node 包装器；手工恢复回退环境时仍可运行
+包装器脚本的 `--cleanup` 退役。
 
 ### Magpie 同步自动选代理
 

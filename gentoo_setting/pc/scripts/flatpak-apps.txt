@@ -3,5 +3,4 @@ cn.wps.wps_365
 com.qq.QQ
 com.tencent.WeChat
 com.tencent.wemeet
-com.vscodium.codium
 org.localsend.localsend_app

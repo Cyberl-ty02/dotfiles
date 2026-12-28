@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 
-exec /usr/bin/flatpak run io.github.rokartur.rscode "$@"
+exec /usr/bin/flatpak run --user io.github.rokartur.rscode "$@"

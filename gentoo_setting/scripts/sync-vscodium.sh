@@ -1,4 +1,5 @@
 #!/bin/sh
+# Fallback only after manually reinstalling VSCodium on Gentoo.
 # Preview by default; only explicit --apply changes extensions.
 set -eu
 export LC_ALL=C
@@ -9,7 +10,10 @@ case "${1:-}" in
   -h|--help) echo "Usage: sync-vscodium.sh [--apply]"; exit 0 ;;
   *) echo "Usage: sync-vscodium.sh [--apply]" >&2; exit 2 ;;
 esac
-command -v codium >/dev/null 2>&1 || { echo "VSCodium is not installed" >&2; exit 1; }
+command -v codium >/dev/null 2>&1 || {
+  echo "VSCodium is retired on Gentoo and is not installed; reinstall it manually before using this fallback." >&2
+  exit 1
+}
 repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM

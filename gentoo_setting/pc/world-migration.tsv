@@ -8,7 +8,7 @@ app-antivirus/clamav	原生已装	app-antivirus/clamav-1.5.3	正式病毒库已�
 app-antivirus/clamtk	原生已装	app-antivirus/clamtk-6.18-r2	安装已核对；运行及旧数据按迁移验收范围检查
 app-editors/emacs	原生替代已安装	app-editors/neomacs-9999	Neomacs 与完整 Doom 框架；共享 Windows 模块配置，普通用户 GUI／TTY 开始页及 root 独立 TTY、SPC／Evil 与核心插件通过；旧缓存不加载，完整可选语言模块另验
 app-editors/nano	原生已装	app-editors/nano-9.2	安装已核对；运行及旧数据按迁移验收范围检查
-app-editors/vscodium	Flatpak已装		Codium 开发与 Java Hello World 人工通过；Oracle Java／Maven／Gradle／Spring 模板组合已整理，原生 Maven 与 SDK 桥接的项目生成／JUnit 通过；多端清单与同步入口已更新
+app-editors/vscodium	已退役		Flatpak VSCodium 与 Gentoo 启动器已退役；当前使用用户级 Flatpak RSCode，扩展清单与回退说明保留，历史配置可从 Git 恢复
 app-eselect/eselect-repository	原生已装	app-eselect/eselect-repository-15	安装已核对；运行及旧数据按迁移验收范围检查
 app-i18n/fcitx-configtool:5	原生已装	app-i18n/fcitx-configtool-5.1.14	安装已核对；运行及旧数据按迁移验收范围检查
 app-i18n/fcitx-gtk:5	原生已装	app-i18n/fcitx-gtk-5.1.7	安装已核对；运行及旧数据按迁移验收范围检查

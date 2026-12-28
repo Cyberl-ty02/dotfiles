@@ -19,18 +19,25 @@ def main():
     parser.add_argument('--check', action='store_true', help='Only report the selected installed binary')
     args, extra = parser.parse_known_args()
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)
-    extension_dir = home / '.vscode-oss/extensions'
-    index = extension_dir / 'extensions.json'
     candidates = []
-    if index.is_file():
-        for entry in json.loads(index.read_text()):
-            if entry.get('identifier', {}).get('id', '').lower() != 'openai.chatgpt': continue
-            relative = entry.get('relativeLocation')
-            if relative and Path(relative).name == relative:
-                candidates.append(extension_dir / relative)
-    if not candidates:
-        candidates = sorted(extension_dir.glob('openai.chatgpt-*-linux-x64'),
-                            key=lambda p: p.stat().st_mtime_ns, reverse=True)
+    for extension_dir in (
+        home / '.rscode/extensions',
+        home / '.vscode/extensions',
+    ):
+        index = extension_dir / 'extensions.json'
+        current = []
+        if index.is_file():
+            for entry in json.loads(index.read_text()):
+                if entry.get('identifier', {}).get('id', '').lower() != 'openai.chatgpt': continue
+                relative = entry.get('relativeLocation')
+                if relative and Path(relative).name == relative:
+                    current.append(extension_dir / relative)
+        if not current:
+            current = sorted(extension_dir.glob('openai.chatgpt-*-linux-x64'),
+                             key=lambda p: p.stat().st_mtime_ns, reverse=True)
+        if current:
+            candidates = current
+            break
     binary = next((p / 'bin/linux-x86_64/codex' for p in candidates
                    if os.access(p / 'bin/linux-x86_64/codex', os.X_OK)), None)
     if binary is None:

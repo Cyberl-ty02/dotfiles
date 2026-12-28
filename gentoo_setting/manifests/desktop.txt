@@ -1,4 +1,3 @@
-app-editors/vscodium
 app-i18n/fcitx-configtool:5
 app-i18n/fcitx-gtk:5
 app-i18n/fcitx-qt:5

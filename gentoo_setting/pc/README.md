@@ -105,11 +105,13 @@ Locale、可选 xmake 入口、Flatpak、签名与最后的软件预演按博客
 Flatpak 主包以 `scripts/flatpak-apps.txt` 为唯一清单；不要把 Flatpak runtime
 误当作原生 Portage 依赖，两者管理范围不同。Flatpak 下载和系统配置可以在 chroot
 准备，桌面登录、密钥环、音视频与硬件功能必须在真实会话中验收。
-清单中的 WPS、QQ、微信、腾讯会议、VSCodium 与 LocalSend 都是 glibc 预编译应用。
-主仓 `app-editors/vscodium` 同样是预编译 glibc 包并由 musl profile 掩码，
+清单中的 WPS、QQ、微信、腾讯会议与 LocalSend 都是 glibc 预编译应用；
+RSCode 使用独立的用户级 Flatpak，不由系统主包清单安装。主仓
+`app-editors/vscodium` 同样是预编译 glibc 包并由 musl profile 掩码，
 `net-misc/localsend-bin` 也声明 glibc 依赖；因此不能在当前 musl 宿主直接无兼容层
 替换。只有像 FlClash 一样建立独立的私有 glibc 运行时并完成真实使用验收，才考虑
-原生化，在此之前保留这些 Flatpak 及其必要运行时。
+原生化，在此之前保留这些 Flatpak 及其必要运行时。VSCodium 已退役并从系统
+Flatpak 启动清单移除，旧配置与重装说明保留在 `vscodium/README.md` 和 Git 历史。
 Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md`，不提交私钥。
 
 ## 工具链与维护
@@ -448,10 +450,9 @@ CLI 已由 Bun 迁移到 pnpm，安装与 Codex 插件缓存一致的 2.2.25，�
 `org.mozilla.thunderbird_esr` 已卸载并从 `scripts/flatpak-apps.txt` 移除；
 `freedesktop-sdk-25.08` 仍被 Wemeet 使用而保留。GUI、账号登录和实际收发邮件待
 使用验收。
-当前系统级 Flatpak 剩余应用为 WPS、QQ、微信、腾讯会议、VSCodium 与 LocalSend；
-`flatpak uninstall --unused` 无候选，且 `org.freedesktop.Sdk/x86_64/26.08`（约
-1.8 GiB）目前仅由 VSCodium 使用。完成 VSCodium 的私有 glibc 运行时或原生替代
-验收前不删除该 SDK。
+系统级 Flatpak 保留 WPS、QQ、微信、腾讯会议与 LocalSend；RSCode 是用户级
+Flatpak。VSCodium 卸载后，`org.freedesktop.Sdk/x86_64/26.08` 仍由私有
+`cuda-sdk-flatpak` 工作流明确使用，不能按 `--unused` 自动清除。
 
 ### 系统信息查询工具
 
@@ -615,34 +616,43 @@ Make／Ninja、无编译阶段和二进制包；源码构建通过不代替运�
 LLVM／Clang／LLD／LLDB 23.1.6、SonicDE 6.8.2／Qt 6.12.1 与
 sudo-rs 0.2.16；LLVM 22 只作为兼容槽保留。普通软件更新及保留库重建已通过，
 Qt 6.11.3 是 2026-11-30 前期批次的历史验收基线，不再代表当前桌面版本。
-字体、Neomacs、Codex／VSCodium、独立 root Zsh 与 VSCodium 原生 Zsh 入口已验证。
+字体、Neomacs、RSCode、独立 root Zsh 与 RSCode 宿主 Zsh 入口已验证。
 `scripts/configure-root-zsh.py` 默认识别调用者；root／chroot 直接调用时显式传入
 `--user` 指定源账户，不假定新机器沿用本机用户名。
 CUDA/NVML、NVCC/CMake/CTest 和 GPU 数学回读通过，设备权限保持 root:video 0660。
 私有 SDK 内的 Python GPU 环境和专项检查入口见 `patchsets/cuda-13.4/README.md`，
 不能在 musl shell 直接激活其中的 glibc 虚拟环境。
-VSCodium 启动器同时为 Chromium 和 Node 扩展转发调用 shell 的 HTTP(S) 代理，
-按进程启用 `NODE_USE_ENV_PROXY`，不硬编码代理或关闭证书验证。已有编辑器实例
-不会因再次运行 codium 而继承新环境；需要完整退出所有窗口后从启用代理的 shell
-重新启动。Actions 提交不存在与本机 API 连接超时应分开诊断，不能为消除误报改用浮动 tag。
-2026-12-28 在普通用户级 Flatpak 试点 RSCode（保留 VSCodium 和现有回退），
-其 WebKitGTK WebView 在 `zh_CN` 下的楷体错配通过应用级 Fontconfig 修复；
-WebView 中文输入通过禁用 GPUI XIM、改走 GTK/Fcitx Portal 修复，任务栏图标
-由 `scripts/install-rscode-icon.py` 转为标准 8-bit hicolor 图标；
-语言、字体与宿主命令桥接配置及重启要求见
-[VSCodium／RSCode 说明](../../vscodium/README.md#gentoo-rscode-flatpak)。
+RSCode 使用用户级 `rscode` 启动器；Flatpak 会继承调用 shell 的 HTTP(S) 代理
+环境，本机 `NO_PROXY` 保留回环地址供 Magpie 网关直连，不硬编码代理或关闭证书
+验证。启动环境变化需要完整退出全部 RSCode 窗口后重开。Actions 提交不存在与
+本机 API 连接超时应分开诊断，不能为消除误报改用浮动 tag。
+2026-12-29 RSCode 已转为主力，VSCodium 已退役。其 WebKitGTK WebView 在 `zh_CN`
+下的楷体错配通过应用级 Fontconfig 强绑定修复，sans-serif／system-ui 使用
+HarmonyOS Sans SC，monospace 使用 IntoneMono Nerd Font Mono；WebView 中文输入通过禁用
+GPUI XIM、改走 GTK/Fcitx Portal 修复。Fcitx 已配置左右 Shift 单击临时切换英文，
+但 RSCode 1.151.0.6 的 GPUI 只转发普通按键，不会把单独的 Shift 送入 WebView，
+因此 Codex 对话框内暂用 `Ctrl+Space` 切换，Shift 在终端和其他原生应用中仍有效；
+Codex 正文字号设为 12 px、代码字号设为 11 px。RSCode 暂无资源管理器独立字号设置，
+其 GPUI 窗口缩放也尚未实现；等待上游增加独立字号或修饰键转发；
+系统通过 `media-fonts/noto -extra` 精简重复字重，同时保留 `noto-cjk`、`noto-emoji`
+以及基础 Noto Serif／Math／Sans／Mono；Emoji 优先 Noto Color Emoji，数学符号优先
+Noto Sans Math，韩文和缺字回退到 Noto Sans CJK SC。已用 Fontconfig 字符覆盖检查与
+临时 Typst PDF 编译核对中文、日文、韩文、数学、Emoji 和 Nerd Font 嵌入；
+任务栏图标由 `scripts/install-rscode-icon.py` 转为标准 8-bit hicolor 图标；
+语言、字体、终端与宿主命令桥接配置及重启要求见
+[RSCode 说明](../../vscodium/README.md#gentoo-rscode-flatpak)。
 可选的 Magpie 使用官方配置流程管理共享 `~/.codex/config.toml`，CLI 与插件共用
 模型默认值、登录及历史。插件使用扩展自带后端，不配置 `chatgpt.cliExecutable`，
 不额外注入模型目录或路由参数；配置、重载与旧目录的保留边界见
-[VSCodium 说明](../../vscodium/README.md#gentoo-codex共享配置与可选-magpie-路由)。
+[Magpie 与 Codex 说明](../../vscodium/README.md#gentoo-codex共享配置与可选-magpie-路由)。
 Magpie 的原生 musl GUI 采用 [Gentoo-Zh 源码配方](patchsets/magpie-native-0.1.7041/)；
 2026-12-21 已完成 WebKitGTK 2.54.3 与 Magpie 0.1.7041 的源码安装、
 文件校验和隔离 GUI 启动，原生网关接管 3425 并继续服务 Codex。
 RTK 使用原生用户级入口，context-mode 的 CLI 使用 pnpm 全局安装到
 `~/.local/bin`，并保留 Codex 自身的插件市场注册与缓存。Bun 已退役，相关 PATH、
-Bun 镜像配置、VSCodium 运行任务和 Portage 门槛均已移除。旧 Magpie Flatpak、应用
-数据及用户级无人引用运行时已卸载；VSCodium 与其他系统级 Flatpak 仍使用各自所需
-运行时。
+Bun 镜像配置、旧 VSCodium 运行任务和 Portage 门槛均已移除。旧 Magpie Flatpak、
+应用数据及用户级无人引用运行时已卸载；RSCode、CUDA SDK 与系统级 Flatpak
+分别保留所需运行时。
 Sonic Terminal 26.08.3 已回补上游最小化修复，新窗口的最小化／恢复与最大化状态
 保持回归通过，见 `patchsets/sonic-terminal/`。旧终端任务不自动关闭，新开独立
 窗口可使用 `konsole --separate`；已有进程仍需方便时正常退出后再开。
