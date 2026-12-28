@@ -454,6 +454,34 @@ CLI 已由 Bun 迁移到 pnpm，安装与 Codex 插件缓存一致的 2.2.25，�
 Flatpak。VSCodium 卸载后，`org.freedesktop.Sdk/x86_64/26.08` 仍由私有
 `cuda-sdk-flatpak` 工作流明确使用，不能按 `--unused` 自动清除。
 
+2026-12-29 五仓同步及补丁恢复通过，精确提交见
+`portage/repository-baseline.tsv` 的 2026-12-29 列。Gentoo-Zh 的 Neomacs live
+配方已自行启用系统 SQLite 并移除 `rusqlite` 的 bundled 特性，统一恢复入口据此
+跳过历史 `repository/0001` 与 `0002`；本项 live 配方结构变化较大，暂缓重建，留待
+单独完成源码、Doom 和运行验收。普通更新完成 19 项：`shellcheck-bin 0.12.0`、
+`libffi 3.8.3`、`uv 0.13.10`、`pnpm 12.31.0`、`ripgrep 16.0.0`、`bluez 5.88`、
+`packaging 26.4`、`charset-normalizer 3.5.3`、`cython 3.3.2`、`wcwidth 0.9.5`、
+`polkit 128-r1`、`lxml 6.2.0`、`qtbase 6.12.1-r3`、`fwupd 2.1.10`、
+`ffmpeg 8.1.4`、`quazip 1.7.2`、`krita 6.0.5.1` 重装、`libnotify 0.8.9` 与
+`gtk 4.22.5-r2`。配置保护无待合并文件，`@preserved-rebuild` 与受限 world
+预演均为零项；全量 `qcheck -P` 退出码 0，`emerge --pretend --depclean`
+为 0 项。命令版本、Python 模块导入、Krita 6.0.5.1／Qt 6.12.1、Sonic 登录、
+NetworkManager、Bluetooth 与 firewalld 服务、原生 Magpie 健康检查、
+`context-mode 2.2.25` doctor 与 RTK 1.4.0 均通过。SonicDE／XLibre 上游无新
+提交，继续保留 Ark、Filelight、Gwenview、KWalletManager、Yakuake、Discover
+及现有 KDE 兼容库；KPlotting 6.31.0、Telegram 7.4.7 与 libgcc 23.1.6 的门控
+保持不变。
+系统与用户级 Flatpak 更新查询均为空，`--unused` 无候选；RSCode 运行库及私有
+CUDA 所需的固定 SDK／GL／VAAPI 运行时保留。清理已完成用户级旧维护备份、
+旧日志、Flatpak/AppStream 与主题缓存、`/tmp` 本轮计划文件；当前 Btrfs 只有
+本轮升级前创建的 root／home 只读回退快照（268/269）和活动子卷。
+`eclean-dist --deep`、`eclean-pkg --deep` 预演分别约 105 MiB、25 MiB，但实际
+删除与 `/root/sonicde-before-20261225-011906-8505`（141 MiB）等 root 级旧备份
+因休息后无可用 Polkit 认证未执行，留待下次 root 维护；当前
+`/root/sonicde-before-20261229-020328-9728` 回退备份保留。
+本轮未修改内核、引导、图形栈、数据库、Rust、JDK 或私有 glibc 运行库，也未
+重建 Neomacs；安装和命令入口检查不代替重新登录后的桌面、音视频与硬件交互验收。
+
 ### 系统信息查询工具
 
 系统信息中心的部分页面使用可选命令；安装桌面本体不一定安装这些工具。

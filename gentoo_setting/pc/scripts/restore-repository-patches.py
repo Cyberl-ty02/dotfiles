@@ -201,6 +201,15 @@ def thunderbird_patches(base, repos_root, temporary):
     return result
 
 
+def neomacs_system_sqlite_covered(text):
+    """Return True when the live recipe already enables system SQLite itself."""
+    return (
+        'dev-db/sqlite' in text
+        and re.search(r'^[\t ]*sqlite[\t ]*$', text, re.M) is not None
+        and "'/^rusqlite = /s/\"bundled\"//'" in text
+    )
+
+
 def apply_repository_command(command):
     # Repository sources must remain readable by Portage's unprivileged user.
     # Keep the caller's private backup umask out of git apply.
@@ -278,9 +287,11 @@ def restore(ap, args, temporary):
             if not (entry[0] == 'nvidia-620.70.06' and
                     entry[1] in {f'{i:04}' for i in range(2, 8)})]
         print('NVIDIA: historical private recipes already applied; keep only current adapters.')
-    old_assets = base / 'patchsets/neomacs-aacf292/repository/0002-install-pinned-source-assets.patch'
     recipe = args.repos_root / 'gentoo-zh/app-editors/neomacs/neomacs-9999.ebuild'
     text = recipe.read_text()
+    if neomacs_system_sqlite_covered(text):
+        groups['gentoo-zh'].remove(('neomacs-aacf292', '0001'))
+        print('Neomacs: upstream enables and unbundles system SQLite; historical 0001 is not replayed.')
     # Upstream changed its runtime crate layout and removed obsolete DOCS.
     # Do not overwrite that fix with asset paths for the historical source pin.
     if 'crates/neomacs-display-runtime/assets/window-icon.svg' in text and 'BUGS CONTRIBUTE' not in text:

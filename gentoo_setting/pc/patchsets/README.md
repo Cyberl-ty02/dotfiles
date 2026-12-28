@@ -19,7 +19,7 @@
 | [ipset 导出表](ipset-7.24/) | 7.24-r1 源码 | 本地补丁；全新根沙箱编译安装及帮助命令通过 | 上游导出表不再要求不存在的符号 |
 | [nftables 头文件顺序](nftables-1.1.7/) | 1.1.7 源码，启用 xtables | 本地补丁；全新根沙箱编译安装通过 | 上游解决 libc/UAPI Ethernet 定义的包含顺序 |
 | [mold 的 musl 线程栈](mold-musl-stack/) | mold 2.42.1 配方验收基线，musl 条件分支 | 正常沙箱重建、8MiB 非可执行栈、同对象 curl ThinLTO 重链接及库初始化通过 | 上游提供等效栈保证，撤回后原重现与初始化通过 |
-| [Neomacs musl 兼容](neomacs-aacf292/) | 上游 aacf292；Gentoo live 配方 | 编译兼容、栈段测量及配方修复；完整引导、安装、SQLite、GUI 和 Rime 输入通过 | 上游覆盖对应源码与安装修复后，重新验收 |
+| [Neomacs musl 兼容](neomacs-aacf292/) | 上游 aacf292；Gentoo live 配方 | 编译兼容、栈段测量及配方修复；完整引导、安装、SQLite、GUI 和 Rime 输入通过；2026-12-29 live 配方已自行启用系统 SQLite，历史 0001/0002 自动跳过 | 上游覆盖对应源码与安装修复后，重新验收 |
 | [Dragonwell Standard 21 LTS](dragonwell-21.0.13/) | 21.0.13.0.13+9，amd64 musl；现有 Gentoo-Zh/Gentoo 仓库 | 原生安装及编译／中文检查通过；可选同版私有 glibc 构建也由该包管理，不注册第二个 VM，无原生 GCC/glibc | 上游提供等价 Standard musl 配方、Java 21 provider 与所需私有运行时后复验 |
 | [Firefox ESR 153.7](firefox-153.7/) | Gentoo 固定基线，官方配方与语言包回补 | 精确应用／撤回与新版无 GCC 依赖预演通过；musl Rust 宿主脚本加载修复后正常沙箱安装及离线中文渲染通过 | 基线含对应安全版本且 Rust／LLVM helper 已统一后复验 |
 | [Thunderbird ESR 153.9](thunderbird-153.9/) | 现有 Gentoo ESR 配方；musl 条件分支 | 严格预检／幂等测试、正常沙箱完整源码构建、语言包及原生入口检查通过；GUI／账号待验收 | 上游提供等效动态 musl 构建脚本或配方自带 wrapper 并完成重建复验 |

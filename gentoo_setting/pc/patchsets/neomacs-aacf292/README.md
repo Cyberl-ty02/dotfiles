@@ -86,3 +86,9 @@ Symbola 提示。没有关闭检查、安装 GCC 或运行原生编译来消除�
 和环境快照仍各自独立。两账户 doctor 通过，保留可选 Symbola 提示；普通用户
 独立 TTY 的 Evil／Corfu／Vertico／Magit／Org 加载及新 `+dashboard/open` 欢迎页
 模式、非空内容检查通过。未把 root 的 doctor 结果宣称为完整交互或 GUI 验收。
+
+2026-12-29 同步复核：Gentoo-Zh 的 `neomacs-9999.ebuild` 已自行在
+`src_configure` 中无条件启用 `sqlite`，依赖系统 `dev-db/sqlite`，并在
+`src_prepare` 精确移除 `rusqlite` 的 `"bundled"`；同时已改用新运行时图标和
+文档布局。统一恢复入口据此跳过历史 `repository/0001` 与 `0002`，其余新配方
+变化仍需在重建 live 包和真实运行验收后再决定是否退役本补丁组。
