@@ -1,0 +1,6 @@
+#!/bin/sh
+# 在 RSCode Flatpak 中调用宿主 Maven；在宿主终端中保持原生调用。
+if [ -x /usr/bin/flatpak-spawn ] && [ -n "${FLATPAK_ID:-}" ]; then
+    exec /usr/bin/flatpak-spawn --host /usr/bin/mvn "$@"
+fi
+exec /usr/bin/mvn "$@"

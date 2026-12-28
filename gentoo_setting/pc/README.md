@@ -625,6 +625,10 @@ VSCodium 启动器同时为 Chromium 和 Node 扩展转发调用 shell 的 HTTP(
 按进程启用 `NODE_USE_ENV_PROXY`，不硬编码代理或关闭证书验证。已有编辑器实例
 不会因再次运行 codium 而继承新环境；需要完整退出所有窗口后从启用代理的 shell
 重新启动。Actions 提交不存在与本机 API 连接超时应分开诊断，不能为消除误报改用浮动 tag。
+2026-12-28 在普通用户级 Flatpak 试点 RSCode（保留 VSCodium 和现有回退），
+其 WebKitGTK WebView 在 `zh_CN` 下的楷体错配通过应用级 Fontconfig 修复；
+语言、字体与宿主命令桥接配置及重启要求见
+[VSCodium／RSCode 说明](../../vscodium/README.md#gentoo-rscode-flatpak)。
 可选的 Magpie 使用官方配置流程管理共享 `~/.codex/config.toml`，CLI 与插件共用
 模型默认值、登录及历史。插件使用扩展自带后端，不配置 `chatgpt.cliExecutable`，
 不额外注入模型目录或路由参数；配置、重载与旧目录的保留边界见

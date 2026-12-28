@@ -2,6 +2,7 @@
 
 插件与可迁移设置由 Git 管理；账号令牌、钱包、运行状态、工作区历史、machine ID、
 本机 JDK 路径不进入仓库。共用设置在 `../dot_config/private_VSCodium/User/settings.json`，
+Gentoo Linux RSCode 设置在 `../dot_rscode/User/settings.json`，
 Windows VSCodium 紧急回退设置在 `../windows_setting/AppData/Roaming/VSCodium/User/settings.json`，
 Windows RSCode 主设置在 `../windows_setting/private_dot_rscode/User/settings.json`。
 
@@ -103,6 +104,20 @@ Windows 已在 VSCodium 1.143.17232 上执行安装同步并通过清单复核�
 chezmoi 差异为空；Oracle Java 27.0.1 已安装，`JAVA_HOME` 对应的 Dragonwell
 Standard 21 已核验。此项仅确认安装与配置，重载后的 Java 编译、调试、测试及
 其他语言 GUI 功能仍需分别验收。
+
+## Gentoo RSCode Flatpak
+
+Gentoo 实机使用官方用户级 Flatpak `io.github.rokartur.rscode` 试用 RSCode，
+保留 Flatpak VSCodium 作为回退。RSCode 使用 WebKitGTK；在 `zh_CN` 环境下，
+WebView 的 `sans-serif` 曾回退到文鼎楷体，导致 Project Manager 欢迎页等
+WebView 页面出现楷体与标题重叠。chezmoi 会把
+`../dot_var/app/io.github.rokartur.rscode/config/fontconfig/conf.d/60-cjk-readable.conf`
+部署到该 Flatpak 的用户配置目录，明确选择 HarmonyOS Sans SC 与 Noto Sans CJK SC。
+`../dot_rscode/argv.json` 将界面固定为 `zh-cn`，`../dot_rscode/User/settings.json`
+保存 Linux 设置，Maven 通过 `../private_dot_local/bin/executable_rscode-host-mvn` 调用
+宿主 `/usr/bin/mvn`。修改字体或语言配置后需完整退出 RSCode 再打开；
+已有 WebView 和运行中的进程不会热更新配置。
+Flatpak 的宿主机命令通过已有的 host-spawn 入口执行，不为此扩大沙箱权限。
 
 ## Java21 与 Flatpak 边界
 
