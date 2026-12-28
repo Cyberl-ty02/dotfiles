@@ -1,0 +1,5 @@
+.rscode-phase*/
+.rscode-phase*.zip
+.rscode-phase*.zip.sha256
+RSCode-Phase*-Report-*.zip
+RSCode-Phase*-Report-*.zip.sha256

@@ -2,6 +2,7 @@
 README.md
 bootstrap.ps1
 install_doom.ps1
+install_rscode.ps1
 integrations/
 packages/
 powershell/

@@ -1,8 +1,9 @@
-# VSCodium 多端同步
+# VSCodium／RSCode 扩展同步
 
 插件与可迁移设置由 Git 管理；账号令牌、钱包、运行状态、工作区历史、machine ID、
 本机 JDK 路径不进入仓库。共用设置在 `../dot_config/private_VSCodium/User/settings.json`，
-Windows 设置在 `../windows_setting/AppData/Roaming/VSCodium/User/settings.json`。
+Windows VSCodium 紧急回退设置在 `../windows_setting/AppData/Roaming/VSCodium/User/settings.json`，
+Windows RSCode 主设置在 `../windows_setting/private_dot_rscode/User/settings.json`。
 
 ## 唯一插件清单
 
@@ -66,11 +67,15 @@ gentoo_setting/scripts/sync-vscodium.sh
 gentoo_setting/scripts/sync-vscodium.sh --apply
 ```
 
-Windows 在更新本仓库后，用 PowerShell 执行；不需要运行完整系统 bootstrap：
+Windows 在更新本仓库后，用 PowerShell 执行；不需要运行完整系统 bootstrap。
+Windows 主编辑器使用 `-Editor RSCode`；默认目标保留为 VSCodium 紧急回退入口，
+仅在重新安装 VSCodium 时使用：
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\vscodium\sync-extensions.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\vscodium\sync-extensions.ps1 -Apply
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\vscodium\sync-extensions.ps1 -Editor RSCode
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\vscodium\sync-extensions.ps1 -Editor RSCode -Apply
 ```
 
 上述命令仅为该进程允许执行仓库脚本，适用于未签名脚本被 RemoteSigned 拦截的情况，
@@ -82,10 +87,17 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\vscodium\sync-extensio
 自动带回其他成员／依赖，最后核验清单完整且排除项未回流。新增组件前仍需检查
 硬依赖与运行时，不能靠强制卸载压过依赖错误。默认预览不修改编辑器。
 
-Windows 的 `bootstrap.ps1 -InstallEditorExtensions` 调用同一入口，`-DryRun`
-在该扩展步骤只预览。用户已于2026-11-23人工确认 Windows 配置同步完成；以后新机
+Windows 的 `bootstrap.ps1 -InstallEditorExtensions` 调用 RSCode 入口，
+`-DryRun` 在该扩展步骤只预览。带 `-LegacyVSCodium` 时才调用 VSCodium 回退入口。
+Windows VSCodium 已于 Phase V 退役，仅保留紧急重装配置；以后新机
 仍需在 Windows 执行和验收，Linux 不离线改写 Windows 系统盘。共享清单不包含
 账号、授权或插件内部状态，不据此声称每个扩展的全部功能均已测试。
+
+RSCode 模式将已确认不兼容的 Naily ETS、Remote WSL、Remote SSH 和旧版官方 PR
+扩展列为 RSCode 专属排除项；`GitHub Pull Requests` 使用轻量
+`nickcernis.github-cli-ui@0.4.0`，保留 `github.vscode-github-actions`。
+该选择来自 Phase III 安全审查，默认不会自动安装候选中的 GitLens、Git Graph
+或其他 GitHub 认证依赖扩展。
 
 Windows 已在 VSCodium 1.143.17232 上执行安装同步并通过清单复核，用户设置的
 chezmoi 差异为空；Oracle Java 27.0.1 已安装，`JAVA_HOME` 对应的 Dragonwell

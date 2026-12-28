@@ -5,6 +5,7 @@ param(
     [switch]$InstallOptionalPackages,
     [switch]$InstallWindowsApps,
     [switch]$InstallEditorExtensions,
+    [switch]$LegacyVSCodium,
     [string]$GitName,
     [string]$GitEmail
 )
@@ -83,11 +84,22 @@ if ($InstallWindowsApps) {
             "--accept-package-agreements", "--accept-source-agreements"
         )
     }
+    if ($LegacyVSCodium) {
+        foreach ($package in Get-ManifestItems -Path (Join-Path $source "packages\winget-vscodium-fallback.txt")) {
+            Invoke-NativeCommand -FilePath $winget.Source -ArgumentList @(
+                "install", "--id", $package, "--exact", "--silent",
+                "--accept-package-agreements", "--accept-source-agreements"
+            )
+        }
+    } else {
+        & (Join-Path $source "install_rscode.ps1") -Install
+    }
 }
 
 if ($InstallEditorExtensions) {
     # Extension-only synchronization also has its own preview-first entry point.
-    & (Join-Path $repositoryRoot "vscodium\sync-extensions.ps1") -Apply:(-not $DryRun)
+    $editor = if ($LegacyVSCodium) { "VSCodium" } else { "RSCode" }
+    & (Join-Path $repositoryRoot "vscodium\sync-extensions.ps1") -Editor $editor -Apply:(-not $DryRun)
 }
 
 if (-not $GitName) { $GitName = Get-GitValue -Key "user.name" }

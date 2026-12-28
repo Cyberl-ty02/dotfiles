@@ -9,8 +9,8 @@ The managed settings cover:
 
 - Git identity through machine-local chezmoi data, plus portable Git defaults;
 - WSL networking, Git Bash, Windows PowerShell 5.1, Windows Terminal, and Yazi;
-- the shared cross-platform Doom-on-Neomacs configuration and VSCodium
-  preferences;
+- the shared cross-platform Doom-on-Neomacs configuration, Windows RSCode
+  preferences, and the archived VSCodium fallback profile;
 - domestic registries for Cargo, npm, pip, Pixi, and uv.
 
 Chezmoi copies ordinary configuration into the user profile. The generated
@@ -49,12 +49,17 @@ Optional installation is explicit and split by purpose:
 # Extra tools useful only for some machines
 .\windows_setting\bootstrap.ps1 -InstallOptionalPackages
 
-# Git, Node.js/npm, VSCodium, and Windows Terminal through winget
+# Git, Node.js/npm, Windows Terminal, and RSCode
 .\windows_setting\bootstrap.ps1 -InstallWindowsApps
 
-# Curated common and Windows-specific VSCodium extensions
+# Curated Windows RSCode extensions
 .\windows_setting\bootstrap.ps1 -InstallEditorExtensions
 ```
+
+Pass `-LegacyVSCodium` with `-InstallWindowsApps` or
+`-InstallEditorExtensions` to restore the previous Windows VSCodium setup.
+Windows VSCodium is retired; `-LegacyVSCodium` is the explicit emergency
+reinstall path, and the ordinary bootstrap does not reinstall it.
 
 The package lists and shared `../vscodium/` extension manifests are
 intentionally conservative. Large local models, hardware utilities, game
@@ -181,6 +186,55 @@ git pull --ff-only
 chezmoi apply
 .\windows_setting\install_doom.ps1
 ```
+
+## RSCode on Windows
+
+Windows uses RSCode as the primary editor. VSCodium is retired on Windows and
+retained only as an explicit emergency-reinstall fallback. The tracked
+`private_dot_rscode/User/settings.json` is applied to
+`%USERPROFILE%\.rscode\User\settings.json`; it keeps telemetry disabled and
+does not contain machine-specific interpreter, history, or account paths. The
+Windows VSCodium settings remain available only for that fallback profile.
+
+The installer helper pins the official GitHub release and verifies both its
+SHA-256 and Authenticode signature before invoking the system installer. Run
+the install step from an elevated terminal; on an existing installation it
+skips the download:
+
+```powershell
+.\windows_setting\install_rscode.ps1 -Install
+```
+
+Extension synchronization is preview-first and uses the shared RSCode/VSCodium
+manifests through the `sync-extensions.ps1 -Editor RSCode` entry point. It
+keeps the approved `nickcernis.github-cli-ui@0.4.0` PR client pinned, preserves
+GitHub Actions and the other verified core extensions, and excludes the
+Codium-only Naily ETS, Remote WSL, incompatible Remote SSH, and legacy
+pull-request packages:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\vscodium\sync-extensions.ps1 -Editor RSCode
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\vscodium\sync-extensions.ps1 -Editor RSCode -Apply
+```
+
+`install_rscode.ps1` also accepts `-SyncExtensions` (and `-DryRun` for its
+preview). The Codex shim searches RSCode's extension directory first, then the
+VSCodium and VS Code directories, so Magpie keeps finding the native Codex CLI
+without depending on a specific extension version.
+
+GitHub CLI is installed by Scoop and is normally resolved through the user
+`PATH` entries `%USERPROFILE%\.local\bin` and `%USERPROFILE%\scoop\shims`.
+RSCode launched from Explorer inherits that user PATH rather than the PowerShell
+profile PATH. The temporary `WindowsApps` gh bridge remains in place until a
+fresh Explorer-launched RSCode session is confirmed to resolve `gh` from the
+managed `.local\bin`/Scoop paths; do not remove it merely because the command
+works in an already-open terminal.
+
+For recovery, close RSCode before restoring the saved user data or extension
+manifest. The local Phase III backup and the Phase IV pre-migration export stay
+outside Git under the audit workspace; never copy credentials, Secret Storage,
+history databases, or raw logs into the repository. Reapply the tracked
+settings with `chezmoi apply` and run the extension sync after restoring.
 
 Chezmoi's generated config records `windows_setting` as its source directory,
 so the short `chezmoi apply` command works from any directory. Use
