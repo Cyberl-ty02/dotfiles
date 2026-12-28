@@ -225,16 +225,26 @@ without depending on a specific extension version.
 GitHub CLI is installed by Scoop and is normally resolved through the user
 `PATH` entries `%USERPROFILE%\.local\bin` and `%USERPROFILE%\scoop\shims`.
 RSCode launched from Explorer inherits that user PATH rather than the PowerShell
-profile PATH. The temporary `WindowsApps` gh bridge remains in place until a
-fresh Explorer-launched RSCode session is confirmed to resolve `gh` from the
-managed `.local\bin`/Scoop paths; do not remove it merely because the command
-works in an already-open terminal.
+profile PATH.
+
+Historical compatibility note (retired 2026-12-28): during the VSCodium-to-RSCode
+migration, the Scoop `gh.exe` and `gh.shim` pair was temporarily copied into
+`%LOCALAPPDATA%\Microsoft\WindowsApps` because an Explorer-launched RSCode
+window initially did not resolve the Scoop shims. After confirming in a fresh
+Explorer context that `Get-Command gh` resolves to
+`%USERPROFILE%\scoop\shims\gh.exe` with both bridge files absent, and verifying
+`gh --version`, `gh auth status`, read-only `gh pr list`, and RSCode's
+`gh pr list` command, the WindowsApps copies were retired. The private rollback
+archive is `%USERPROFILE%\.rscode-gh-bridge-fallback-20261228` (outside Git,
+with `SHA256SUMS.txt`, `restore.ps1`, and `README.txt`). Bootstrap does not
+recreate the bridge; only run `restore.ps1` manually if `gh` becomes unavailable
+in RSCode. Do not delete the WindowsApps directory, modify other app execution
+aliases, or uninstall GitHub CLI.
 
 For recovery, close RSCode before restoring the saved user data or extension
-manifest. The local Phase III backup and the Phase IV pre-migration export stay
-outside Git under the audit workspace; never copy credentials, Secret Storage,
-history databases, or raw logs into the repository. Reapply the tracked
-settings with `chezmoi apply` and run the extension sync after restoring.
+manifest. Keep local rollback archives outside Git; never copy credentials,
+Secret Storage, history databases, or raw logs into the repository. Reapply the
+tracked settings with `chezmoi apply` and run the extension sync after restoring.
 
 Chezmoi's generated config records `windows_setting` as its source directory,
 so the short `chezmoi apply` command works from any directory. Use
