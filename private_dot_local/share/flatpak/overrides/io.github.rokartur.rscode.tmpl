@@ -1,2 +1,7 @@
 [Environment]
 SHELL={{ .chezmoi.homeDir }}/.local/share/rscode-host/bin/zsh
+# RSCode 1.151.0.6 在 WebView 接管键盘时会 blur GPUI，XIM 提交会被丢弃。
+# 禁用 GPUI 的 XIM，改由 WebKitGTK 的 GTK Fcitx Portal 接收组合输入。
+# 上游补齐 WebView IME 桥接后移除 XMODIFIERS；GTK_IM_MODULE 可保留。
+XMODIFIERS=@im=none
+GTK_IM_MODULE=fcitx

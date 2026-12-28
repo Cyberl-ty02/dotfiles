@@ -127,6 +127,18 @@ Flatpak 的宿主机命令通过已有的 host-spawn 入口执行，不为此扩
 环境；不增加沙箱权限。工作区信任保持启用；Restricted Mode 会忽略终端
 profile，需在提示条点击 **Manage** 信任工作区后重载 RSCode。
 
+RSCode 1.151.0.6 在 WebView（例如 Codex 对话框）接管键盘时会主动 blur GPUI，
+但 WebView 尚未桥接 GPUI 的输入法提交，导致 Fcitx 的 XIM 提交丢失。当前通过
+Flatpak 用户覆盖设置 `XMODIFIERS=@im=none` 和 `GTK_IM_MODULE=fcitx`，让
+WebKitGTK 改用 GTK/Fcitx Portal；隔离测试已确认 WebView 输入框能收到中文。
+该折中使 GPUI 原生搜索框不再走 XIM，可在需要时粘贴中文。上游补齐 WebView
+IME 桥接后移除 `XMODIFIERS=@im=none`。配置变更后必须完整退出并重新打开 RSCode。
+
+Flatpak 自带的 16-bit PNG 在部分 Qt/KDE 图标查找路径下显示为空白。安装或更新
+RSCode 后由普通用户运行
+`python3 gentoo_setting/pc/scripts/install-rscode-icon.py`，脚本会从 Flatpak
+导出图标生成标准 8-bit RGBA 的用户 hicolor 图标并刷新缓存。
+
 ## Java21 与 Flatpak 边界
 
 Windows 可安装 Scoop 的 `dragonwell21-jdk` 与 `maven`，然后核验 `java -version`

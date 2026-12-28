@@ -627,6 +627,8 @@ VSCodium 启动器同时为 Chromium 和 Node 扩展转发调用 shell 的 HTTP(
 重新启动。Actions 提交不存在与本机 API 连接超时应分开诊断，不能为消除误报改用浮动 tag。
 2026-12-28 在普通用户级 Flatpak 试点 RSCode（保留 VSCodium 和现有回退），
 其 WebKitGTK WebView 在 `zh_CN` 下的楷体错配通过应用级 Fontconfig 修复；
+WebView 中文输入通过禁用 GPUI XIM、改走 GTK/Fcitx Portal 修复，任务栏图标
+由 `scripts/install-rscode-icon.py` 转为标准 8-bit hicolor 图标；
 语言、字体与宿主命令桥接配置及重启要求见
 [VSCodium／RSCode 说明](../../vscodium/README.md#gentoo-rscode-flatpak)。
 可选的 Magpie 使用官方配置流程管理共享 `~/.codex/config.toml`，CLI 与插件共用

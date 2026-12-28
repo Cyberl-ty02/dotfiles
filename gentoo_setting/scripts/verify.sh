@@ -36,7 +36,11 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1])
-for name in ("launch-codium.py", "restore-repository-patches.py"):
+for name in (
+    "install-rscode-icon.py",
+    "launch-codium.py",
+    "restore-repository-patches.py",
+):
     path = root / name
     ast.parse(path.read_text(), filename=str(path))
 PY
