@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+# RSCode runs in a Flatpak sandbox without the host's musl shell.  Expose a
+# zsh-named entry point so shell detection and explicit terminal profiles both
+# reach the real host login environment through flatpak-spawn.
+if [ -n "${FLATPAK_ID:-}" ] && [ -x /usr/bin/flatpak-spawn ]; then
+    exec /usr/bin/flatpak-spawn --host /usr/bin/zsh "$@"
+fi
+exec /usr/bin/zsh "$@"

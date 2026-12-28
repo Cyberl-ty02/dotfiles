@@ -118,6 +118,14 @@ WebView 页面出现楷体与标题重叠。chezmoi 会把
 宿主 `/usr/bin/mvn`。修改字体或语言配置后需完整退出 RSCode 再打开；
 已有 WebView 和运行中的进程不会热更新配置。
 Flatpak 的宿主机命令通过已有的 host-spawn 入口执行，不为此扩大沙箱权限。
+`../private_dot_local/bin/executable_rscode` 提供用户级 `rscode` 命令；
+`../private_dot_local/share/rscode-host/bin/executable_zsh` 与
+`../private_dot_local/share/rscode-host/bin/executable_bash` 只通过
+`flatpak-spawn --host` 调用对应宿主登录 Shell。chezmoi 会生成 Flatpak 用户
+覆盖 `~/.local/share/flatpak/overrides/io.github.rokartur.rscode`，把
+`SHELL` 指向 `zsh` 包装器，使扩展的 Shell 检测和终端 profile 都能使用宿主
+环境；不增加沙箱权限。工作区信任保持启用；Restricted Mode 会忽略终端
+profile，需在提示条点击 **Manage** 信任工作区后重载 RSCode。
 
 ## Java21 与 Flatpak 边界
 

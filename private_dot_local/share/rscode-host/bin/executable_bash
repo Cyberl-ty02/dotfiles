@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+if [ -n "${FLATPAK_ID:-}" ] && [ -x /usr/bin/flatpak-spawn ]; then
+    exec /usr/bin/flatpak-spawn --host /usr/bin/bash "$@"
+fi
+exec /usr/bin/bash "$@"

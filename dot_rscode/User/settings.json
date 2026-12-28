@@ -162,6 +162,16 @@
     "terminal.integrated.defaultProfile.linux": "zsh",
     "terminal.integrated.fontFamily": "'IntoneMono Nerd Font Mono', 'HarmonyOS Sans SC', 'Noto Sans CJK SC', monospace",
     "terminal.integrated.profiles.linux": {
+        "bash": {
+            "args": [
+                "--host",
+                "/usr/bin/bash",
+                "-l"
+            ],
+            "icon": "terminal",
+            "overrideName": true,
+            "path": "/usr/bin/flatpak-spawn"
+        },
         "zsh": {
             "args": [
                 "--host",

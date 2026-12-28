@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+
+exec /usr/bin/flatpak run io.github.rokartur.rscode "$@"
