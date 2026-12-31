@@ -102,6 +102,29 @@ if grep -Fq '.vscode-oss' \
   exit 1
 fi
 
+echo "Checking scoped MITNC consistency"
+python3 - "$repo_root" <<'PY'
+from pathlib import Path
+import hashlib
+import sys
+
+root = Path(sys.argv[1])
+canonical = root / "LICENSES/MITNC-1.0.txt"
+retired = root / "LICENSES/MITNC-1.1.txt"
+if retired.exists():
+    raise SystemExit("retired LICENSES/MITNC-1.1.txt must not remain in the current tree")
+if not canonical.is_file():
+    raise SystemExit("LICENSES/MITNC-1.0.txt is missing")
+if hashlib.sha256(canonical.read_bytes()).hexdigest() != "128a3c3c1b5bc41661ed77a7ca5682f06fc4ca8353dc51c9fa327c2ea28c9259":
+    raise SystemExit("LICENSES/MITNC-1.0.txt does not match the canonical Cyberl-ty02 copy")
+for relative in ("README.md", "LICENSES/README.md"):
+    text = (root / relative).read_text()
+    if "MITNC-1.0" not in text or "LicenseRef-MITNC-1.0" not in text:
+        raise SystemExit(f"{relative} must reference MITNC-1.0 and LicenseRef-MITNC-1.0")
+    if "MITNC-1.1.txt" in text:
+        raise SystemExit(f"{relative} still links retired MITNC-1.1.txt")
+PY
+
 echo "Checking package atoms with Portage"
 python3 - "$settings" <<'PY'
 from pathlib import Path
