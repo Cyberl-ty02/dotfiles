@@ -456,9 +456,10 @@ Flatpak。VSCodium 卸载后，`org.freedesktop.Sdk/x86_64/26.08` 仍由私有
 
 2026-12-29 五仓同步及补丁恢复通过，精确提交见
 `portage/repository-baseline.tsv` 的 2026-12-29 列。Gentoo-Zh 的 Neomacs live
-配方已自行启用系统 SQLite 并移除 `rusqlite` 的 bundled 特性，统一恢复入口据此
-跳过历史 `repository/0001` 与 `0002`；本项 live 配方结构变化较大，暂缓重建，留待
-单独完成源码、Doom 和运行验收。普通更新完成 19 项：`shellcheck-bin 0.12.0`、
+配方已自行启用系统 SQLite 并移除 `rusqlite` 的 bundled 特性，2026-12-31 已删除
+当前树中失去作用的两份历史 `repository/` 补丁，只保留两项 `source/` musl 修复；
+本项 live 配方结构变化较大，暂缓重建，留待单独完成源码、Doom 和运行验收。
+普通更新完成 19 项：`shellcheck-bin 0.12.0`、
 `libffi 3.8.3`、`uv 0.13.10`、`pnpm 12.31.0`、`ripgrep 16.0.0`、`bluez 5.88`、
 `packaging 26.4`、`charset-normalizer 3.5.3`、`cython 3.3.2`、`wcwidth 0.9.5`、
 `polkit 128-r1`、`lxml 6.2.0`、`qtbase 6.12.1-r3`、`fwupd 2.1.10`、
@@ -481,6 +482,31 @@ CUDA 所需的固定 SDK／GL／VAAPI 运行时保留。清理已完成用户级
 `/root/sonicde-before-20261229-020328-9728` 回退备份保留。
 本轮未修改内核、引导、图形栈、数据库、Rust、JDK 或私有 glibc 运行库，也未
 重建 Neomacs；安装和命令入口检查不代替重新登录后的桌面、音视频与硬件交互验收。
+
+2026-12-31 FlClash 私有 glibc 运行时已从 0.9.3 升级到 0.9.7。当前树删除旧的
+`0000` 配方保留补丁、`0001`／`0002` 适配补丁和过期 xmake 3.1.2 用户补丁目录，
+改为单一 `0001-private-runtime-0.9.7` 补丁；`package.mask` 门槛推进到
+`>0.9.7`，阻止更高未验收版本静默进入。升级初期曾以不含配置的 `quickpkg`
+保存 0.9.3；2026-12-31 深度缓存清理回收了 0.9.3 和旧构建的 0.9.7
+二进制包，本地回退不再依赖这些缓存（可采用历史配置重新构建或上游下架前归档），
+0.9.7 通过 Manifest、正常 Portage 沙箱、385/385 文件检查及
+`FlClash --check-runtime` 的 15 个私有 ELF 依赖检查。运行中的旧进程不强制关闭；
+实际设置导入、当前订阅、桌面代理和 TUN 须在用户正常退出并重开新版后验收。
+当前树同时移除了未安装且无调用者的 gcompat 草案及对应 unmask／关键词门槛。
+Firefox 与 FlClash 保留补丁已从 `0001` 连续编号；NVIDIA 的 `0000` 是仅在
+上游删除目标版本时才应用的前置保留步骤，不作无意义改号。
+
+2026-12-31 SonicDE 桌面批次在旧依赖与旧版本已升级的基础上继续完成剩余 82 项：
+SonicDE 框架升至 6.33.0、Workspace 等组件升至 6.8.4、Sonic Text Editor／Connect／
+Partition Manager／Dolphin／Kate 兼容包升至 26.12.0，`@preserved-rebuild` 复验为 0。
+新增的 `sonic-text-editor` 包级补丁只在 musl／Clang 严格 C 模式下把 `libreadtags`
+的 `strdup` 改为等价的 `malloc`／`memcpy`；`sonic-workspace-6.8.4` 补丁补齐
+`<vector>` 声明，`sonic-login-manager-6.8.4` 的会话 securebits 补丁按新版上下文适配。
+82 个目标均通过正常 Portage 沙箱源码构建，VDB 内容校验与 `@preserved-rebuild`
+检查通过。真实重新登录后的会话、登录器、拖动高亮、音频、蓝牙、电源档位及
+SonicDE 新组件交互仍需人工验收；Ark、Filelight、Gwenview、KWalletManager、
+Yakuake、Discover 等尚无完整原生替代的真实 KDE 实现继续保留，不按 `kde-*` 名称
+批量删除。旧终端与 Workspace 精确版本 selector 已备份后移除，避免新版本重复应用。
 
 ### 系统信息查询工具
 
@@ -606,6 +632,26 @@ CUDA 应用的完整人工验收。检查时旧内核、模块树和 Portage 缓
 这是文件系统实测结果，不等同于逻辑文件删除量；新快照不包含独立 HOME
 子卷和 ESP，不能当作整机备份。
 
+2026-12-31 在五仓同步和严格补丁复核后，已完成剩余的普通安全更新：
+`sys-kernel/linux-firmware-20261224` 以全量可再分发固件策略安装，
+`x11-base/xlibre-server-25.1.12`、`x11-base/xorg-server-25.1.12` 与
+`x11-drivers/xf86-input-libinput-25.0.1` 从正常 Portage 沙箱源码构建并安装。
+四项目录内容校验通过，`@preserved-rebuild` 与完整 `depclean` 预演均为 0。
+完整 world 暂缓项仅为需要单独协调签名和启动链的 XanMod 7.3.11、
+Yazi 所需的 `jemalloc ~amd64`、LLVM 23.1.8 的 `libunwind ~amd64`
+以及 Telegram 7.6.0 的 `abseil-cpp ~amd64`；没有擅自 unmask。
+更新已在运行中的系统安装，新的 XLibre 代码和固件模块需正常重新登录或重启后
+才进入实际运行路径，因此不把安装成功当作已完成的桌面／硬件验收。
+
+同日收尾也已执行 2026-12-29 留待 root 维护的清理：移除 12 月 29 日
+`sonicde-root`／`sonicde-home` 两份过时快照，仅保留更新前的
+`/.snapshots/gentoo-before-dec31-desktop-lz4lpkkw` 一份只读 root 恢复点；
+`eclean-dist --deep` 回收 4 个过期源码文件（105.0 MiB），
+`eclean-pkg --deep` 回收 10 个旧二进制包（191.3 MiB），并删除本轮
+FlClash 检查副本、更新计划与临时日志。Flatpak 系统／用户级均无未引用运行时。
+根分区仍保留当前内核、ESP 启动文件、7.3.8 私有恢复备份和关键工具链资料；
+该快照不包含独立 HOME 子卷与 ESP，不能视作整机备份。
+
 发布前运行 `scripts/audit-staged-initramfs.py`，核对镜像与安装树中的模块字节、
 模块签名、NVIDIA 五模块、关键固件、Zstd 固件支持以及蓝牙真实根加载策略。
 audit 按 `.config` 区分内建与模块驱动，不会要求内建 Btrfs 以 `.ko` 形式出现。
@@ -667,7 +713,9 @@ Codex 正文字号设为 12 px、代码字号设为 11 px。RSCode 暂无资源�
 Noto Sans Math，韩文和缺字回退到 Noto Sans CJK SC。已用 Fontconfig 字符覆盖检查与
 临时 Typst PDF 编译核对中文、日文、韩文、数学、Emoji 和 Nerd Font 嵌入；
 任务栏图标由 `scripts/install-rscode-icon.py` 转为标准 8-bit hicolor 图标；
-语言、字体、终端与宿主命令桥接配置及重启要求见
+2026-12-31 宿主终端包装器已处理沙箱专属目录导致的启动退出码 1，Zsh/Bash 的
+四组隔离 PTY 通过，现有 RSCode 窗口仍需新建终端实测。当前主线源码仍缺少 WebView
+独立 Shift 转发。语言、字体、终端与宿主命令桥接配置及重启要求见
 [RSCode 说明](../../vscodium/README.md#gentoo-rscode-flatpak)。
 可选的 Magpie 使用官方配置流程管理共享 `~/.codex/config.toml`，CLI 与插件共用
 模型默认值、登录及历史。插件使用扩展自带后端，不配置 `chatgpt.cliExecutable`，
@@ -681,8 +729,9 @@ RTK 使用原生用户级入口，context-mode 的 CLI 使用 pnpm 全局安装�
 Bun 镜像配置、旧 VSCodium 运行任务和 Portage 门槛均已移除。旧 Magpie Flatpak、
 应用数据及用户级无人引用运行时已卸载；RSCode、CUDA SDK 与系统级 Flatpak
 分别保留所需运行时。
-Sonic Terminal 26.08.3 已回补上游最小化修复，新窗口的最小化／恢复与最大化状态
-保持回归通过，见 `patchsets/sonic-terminal/`。旧终端任务不自动关闭，新开独立
+Sonic Terminal 26.12.0 已从源码安装，448/448 文件通过。四份 26.08.3 补丁已从
+新机部署归档：上游包含拖动／反馈、最小化及标签行绘制，四组透明 ARGB 隔离回归
+未发现整行间隙；见 `patchsets/sonic-terminal/`。旧终端任务不自动关闭，新开独立
 窗口可使用 `konsole --separate`；已有进程仍需方便时正常退出后再开。
 标签行及页眉／容器边界漏出壁纸的透明间隙也已修复。显示／隐藏标签栏、顶部／
 底部与普通／半透明八组 ARGB 检查，以及真实 desktop 启动项和新标签检查通过，

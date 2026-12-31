@@ -62,16 +62,16 @@ net-misc/networkmanager	原生已装	net-misc/networkmanager-1.58.1-r1	Wi-Fi 可
 net-p2p/ktorrent	原生已装	net-p2p/ktorrent-26.08.3	安装已核对；运行及旧数据按迁移验收范围检查
 net-print/cups-meta	原生已装	net-print/cups-meta-2	安装已核对；运行及旧数据按迁移验收范围检查
 net-print/gutenprint	原生已装	net-print/gutenprint-5.3.5	安装已核对；运行及旧数据按迁移验收范围检查
-net-proxy/flclash-bin	Portage兼容已安装	net-proxy/flclash-bin-0.9.3	私有 FDO26／Standard21 与原生助手、隔离 TUN TCP／路由验证通过；用户确认真机 TUN 日常使用正常，订阅和凭据不进入仓库；不据此替代全部原始流量场景验收
-sonicde-base/sonic-audio-applet-pulse	原生已装	sonicde-base/sonic-audio-applet-pulse-6.8.2	安装已核对；运行及旧数据按迁移验收范围检查
-sonicde-base/sonic-desktop-interface	原生已装	sonicde-base/sonic-desktop-interface-6.8.2	安装已核对；运行及旧数据按迁移验收范围检查
-sonicde-base/sonic-ecco	原生已装	sonicde-base/sonic-ecco-26.08.3	安装已核对；运行及旧数据按迁移验收范围检查
-sonicde-base/sonic-partition-manager	原生已装	sonicde-base/sonic-partition-manager-26.08.3	安装已核对；运行及旧数据按迁移验收范围检查
-sonicde-base/sonic-print-management	原生已装	sonicde-base/sonic-print-management-6.8.2	安装已核对；运行及旧数据按迁移验收范围检查
-sonicde-base/sonicde-meta	原生已装	sonicde-base/sonicde-meta-6.8.2	安装已核对；运行及旧数据按迁移验收范围检查
-sys-apps/fd	原生已装	sys-apps/fd-10.5.0	安装已核对；运行及旧数据按迁移验收范围检查
+net-proxy/flclash-bin	Portage兼容已安装	net-proxy/flclash-bin-0.9.7	0.9.7 正常沙箱安装、385/385 文件及 --check-runtime 15 个 ELF 依赖通过；需退出旧 0.9.3 后重开，再验收当前订阅、GUI 设置导入、桌面代理和真机 TUN
+sonicde-base/sonic-audio-applet-pulse	原生已装	sonicde-base/sonic-audio-applet-pulse-6.8.4	2026-12-31 与 SonicDE 6.8.4 组件成套源码升级；VDB 文件内容检查通过，真实重新登录后的桌面交互另验
+sonicde-base/sonic-desktop-interface	原生已装	sonicde-base/sonic-desktop-interface-6.8.4	2026-12-31 与 SonicDE 6.8.4 组件成套源码升级；VDB 文件内容检查通过，真实重新登录后的桌面交互另验
+sonicde-base/sonic-ecco	原生已装	sonicde-base/sonic-ecco-26.12.0	2026-12-31 源码升级；608/608 文件检查通过，Dolphin 兼容入口保留，真实桌面交互另验
+sonicde-base/sonic-partition-manager	原生已装	sonicde-base/sonic-partition-manager-26.12.0	2026-12-31 源码升级并配套 kpmcore 26.12.0；451/451 文件检查通过，真实分区操作不在此次自动验收范围
+sonicde-base/sonic-print-management	原生已装	sonicde-base/sonic-print-management-6.8.4	2026-12-31 与 SonicDE 6.8.4 组件成套源码升级；361/361 文件检查通过
+sonicde-base/sonicde-meta	原生已装	sonicde-base/sonicde-meta-6.8.4	2026-12-31 与桌面组件成套源码升级；真实重新登录后的桌面交互另验
+sys-apps/fd	原生已装	sys-apps/fd-10.5.2	安装已核对；运行及旧数据按迁移验收范围检查
 sys-apps/flatpak	原生已装	sys-apps/flatpak-1.18.4	安装已核对；运行及旧数据按迁移验收范围检查
-sys-apps/ripgrep	原生已装	sys-apps/ripgrep-15.2.0	安装已核对；运行及旧数据按迁移验收范围检查
+sys-apps/ripgrep	原生已装	sys-apps/ripgrep-16.0.0	2026-12-29 源码升级；安装已核对，运行交互按需验收
 sys-boot/efibootmgr	原生已装	sys-boot/efibootmgr-18-r2	安装已核对；运行及旧数据按迁移验收范围检查
 sys-boot/mokutil	原生已装	sys-boot/mokutil-0.7.2	安装已核对；运行及旧数据按迁移验收范围检查
 sys-boot/refind	原生已装	sys-boot/refind-0.14.2-r4	官方 musl/Clang 配方及 Btrfs EFI 驱动已安装签名，当前引导链已随新根实机启动；Windows 入口和密钥保留，归档恢复／回退演练另验
@@ -79,15 +79,15 @@ sys-boot/shim	原生已装	sys-boot/shim-16.1_p7	官方 Manifest 验证的 Fedor
 sys-devel/mold	原生已装／全局默认	sys-devel/mold-2.42.1	Clang 默认及 Portage LD=ld.mold；C/C++/显式 Clang 驱动 Rust 验证通过，内核保留 LLD、UEFI 用 BFD；同槽 LLVMgold 已安装，全局 C/C++ 与 Cargo release ThinLTO 验证通过
 sys-fs/btrfs-progs	原生已装	sys-fs/btrfs-progs-7.1-r1	安装已核对；运行及旧数据按迁移验收范围检查
 sys-fs/genfstab	原生已装	sys-fs/genfstab-31	安装已核对；运行及旧数据按迁移验收范围检查
-sys-kernel/linux-firmware	原生已装	sys-kernel/linux-firmware-20261019	完整 redistributable 固件以 zstd 压缩安装；Wi-Fi／核显与 initramfs 检查通过，新根已实际启动，更多设备按需验收
-sys-kernel/xanmod-kernel	原生已安装	sys-kernel/xanmod-kernel-7.2.14	Clang、CJK16/32、签名与 initramfs 检查通过；7.2.14-musl-x64v3 已实机启动，preempt=full，实际归档回退另验
+sys-kernel/linux-firmware	原生已装	sys-kernel/linux-firmware-20261224	全量可分发固件以 zstd 压缩安装，保留 Intel／AMD／NVIDIA 和其他按设备选择的固件；当前实机已从 7.3.10 启动，20261224 文件已安装，重新加载或重启后的硬件人工验收另验
+sys-kernel/xanmod-kernel	原生已安装	sys-kernel/xanmod-kernel-7.3.10	Clang、CJK16/32、签名与 initramfs 检查通过；7.3.10-musl-x64v3 已实机启动；7.3.11 未纳入，升级需先单独完成签名与启动链协调
 sys-power/power-profiles-daemon	原生已装	sys-power/power-profiles-daemon-0.30-r1	已通过官方 OpenRC 脚本启动并加入 default；balanced 当前生效，performance／power-saver 可用，intel_pstate／platform_profile 正常；没有强制切换档位
 sys-process/btop	原生已装	sys-process/btop-1.4.7	安装已核对；运行及旧数据按迁移验收范围检查
 sys-process/cronie	原生已装	sys-process/cronie-1.7.2-r1	安装已核对；运行及旧数据按迁移验收范围检查
-virtual/dist-kernel	原生已安装	virtual/dist-kernel-7.2.14-r100	已安装并登记 world，新 musl XanMod 7.2.14 已实际启动；归档恢复及回退启动另验
-www-client/firefox	原生已安装	www-client/firefox-153.7.0	UID250正常构建；world预演零项、普通用户离线中文渲染通过；GPU／输入法／DRM未验收
+virtual/dist-kernel	原生已安装	virtual/dist-kernel-7.3.10-r100	已安装并登记 world，对应当前 XanMod 7.3.10-musl-x64v3；后续版本需同步更新签名与 unmask 后复验
+www-client/firefox	原生已安装	www-client/firefox-153.9.0	2026-12-11 源码升级并通过版本检查与受限 world 零预演；musl 宿主不支持需要 glibc 的 Widevine DRM，实际 GPU／输入法播放另验
 x11-apps/xdpyinfo	原生已装	x11-apps/xdpyinfo-1.4.0	安装已核对；运行及旧数据按迁移验收范围检查
-x11-base/xlibre-server	原生已装	x11-base/xlibre-server-25.1.11-r3	安装已核对；运行及旧数据按迁移验收范围检查
-x11-base/xorg-server::xlibre	原生已装	x11-base/xorg-server-25.1.11	安装已核对；运行及旧数据按迁移验收范围检查
+x11-base/xlibre-server	原生已装	x11-base/xlibre-server-25.1.12	2026-12-31 正常 Portage 沙箱源码重装，209/209 文件检查通过；运行中的 X 会话需重新登录后加载新版本
+x11-base/xorg-server::xlibre	原生已装	x11-base/xorg-server-25.1.12	2026-12-31 与 XLibre server 同批更新；虚拟包无独立文件，桌面重登后验收
 x11-drivers/nvidia-drivers	模块／固件及私有核心／XLibre 模块已安装	x11-drivers/nvidia-drivers-620.70.06	原包仅 modules-only；另装私有核心用户态；早期启动代码小范围 LTO 例外后重建及普通用户 EGL/CUDA/NVML 回归通过；可选私有 DDX/GLX 与入口正常安装及无 GPU dummy 加载通过；XLibre 有内置 NVIDIA ABI 特例；五模块／GSP 已验签，新内核真实加载及 CUDA/NVML 通过；节点 helper 已安装、早期策略 initramfs 已更新，本次启动 GPU 调用前后 GID27／0660 已通过，完整显示／PRIME 按需验收
 x11-misc/xclip	原生已装	x11-misc/xclip-0.13	安装已核对；运行及旧数据按迁移验收范围检查

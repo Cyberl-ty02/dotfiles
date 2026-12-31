@@ -30,7 +30,6 @@ SOURCE_PATCHES = {
     "nftables-1.1.7": "net-firewall/nftables-1.1.7",
     "sonic-login-manager": "sonicde-base/sonic-login-manager",
     "sonic-quick-image-editor": "sonicde-base/sonic-quick-image-editor-0.7.0.1",
-    "sonic-terminal": "sonicde-base/sonic-terminal-26.08.3",
 }
 
 

@@ -12,8 +12,6 @@ import subprocess
 import sys
 import tempfile
 
-from portage.versions import vercmp
-
 
 def patch_sections(text):
     """Split ordinary unified patches without loosening code hunk checks."""
@@ -138,40 +136,23 @@ def nvidia_patches(base, repos_root, temporary):
 
 
 def firefox_patches(base, repos_root, temporary):
-    """Keep historical imports separate from the musl fix for current ESRs."""
+    """Apply the musl Rust build-script fix to current native ESR recipes."""
     directory = repos_root / 'gentoo/www-client/firefox'
     patches = base / 'patchsets/firefox-153.7/repository'
     recipes = sorted(path for path in directory.glob('firefox-*.ebuild')
                      if 'MOZ_ESR=yes' in path.read_text().splitlines())
-    result = []
-    if any(vercmp(path.stem.removeprefix('firefox-'), '153.7.0') >= 0
-           for path in recipes):
-        print('Firefox: native ESR recipes present; skip historical version/Manifest import.')
-    else:
-        result.append(patches / '0001-import-official-esr-153.7.patch')
-        recipes.append(directory / 'firefox-153.7.0.ebuild')
-
-    rust = (repos_root / 'gentoo/eclass/rust.eclass').read_text()
-    if 'inherit llvm-r2' in rust:
-        print('Firefox: current rust uses llvm-r2; skip historical llvm-r1 adapter. Previously applied adapters require strict reversal first.')
-        for recipe in recipes:
-            if recipe.exists() and 'linux-info llvm-r1 multiprocessing' in recipe.read_text():
-                raise ValueError(f'{recipe.name}: reverse the historical llvm-r1 adapter first')
-    elif 'inherit llvm-r1' in rust:
-        if any(path.name == 'firefox-153.7.0.ebuild' for path in recipes):
-            result.append(patches / '0002-use-baseline-llvm-eclass.patch')
-    else:
-        raise ValueError('Unknown rust LLVM inheritance; inspect before applying Firefox patches')
+    if not recipes:
+        return []
 
     # Change paths only; git apply still checks the original hunk context.
     # Add the shared wrapper once, rather than once for every ESR recipe.
-    source = (patches / '0003-musl-rust-build-scripts-dlopen.patch').read_text()
+    source = (patches / '0001-musl-rust-build-scripts-dlopen.patch').read_text()
     recipe_patch, separator, wrapper_patch = source.partition('--- /dev/null\n')
     if not separator:
         raise ValueError('Firefox musl patch has no separate wrapper addition')
     wrapper = temporary / 'firefox-musl-wrapper.patch'
     wrapper.write_text(separator + wrapper_patch)
-    result.append(wrapper)
+    result = [wrapper]
     for recipe in recipes:
         patch = temporary / (recipe.stem + '-musl-rust.patch')
         patch.write_text(recipe_patch.replace('firefox-153.7.0.ebuild', recipe.name))
@@ -201,15 +182,6 @@ def thunderbird_patches(base, repos_root, temporary):
     return result
 
 
-def neomacs_system_sqlite_covered(text):
-    """Return True when the live recipe already enables system SQLite itself."""
-    return (
-        'dev-db/sqlite' in text
-        and re.search(r'^[\t ]*sqlite[\t ]*$', text, re.M) is not None
-        and "'/^rusqlite = /s/\"bundled\"//'" in text
-    )
-
-
 def apply_repository_command(command):
     # Repository sources must remain readable by Portage's unprivileged user.
     # Keep the caller's private backup umask out of git apply.
@@ -234,7 +206,7 @@ def restore(ap, args, temporary):
         'gentoo': [('dragonwell-21.0.13', '0002'), ('mold-musl-stack', '*'),
                    ('sec-keys-short-gnupghome', '*')],
         'gentoo-zh': [('dragonwell-21.0.13', '0001'),
-                      ('dragonwell-21.0.13', '0003'), ('neomacs-aacf292', '0001'),
+                      ('dragonwell-21.0.13', '0003'),
                       ('flclash-private-runtime', '*'), ('cuda-13.4', '*'),
                       ('magpie-native-0.1.7041', '*')]
                       + [('nvidia-620.70.06', f'{i:04}') for i in range(2, 9)],
@@ -257,14 +229,6 @@ def restore(ap, args, temporary):
         groups['gentoo-zh'] = [entry for entry in groups['gentoo-zh']
                                if entry[0] != 'dragonwell-21.0.13']
         print('Dragonwell: historical native/private-runtime recipes already applied; skip creation patches.')
-    flclash = args.repos_root / 'gentoo-zh/net-proxy/flclash-bin/flclash-bin-0.9.3.ebuild'
-    flclash_files = args.repos_root / 'gentoo-zh/net-proxy/flclash-bin/files'
-    if (flclash.exists() and
-            'glibc-compat' in flclash.read_text() and
-            (flclash_files / 'FlClash-musl').is_file() and
-            (flclash_files / 'native-helper').is_file()):
-        groups['gentoo-zh'].remove(('flclash-private-runtime', '*'))
-        print('FlClash: historical private runtime already applied; skip creation patch.')
     cuda_headers = args.repos_root / (
         'gentoo-zh/dev-util/cuda-clang-device-headers/'
         'cuda-clang-device-headers-13.4.1.ebuild')
@@ -287,17 +251,6 @@ def restore(ap, args, temporary):
             if not (entry[0] == 'nvidia-620.70.06' and
                     entry[1] in {f'{i:04}' for i in range(2, 8)})]
         print('NVIDIA: historical private recipes already applied; keep only current adapters.')
-    recipe = args.repos_root / 'gentoo-zh/app-editors/neomacs/neomacs-9999.ebuild'
-    text = recipe.read_text()
-    if neomacs_system_sqlite_covered(text):
-        groups['gentoo-zh'].remove(('neomacs-aacf292', '0001'))
-        print('Neomacs: upstream enables and unbundles system SQLite; historical 0001 is not replayed.')
-    # Upstream changed its runtime crate layout and removed obsolete DOCS.
-    # Do not overwrite that fix with asset paths for the historical source pin.
-    if 'crates/neomacs-display-runtime/assets/window-icon.svg' in text and 'BUGS CONTRIBUTE' not in text:
-        print('Neomacs: upstream asset/DOCS fix present; historical 0002 is not replayed.')
-    else:
-        groups['gentoo-zh'].insert(4, ('neomacs-aacf292', '0002'))
     commands = []
     for repo, entries in groups.items():
         command = [sys.executable, str(base / 'scripts/apply-patch-if-needed.py'),

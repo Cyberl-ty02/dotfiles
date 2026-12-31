@@ -1,0 +1,19 @@
+From: Gentoo musl local compatibility
+Subject: [PATCH] Avoid strdup in bundled libreadtags
+
+--- a/3rdparty/libreadtags/readtags.c
++++ b/3rdparty/libreadtags/readtags.c
+@@ -709,8 +709,11 @@
+ 	char *result = NULL;
+ 	if (str != NULL)
+ 	{
+-		result = strdup (str);
+-		if (result == NULL)
++		const size_t length = strlen (str) + 1;
++		result = malloc (length);
++		if (result != NULL)
++			memcpy (result, str, length);
++		else
+ 			perror (NULL);
+ 	}
+ 	return result;

@@ -1,6 +1,6 @@
 --- a/src/helper/HelperStartX11User.cpp
 +++ b/src/helper/HelperStartX11User.cpp
-@@ -25,6 +25,7 @@
+@@ -24,6 +24,7 @@
  #include <QTextStream>
  #ifdef Q_OS_LINUX
  #include <linux/capability.h>
@@ -8,23 +8,21 @@
  #include <sys/prctl.h>
  #endif
  #include <signal.h>
-@@ -125,6 +126,19 @@
+@@ -124,6 +125,17 @@
          // session and everything it launches must NOT inherit it.
          if (Logind::isAvailable() && Logind::isELogind()) {
              process->setChildProcessModifier([]() {
-+                // UserSession temporarily disables setuid capability fixups to
-+                // start rootless Xorg. Restore them in the desktop child while
-+                // CAP_SETPCAP is still available. In particular, access(2) must
-+                // test real-user credentials for later setuid programs.
++                // The rootless Xorg setup temporarily disables setuid capability fixups.
++                // Restore them in the desktop child before clearing ambient capabilities.
 +                const int securebits = prctl(PR_GET_SECUREBITS, 0, 0, 0, 0);
 +                if (securebits < 0 ||
 +                    ((securebits & SECBIT_NO_SETUID_FIXUP) &&
 +                     prctl(PR_SET_SECUREBITS,
 +                           securebits & ~SECBIT_NO_SETUID_FIXUP, 0, 0, 0) < 0)) {
-+                    qCritical() << "HelperStartX11User: unable to restore setuid capability fixups";
++                    sonicCritical() << "HelperStartX11User: unable to restore setuid capability fixups";
 +                    _exit(SONICLOGIN::Auth::HELPER_OTHER_ERROR);
 +                }
 +
-                 // Drop CAP_SYS_TTY_CONFIG and CAP_SETPCAP from the bounding
-                 // set. Requires CAP_SETPCAP effective (present here via
-                 // ambient). Must happen BEFORE the ambient clear below,
+                 // Clear the entire ambient set. Ambient caps are copied
+                 // verbatim across execve of unprivileged binaries; without
+                 // this they leak into the session. The bounding set stays

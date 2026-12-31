@@ -163,8 +163,8 @@ kde-plasma/systemsettings::gentoo
 kde-plasma/wacomtablet::gentoo
 kde-plasma/xdg-desktop-portal-kde::gentoo
 
-# 私有 FlClash 运行时尚未验收新上游二进制；完成兼容配方及 GUI/TUN 回归后移除。
->net-proxy/flclash-bin-0.9.3::gentoo-zh
+# 私有 FlClash 运行时适配到 0.9.7；更高上游版本需重新核对 ELF 重定位和 Core 摘要。
+>net-proxy/flclash-bin-0.9.7::gentoo-zh
 =sonicde-base/sonic-desktop-interface-9999::sonicde
 =sonicde-base/sonic-win-9999::sonicde
 =sonicde-base/sonic-workspace-9999::sonicde
@@ -172,6 +172,10 @@ kde-plasma/xdg-desktop-portal-kde::gentoo
 
 # rEFInd 0.14.2-r4 requires GNU-EFI <4; remove with compatible rEFInd update.
 >=sys-boot/gnu-efi-4
+
+# Unified Standard 21 JVM policy: keep virtual slots aligned with Dragonwell.
+>=virtual/jdk-22
+>=virtual/jre-22
 
 # XLibre replaces the full X.Org server and its driver metapackage.
 x11-base/xorg-drivers::gentoo

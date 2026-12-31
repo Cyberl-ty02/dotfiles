@@ -167,45 +167,41 @@
     "terminal.integrated.profiles.linux": {
         "bash": {
             "args": [
-                "--host",
-                "/usr/bin/bash",
-                "-l"
+                "-c",
+                "exec \"$HOME/.local/share/rscode-host/bin/bash\" -l"
             ],
             "icon": "terminal",
             "overrideName": true,
-            "path": "/usr/bin/flatpak-spawn"
+            "path": "/bin/sh"
         },
         "zsh": {
             "args": [
-                "--host",
-                "/usr/bin/zsh",
-                "-l"
+                "-c",
+                "exec \"$HOME/.local/share/rscode-host/bin/zsh\" -l"
             ],
             "icon": "terminal",
             "overrideName": true,
-            "path": "/usr/bin/flatpak-spawn"
+            "path": "/bin/sh"
         }
     },
     "terminal.integrated.profiles.osx": {
         "bash": {
             "args": [
-                "--host",
-                "/usr/bin/bash",
-                "-l"
+                "-c",
+                "exec \"$HOME/.local/share/rscode-host/bin/bash\" -l"
             ],
             "icon": "terminal",
             "overrideName": true,
-            "path": "/usr/bin/flatpak-spawn"
+            "path": "/bin/sh"
         },
         "zsh": {
             "args": [
-                "--host",
-                "/usr/bin/zsh",
-                "-l"
+                "-c",
+                "exec \"$HOME/.local/share/rscode-host/bin/zsh\" -l"
             ],
             "icon": "terminal",
             "overrideName": true,
-            "path": "/usr/bin/flatpak-spawn"
+            "path": "/bin/sh"
         }
     },
     "terminal.integrated.scrollback": 10000,

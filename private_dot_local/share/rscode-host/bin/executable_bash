@@ -1,7 +1,16 @@
 #!/bin/sh
 set -eu
 
-if [ -n "${FLATPAK_ID:-}" ] && [ -x /usr/bin/flatpak-spawn ]; then
-    exec /usr/bin/flatpak-spawn --host /usr/bin/bash "$@"
+# A terminal may inherit a Flatpak-only cwd or lose FLATPAK_ID when its
+# environment is reconstructed. Enter the host from HOME, then preserve the
+# requested project directory whenever it exists on the host.
+if [ -f /.flatpak-info ]; then
+    exec /usr/bin/flatpak-spawn --host --directory="$HOME" /bin/sh -c '
+        if ! cd -- "$1" 2>/dev/null; then
+            cd -- "$HOME" || exit 1
+        fi
+        shift
+        exec /usr/bin/bash "$@"
+    ' bash "$(pwd -P)" "$@"
 fi
 exec /usr/bin/bash "$@"

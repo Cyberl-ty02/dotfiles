@@ -148,8 +148,11 @@ RSCode 的 Flatpak 调用会继承 shell 已设置的 HTTP(S) 代理环境；需
 RSCode 1.151.0.6 的 Linux 终端移植仍读取
 `terminal.integrated.profiles.osx`／`defaultProfile.osx`，沙箱内又没有
 `/etc/shells` 中的宿主 Zsh；因此设置同时保留 `.linux` 与 `.osx` 两套
-`flatpak-spawn --host /usr/bin/zsh -l` profile。上游改用 `.linux` 后删除
-`.osx` 兼容项即可。
+宿主 Zsh/Bash profile，由 `/bin/sh` 展开 HOME 后调用上述包装器。上游改用 `.linux`
+后删除 `.osx` 兼容项即可。2026-12-31 复现直接调用 `flatpak-spawn` 时，沙箱专属
+工作目录（如 `/app`）在宿主不存在会导致退出码 1。包装器现以 `/.flatpak-info` 判断
+沙箱，先从宿主 HOME 启动，再切入有效的项目目录，找不到则回退 HOME。使用移除
+`FLATPAK_ID` 的隔离 PTY 测试两个 Shell 和两种目录，四组均成功进入 musl 宿主。
 
 RSCode 1.151.0.6 在 WebView（例如 Codex 对话框）接管键盘时会主动 blur GPUI，
 但 WebView 尚未桥接 GPUI 的输入法提交，导致 Fcitx 的 XIM 提交丢失。当前通过
@@ -160,7 +163,9 @@ IME 桥接后移除 `XMODIFIERS=@im=none`。配置变更后必须完整退出并
 Fcitx 配置同时将左右 Shift 单击设为中英文切换，保留 `Ctrl+Space`。RSCode
 1.151.0.6 的 Linux GPUI 在 WebView 接管键盘时不转发单独修饰键，所以 Codex
 对话框内 Shift 不会到达 Fcitx；暂用 `Ctrl+Space` 切换，Shift 在终端和其他
-GTK/Qt 应用仍有效。此问题需要 RSCode 上游在 WebView 事件路径中转发修饰键。
+GTK/Qt 应用仍有效。2026-12-31 复查发布标签及上游 main，`webview/linux.rs` 的
+`takes_key()` 仍明确排除单独修饰键。完整修复需上游正确转发修饰键按下与释放，
+并验证 Shift 组合键不触发误切换。
 `../dot_rscode/User/settings.json` 将 `chat.fontSize` 设为 12、
 `chat.editor.fontSize` 设为 11，使 Codex 对话框和代码块略小；当前 RSCode
 不提供资源管理器独立字号，GPUI 窗口缩放也尚未实现，不能靠设置放大侧栏。

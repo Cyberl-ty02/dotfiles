@@ -40,3 +40,9 @@ Portage 沙箱编译安装，VDB 文件清单非空；不代表已重新登录�
 securebits 为 0，标准 sudo-rs 的 `sudoedit` 对 root 所有的测试文件执行成功，
 非授权 RunAs 用户仍被拒绝，elogind 和 `soniclogin` 服务正常。
 上游在相同会话边界恢复该位后移除补丁；升级前检查，不强行应用。
+
+2026-12-31 复查 6.8.4 后，上游已保留完整 bounding set 并继续清除 ambient 能力，
+但桌面子进程仍继承 `SECBIT_NO_SETUID_FIXUP`。已按新版上下文适配原 0002，
+在 ambient 能力清理前恢复临时 securebits。两份补丁均通过 6.8.4 发布归档
+Manifest SHA512 与严格应用检查，并使用正常 Portage 沙箱完成整包构建安装；
+VDB 文件检查为 207/207。当前会话未重启，真实新登录验收仍待完成。

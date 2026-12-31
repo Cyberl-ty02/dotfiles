@@ -201,35 +201,5 @@ src_configure() {
         self.assertFalse(
             (directory / 'files/thunderbird-musl-rustc-wrapper').exists())
 
-    def test_neomacs_sqlite_detection_requires_unconditional_system_feature(self):
-        covered = '''
-DEPEND=">=dev-db/sqlite-3.45.3:3"
-src_prepare() {
-\tsed -i '/^rusqlite = /s/"bundled"//' Cargo.toml || die
-}
-src_configure() {
-\tlocal myfeatures=(
-\t\tsqlite
-\t\t$(usev jit)
-\t)
-}
-'''
-        self.assertTrue(RESTORE.neomacs_system_sqlite_covered(covered))
-        old_recipe = '''
-DEPEND="dev-db/sqlite:3"
-src_prepare() {
-\tsed -i -e 's/"bundled"//' Cargo.toml || die
-}
-src_configure() {
-\tlocal myfeatures=(
-\t\t$(usev jit)
-\t)
-}
-'''
-        self.assertFalse(RESTORE.neomacs_system_sqlite_covered(old_recipe))
-        gated_recipe = covered.replace('\t\tsqlite\n', '\t\t$(usev sqlite)\n')
-        self.assertFalse(RESTORE.neomacs_system_sqlite_covered(gated_recipe))
-
-
 if __name__ == '__main__':
     unittest.main()

@@ -14,10 +14,10 @@
 - `source/0002-reset-stack-probe-across-segments.patch`：在进入、离开栈段时重置
   `last_remaining`，包括展开恢复路径。避免把较大栈段返回调用者时的剩余空间差
   当作消耗量，导致后续申请的栈段不断增大。生产补丁没有诊断用的大小上限。
-- `repository/0001-preserve-upstream-sqlite.patch`：保留 SQLite Cargo 特性，使用
-  Gentoo 系统 SQLite，配方显式提供对应 USE 和依赖。
-- `repository/0002-install-pinned-source-assets.patch`：安装固定源码实际提供的
-  hicolor 图标、README 和 COPYING，修复配方引用不存在的图标与文档造成的安装失败。
+
+历史上用于保留系统 SQLite 和安装固定源码资源的两个 `repository/` 补丁已经删除。
+Gentoo-Zh 当前配方已原生启用系统 SQLite、移除 `rusqlite` 的 `bundled` 特性，并
+使用运行时目录中的图标和文档；旧补丁仅在 Git 历史保留，不再由恢复脚本重放。
 
 ## 验证状态
 
@@ -54,21 +54,13 @@ Symbola 提示。没有关闭检查、安装 GCC 或运行原生编译来消除�
 
 ## 应用与移除
 
-确认上述基线后，先在 Gentoo-Zh 仓库根按编号应用 `repository/` 两个补丁，使用
-`patch --fuzz=0 -p1`；再将 `source/` 两个补丁放入目标根
+确认上述基线后，将 `source/` 两个补丁放入目标根
 `/etc/portage/patches/app-editors/neomacs-9999/`。配方 `src_prepare` 调用 `default`，
 由 Portage 应用源码补丁。chroot 与已启动系统使用相同位置，无需复制本地 overlay。
 失败构建需要重新准备源码，不能只继续旧 compile 而漏补丁。
 
-源码与配方补丁均已核对精确应用／撤回。上游更新后逐项确认是否已覆盖，再在
-全新源码重建与运行验收后移除对应补丁；不要重复应用或随意漂移 live 提交。
-
-
-2026-11-19 仓库复查：上游配方已将 DOCS 改为现有 README，并使用
-`crates/neomacs-display-runtime/assets/window-icon.svg`。因此当前新基线上不再重放
-历史 `repository/0002`；旧文件保留作原源码基线的重现记录。统一恢复入口在发现上述
-精确上游布局时跳过它，否则仍做严格补丁预检。SQLite0001 仍适用；这不是新 live
-源码重新编译的证明，后续升级须再验源码补丁及插件兼容性。
+源码补丁已核对精确应用／撤回。上游更新后逐项确认是否已覆盖，再在全新源码重建
+与运行验收后移除对应补丁；不要重复应用或随意漂移 live 提交。
 
 2026-11-21 真机提供系统级兼容入口 `/usr/local/bin/emacs -> /usr/bin/neomacs`，
 不覆盖 Portage 的 `/usr/bin` 文件；普通用户 `emacs --batch -Q --eval` 中文输出通过。
@@ -90,5 +82,6 @@ Symbola 提示。没有关闭检查、安装 GCC 或运行原生编译来消除�
 2026-12-29 同步复核：Gentoo-Zh 的 `neomacs-9999.ebuild` 已自行在
 `src_configure` 中无条件启用 `sqlite`，依赖系统 `dev-db/sqlite`，并在
 `src_prepare` 精确移除 `rusqlite` 的 `"bundled"`；同时已改用新运行时图标和
-文档布局。统一恢复入口据此跳过历史 `repository/0001` 与 `0002`，其余新配方
-变化仍需在重建 live 包和真实运行验收后再决定是否退役本补丁组。
+文档布局。2026-12-31 已把失去作用的两份仓库补丁从当前树移除，统一恢复入口
+不再包含该配方创建路径。两份源码补丁仍需在重建 live 包和真实运行验收后再决定
+是否退役。

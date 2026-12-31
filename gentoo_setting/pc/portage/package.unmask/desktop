@@ -1,8 +1,5 @@
 # 条目按包原子 0–9、a–z 升序排列；排序忽略前导版本运算符，同一原子保留覆盖顺序。
 
-# Experimental only: GURU retains an old libucontext-related mask.
-=sys-libs/gcompat-1.1.0::guru
-
 # Match the explicitly selected XanMod provider only.
 =virtual/dist-kernel-7.3.8-r100::gentoo-zh
 =virtual/dist-kernel-7.3.10-r100::gentoo-zh
