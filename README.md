@@ -4,6 +4,23 @@
 仓库根目录是 Gentoo PC/WSL 的 chezmoi source；Windows 使用
 `windows_setting/` 作为独立 source。
 
+## 当前状态
+
+- **Gentoo PC**：musl／LLVM／OpenRC，RSCode 为主力编辑器。
+- **Gentoo WSL**：Clang/LLVM 为主并保留 GCC 回退，侧重 CLI 与开发。
+- **Windows**：RSCode 为主力编辑器，VSCodium 已退役并仅保留显式回退路径。
+
+## 文档入口
+
+- [`AGENTS.md`](AGENTS.md)：维护约束、补丁规则与归档要求。
+- [`gentoo_setting/README.md`](gentoo_setting/README.md)：Gentoo 配置边界与分阶段恢复。
+- [`gentoo_setting/pc/README.md`](gentoo_setting/pc/README.md)：实体 PC 的 musl／LLVM／OpenRC 配置。
+- [`gentoo_setting/wsl/README.md`](gentoo_setting/wsl/README.md)：WSL2 Gentoo 配置与部署。
+- [`gentoo_setting/development_mirrors/README.md`](gentoo_setting/development_mirrors/README.md)：国内镜像与临时切回官方源。
+- [`windows_setting/README.md`](windows_setting/README.md)：Windows 宿主配置、RSCode、Magpie 与 UniGetUI。
+- [`vscodium/README.md`](vscodium/README.md)：RSCode／VSCodium 扩展清单、Flatpak 与回退说明。
+- [`LICENSES/README.md`](LICENSES/README.md)：仓库许可范围。
+
 ## Gentoo
 
 - `gentoo_setting/wsl/`：WSL2 Gentoo，以 Clang/LLVM 为主并保留 GCC 回退，侧重 CLI/开发与 WSLg。
@@ -27,7 +44,8 @@ Pixi 与 uv 的用户级镜像由根目录 chezmoi source 直接管理。镜像�
 
 RSCode 的可迁移用户设置由各端 chezmoi source 部署；通用与平台扩展清单
 集中在 `vscodium/`（目录名为兼容历史路径保留）。Gentoo PC 以 RSCode 为主力，
-VSCodium 已退役并仅保留回退说明，避免依赖编辑器内的第三方 Settings Sync 插件。
+Windows 也已切换到 RSCode；VSCodium 已退役并仅保留回退说明，避免依赖编辑器内的
+第三方 Settings Sync 插件。
 
 ## 其他配置
 
