@@ -26,6 +26,7 @@ sh -n "$settings/scripts/sync-vscodium.sh"
 sh -n "$settings/pc/scripts/maven-host.sh"
 sh -n "$settings/pc/scripts/cuda-python.sh"
 sh -n "$settings/scripts/verify.sh"
+sh -n "$repo_root/private_dot_local/bin/executable_lean"
 bash -n "$settings/scripts/upgrade-sonicde.sh"
 bash -n "$repo_root/dot_bashrc"
 zsh -n "$repo_root/dot_zshrc"
@@ -46,6 +47,18 @@ for name in (
     path = root / name
     ast.parse(path.read_text(), filename=str(path))
 PY
+python3 - "$repo_root/private_dot_local/bin/executable_chromium-svg-audit" <<'PY'
+import ast
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+ast.parse(path.read_text(), filename=str(path))
+PY
+if [ "$(cat "$repo_root/private_dot_local/bin/symlink_lake")" != "lean" ]; then
+  echo "lake must remain a symlink to the lean launcher" >&2
+  exit 1
+fi
 
 echo "Checking repository patch restoration and desktop upgrade plans"
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover \

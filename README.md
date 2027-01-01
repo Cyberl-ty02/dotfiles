@@ -62,6 +62,15 @@ Rime 0.31 的简体转换由 `zh_hans` 控制；旧配置若用 `simplification`
 `switches`，须在保留个人词库的前提下备份并移除该旧补丁后重新部署 Rime。
 词库、构建缓存和其他机器状态不进入仓库。
 
+用户级开发入口同样由根 chezmoi source 管理：`private_dot_local/bin/executable_lean`
+与 `symlink_lake` 部署为 `~/.local/bin/lean` 和指向它的 `lake`，在用户级
+`org.gnome.Sdk//50` Flatpak 运行时中隔离执行
+`~/.local/share/lean-toolchains/lean-4.37.1-linux` 的官方 Lean 4.37.1；
+`executable_chromium-svg-audit` 部署为 `~/.local/bin/chromium-svg-audit`，供博客
+SVG 门禁通过用户级 `org.chromium.Chromium` 调用。仓库只保存启动封装，不包含工具链、
+Flatpak 运行时、浏览器配置或临时 profile；安装与验证步骤见博客仓库的
+`MAINTENANCE.md` 和 `proofs/README.md`。
+
 先预览用户配置，不会写入 `$HOME`：
 
 ```sh

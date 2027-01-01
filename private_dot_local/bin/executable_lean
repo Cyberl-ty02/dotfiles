@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+toolchain="$HOME/.local/share/lean-toolchains/lean-4.37.1-linux"
+program=${0##*/}
+case "$program" in
+    lean|lake) ;;
+    *) exit 2 ;;
+esac
+
+workdir=$(pwd -P)
+case "${1:-}" in
+    --version|--print-prefix|-v|-V) workdir=$toolchain ;;
+esac
+case "$workdir" in
+    "$toolchain"|"$toolchain"/*) workdir_access="$workdir:ro" ;;
+    *) workdir_access=$workdir ;;
+esac
+
+exec flatpak run \
+    --die-with-parent \
+    --nofilesystem=host:reset \
+    --filesystem="$toolchain:ro" \
+    --filesystem="$workdir_access" \
+    --unshare=network \
+    --cwd="$workdir" \
+    --env="PATH=$toolchain/bin:/usr/bin" \
+    --command="$toolchain/bin/$program" \
+    org.gnome.Sdk//50 "$@"
