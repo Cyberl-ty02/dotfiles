@@ -1,7 +1,10 @@
 # mold：musl 下 LLVMgold 工作线程栈
 
+> 已归档（2027-01-02）：PC 已切换 Wild 0.11.0 并卸载 mold，本组退出活动补丁恢复流程；
+> 这里仅保留历史排错说明，原补丁可从 Git 历史取回。
+
 修复仅针对 musl 构建的 mold 产物，不新增 overlay、env 文件、软件版本上限或全局
-ulimit 设置；全局 mold／ThinLTO 默认不变。
+ulimit 设置；当时全局 mold／ThinLTO 默认不变。
 
 ## 基线、应用与移除
 

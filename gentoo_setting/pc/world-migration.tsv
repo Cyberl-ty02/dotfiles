@@ -76,7 +76,7 @@ sys-boot/efibootmgr	原生已装	sys-boot/efibootmgr-18-r2	安装已核对；运
 sys-boot/mokutil	原生已装	sys-boot/mokutil-0.7.2	安装已核对；运行及旧数据按迁移验收范围检查
 sys-boot/refind	原生已装	sys-boot/refind-0.14.2-r4	官方 musl/Clang 配方及 Btrfs EFI 驱动已安装签名，当前引导链已随新根实机启动；Windows 入口和密钥保留，归档恢复／回退演练另验
 sys-boot/shim	原生已装	sys-boot/shim-16.1_p7	官方 Manifest 验证的 Fedora 载荷及本机签名已准备，当前 shim/rEFInd 链已实机启动；本轮不修改固件变量或私钥
-sys-devel/mold	原生已装／全局默认	sys-devel/mold-2.42.1	Clang 默认及 Portage LD=ld.mold；C/C++/显式 Clang 驱动 Rust 验证通过，内核保留 LLD、UEFI 用 BFD；同槽 LLVMgold 已安装，全局 C/C++ 与 Cargo release ThinLTO 验证通过
+sys-devel/mold	已退役／已卸载	sys-devel/mold-2.42.1	2027-01-02 从 PC world 移除并限定卸载；PC 用户态默认 Wild 0.11.0，LLD 为自动与包级回退，BFD 保留特殊用途；离线回退 binpkg 与历史 mold-musl-stack 记录保留，WSL 独立路线继续 mold
 sys-fs/btrfs-progs	原生已装	sys-fs/btrfs-progs-7.1-r1	安装已核对；运行及旧数据按迁移验收范围检查
 sys-fs/genfstab	原生已装	sys-fs/genfstab-31	安装已核对；运行及旧数据按迁移验收范围检查
 sys-kernel/linux-firmware	原生已装	sys-kernel/linux-firmware-20261224	全量可分发固件以 zstd 压缩安装，保留 Intel／AMD／NVIDIA 和其他按设备选择的固件；当前实机已从 7.3.10 启动，20261224 文件已安装，重新加载或重启后的硬件人工验收另验

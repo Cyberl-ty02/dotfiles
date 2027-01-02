@@ -54,8 +54,8 @@ python3 scripts/restore-repository-patches.py --apply
 ```
 
 仓库配方补丁预检通过后，先在 stage3 原配置下装好 curl 与当前 Clang 槽的 LTO 插件依赖。
-按当前 Clang 主版本选择匹配槽位，避免首次安装提前切换整套 LLVM；mold 仅作为迁移期
-显式恢复选项，Wild 不是引导前提：
+按当前 Clang 主版本选择匹配槽位，避免首次安装提前切换整套 LLVM；mold 已退役（仅保留
+显式恢复与离线回退包），Wild 不是引导前提：
 
 ```sh
 printf '%s\n' 'llvm-core/llvm binutils-plugin' >> /etc/portage/package.use/newroot-bootstrap
@@ -82,11 +82,12 @@ Wild：`wild`／`ld.wild` 入口、每个已安装 Clang 槽的实际 LTO 插件
 多编译单元 ThinLTO 探针（Wild 还验证默认 fork 与 `--no-fork`）及产物 `.comment`
 中的实际链接器标识。Wild 不可用时验证 LLD 自身槽位驱动与原生 ThinLTO，再选择
 LLD；auto 不会回退到 mold。
-`--linker-policy wild` 或 `lld` 只接受所选链接器，失败立即停止；`mold` 仅保留为
-显式迁移恢复选项。选中的链接器统一渲染 `DEFAULT_LINKER`、`LD`、`LDFLAGS`，以及
+`--linker-policy wild` 或 `lld` 只接受所选链接器，失败立即停止；`mold` 仅在 PC 作为
+显式恢复选项保留，WSL 仍独立使用 mold。选中的链接器统一渲染 `DEFAULT_LINKER`、`LD`、`LDFLAGS`，以及
 Clang 22/23（和升级后新安装的槽位）的 `gentoo-linker.cfg`；发现本地配置修改或
 槽位不一致时停止。新机可先使用 stage3 自带 LLD 完成引导，之后再安装 Wild
-并重新预览；Phase 4 切换前活动系统全局默认保持不变。独立工具链可通过
+并重新预览；PC 活动系统已于 2027-01-02 切换为 Wild 默认并退役 mold，完整 world
+尚未逐包重建验收。独立工具链可通过
 `scripts/configure-linker.sh --policy auto|wild|lld --dry-run` 预览，
 `--apply` 写入并通过回读/配置探针验证；备份保存在 `/var/backups/linker-setup`，
 并可用 `--restore` 回退。
@@ -95,7 +96,8 @@ Locale、可选 xmake 入口、Flatpak、签名与最后的软件预演按博客
 2026-12-25 已验证官方 `stage3-amd64-musl-llvm-openrc-20261115T170104Z` 的
 归档及 DIGESTS 签名、SHA512 和 BLAKE2B，在隔离 chroot 内使用五仓的只读
 核验基线完成 39 项实际引导安装（含 Git 2.56.1、LLVM／LLVMgold 22、mold 2.42.1）
-及 PC 配置部署，CHOST、ELIBC、LD 分别为 `x86_64-pc-linux-musl`、`musl`、`ld.mold`。
+及 PC 配置部署，CHOST、ELIBC、LD 分别为 `x86_64-pc-linux-musl`、`musl`、`ld.mold`
+（当时基线；2027-01-02 已切换 Wild 并退役 mold）。
 
 干净根的初次预演确认 GLib／HarfBuzz／Pillow 依赖环；安装基础软件前可临时使用
 `dev-python/pillow -truetype`，安装后移除此规则并恢复完整 Pillow。完整清单应使用
@@ -128,11 +130,30 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
 
 - Clang／libc++ 与全局 ThinLTO 保持；不默认全局 `~amd64` 或编译缓存。
   用户态链接器统一由 `deploy-portage.py`／`configure-linker.sh` 管理：正式策略为
-  `auto`（优先已验证的 Wild，失败回退 LLD）、`wild` 与 `lld`，mold 仅作为迁移期
-  显式恢复选项，不作为未来默认。内核、Wild 自身引导与 LLDB 继续使用不带用户态
+  `auto`（优先已验证的 Wild，失败回退 LLD）、`wild` 与 `lld`，mold 已从 PC 退役，
+  仅作为显式恢复选项保留；WSL 保持独立 mold 路线。内核、Wild 自身引导与 LLDB 继续使用不带用户态
   LTO 的 `linker-lld`，GNU-EFI／rEFInd 保留 BFD；普通用户态包确认 Wild 不兼容时，
   在 `package.env/desktop` 显式登记 `<包原子> linker-lld-thin` 并清理构建目录后重建，
-  不创建全局链接失败自动回退包装器。本阶段尚未修改活动系统默认链接器。
+  不创建全局链接失败自动回退包装器。2027-01-02 Phase 4–7 已把活动系统切换为
+  Wild 默认并卸载 mold；完整 world、Qt、Firefox、Thunderbird 尚未逐包重建验收，
+  长期稳定性待后续维护周期观察。
+- 2027-01-02 Phase 4–7 切换与退役：先保留 `/root/wild-phase4-before-20270102-124755`
+  基线备份及 mold／Wild 离线 binpkg（mold `2.42.1-1` SHA256
+  `5000684e054dbc319fe2ebde177a9fc1b744b45780ebb0b0571c4a11016d0920`；
+  Wild `0.11.0-3` SHA256
+  `c4b75fa55c9116da81acf2e361619bf2b9ba4b6f4246e03582a2bf7d81f4295d`）。
+  `deploy-portage.py musl config --linker-policy auto --apply` 实际选择
+  `auto -> wild`，活动 `DEFAULT_LINKER=wild`、`LD=ld.wild`，Clang 22／23 槽位均为
+  `-fuse-ld=wild`；切换前配置备份为 `/root/portage-before-0u4ahiib/portage`。
+  Clang 22／23 C／C++ ThinLTO、Cargo ThinLTO、Make／CMake／Ninja／Meson／Xmake
+  原生与 `trybuild=make` 转接、共享库 RELR／BIND_NOW 及 96 TU 默认 fork ThinLTO
+  链接均运行通过，产物确认为 musl、非执行栈、RELRO、BIND_NOW 与 Wild 链接器标识；
+  正常 Portage 沙箱 `--buildpkgonly --usepkg=n --nodeps --select net-misc/curl`
+  构建 curl 8.23.0-r1 成功且未覆盖系统安装。随后从 world 移除并限定卸载
+  `sys-devel/mold-2.42.1`，还原 Gentoo 仓库 mold 配方补丁，归档
+  `mold-musl-stack` 补丁组；mold 卸载后 Wild 与 LLD 的 C／C++／Cargo／Xmake
+  构建运行回归通过。Rust 链接时 Wild 0.11.0 提示 `-z text is not yet supported`
+  警告但构建运行正常，未关闭 ThinLTO 或安全参数，后续跟踪上游支持。
 - 2027-01-02 Phase 3 链接器策略隔离验收：`verify.sh pc` 49 项回归通过；临时根完成
   Wild 预览／应用／幂等重跑／备份恢复，活动 `/etc` 基线哈希未变；Clang 22 与 23
   的 Wild／LLD／mold 渲染配置均实际编译运行，Xmake 原生项目与 `trybuild=make`
@@ -689,9 +710,9 @@ musl 下 Wild 0.11.0 原有产物 `PT_GNU_STACK` 为 0，curl ThinLTO 的 LLVM �
 工作线程会静默失败或 SIGSEGV；补丁仅在 musl 下追加 8MiB 非可执行默认栈，
 重建后同批 252 对象 `--no-fork` 重链接、完整 curl 8.23.0 构建及 111/111
 隔离矩阵通过。隔离 Portage 正常沙箱对 tree／curl 的 Wild／mold／LLD 三路构建
-成功，并从二进制包 `.comment` 核对实际链接器。性能对照、默认未切换、
-Clang 22／23 配置差异及移除条件见补丁组说明；当前不卸载 mold，等待 Phase 3
-授权后再统一链接器管理。
+成功，并从二进制包 `.comment` 核对实际链接器。性能对照、Clang 22／23 配置差异
+及移除条件见补丁组说明；Phase 2／3 当时未切换默认或卸载 mold，后续切换与退役
+记录见“工具链与维护”。
 
 ## 专项源码重建
 

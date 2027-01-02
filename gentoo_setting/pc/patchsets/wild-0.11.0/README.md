@@ -1,8 +1,9 @@
 # Wild 0.11.0 正式版本与 musl 线程栈
 
 本补丁组以正式发布归档导入 `sys-devel/wild-0.11.0`，用于 Phase 2 的
-原生 musl／LLVM 隔离验证，并在 Phase 3 接入统一链接器策略。当前活动系统的
-默认链接器尚未切换，不加入 world、不新增 overlay；mold 与 LLD 继续保留。
+原生 musl／LLVM 隔离验证，并在 Phase 3 接入统一链接器策略。2027-01-02
+Phase 4–7 已将 PC 活动系统默认切换为 Wild 并退役 mold；Wild 已加入 world，
+mold 与 Wild 的离线回退包保留，不新增 overlay，LLD 为自动与包级回退。
 
 ## 配方、Manifest 与应用
 
@@ -36,8 +37,8 @@ python3 scripts/restore-repository-patches.py --apply
 ```
 
 工具先只读预检、备份；上游出现相同 0.11.0 配方时自动跳过 ebuild 导入，仅补齐
-Manifest；上游出现不同实现时停止并报告。默认链接器保持不变时，先在已有 Gentoo
-仓库部署上述补丁，再预演并安装：
+Manifest；上游出现不同实现时停止并报告。在已有 Gentoo 仓库部署上述补丁后，
+预演并安装：
 
 ```sh
 emerge --pretend =sys-devel/wild-0.11.0
@@ -132,11 +133,38 @@ Rust ThinLTO／Full LTO／无 LTO 与多线程构建工具也全部通过。
   `LD_PRELOAD` 或可执行栈。Phase 3 验证完成后活动默认仍保持不变，正式切换与 mold
   退役另行授权。
 
+## Phase 4–7 正式迁移（2027-01-02）
+
+- Phase 4A：保留 `/root/wild-phase4-before-20270102-124755` 基线备份及切换前
+  `/root/portage-before-0u4ahiib/portage`；生成 mold `2.42.1-1` 与 Wild
+  `0.11.0-3` 离线 binpkg，SHA256 分别为
+  `5000684e054dbc319fe2ebde177a9fc1b744b45780ebb0b0571c4a11016d0920` 与
+  `c4b75fa55c9116da81acf2e361619bf2b9ba4b6f4246e03582a2bf7d81f4295d`，
+  并在临时空根验证 mold 与 Wild 包均可仅凭本地包解析恢复。
+- Phase 4B：`deploy-portage.py musl config --linker-policy auto --apply`
+  实际选择 `auto -> wild`；活动 `DEFAULT_LINKER=wild`、`LD=ld.wild`，Clang 22／23
+  槽位统一为 `-fuse-ld=wild`，内核／UEFI／Wild 自身引导与 LLDB 例外保持不变。
+- Phase 4C：Clang 22／23 C／C++ ThinLTO、Cargo ThinLTO、Make、CMake+Make、
+  CMake+Ninja、Meson+Ninja、Xmake 原生与 `--trybuild=make`、共享库 RELR／BIND_NOW
+  及 96 TU 默认 fork ThinLTO 全部构建运行通过，产物为 musl、非执行栈、RELRO、
+  BIND_NOW 且 `.comment` 标识 Wild；正常 Portage 沙箱
+  `emerge --buildpkgonly --oneshot --usepkg=n --nodeps --select net-misc/curl`
+  构建 curl 8.23.0-r1 成功，配置日志确认使用 `ld.wild`，未覆盖系统安装。
+- Phase 4D／5／6：审计确认 PC 无其他 mold 活动依赖后，从 world 移除并限定卸载
+  `sys-devel/mold-2.42.1`，恢复 Gentoo 仓库 mold 配方补丁；活动配置无 mold 设置，
+  WSL 与共享开发清单保留独立 mold 路线。mold 卸载后 Wild 与 LLD 的 C／C++、
+  Cargo ThinLTO、Xmake 构建运行回归通过。
+- 参数兼容记录：Cargo ThinLTO 使用 Wild 时提示
+  `wild: -z text is not yet supported`，构建与运行成功；未关闭 ThinLTO、RELRO、
+  PIE 或其他安全参数，后续跟踪上游对该选项的支持。
+- 验收边界：未执行 `emerge -e @world`，完整 world、Qt、Firefox、Thunderbird
+  未逐包重建验收；长期稳定性需后续维护周期自然观察。
+
 ## 移除条件
 
 上游默认产物提供等效的 8MiB 非可执行栈保证（或等价修复 LLVMgold 插件工作线程
 栈）后，重新验证 GNU_STACK、curl ThinLTO 与 `--no-fork` 复现、隔离 Portage
 构建，再撤回本配方补丁。Gentoo 官方仓库出现 0.11.0 正式配方时，恢复工具自动跳过
 导入并继续核对 Manifest，不再需要本补丁组；若上游采用不同实现则先人工复核，
-不得强打或降低校验。后续若进入默认链接器切换，另按专项阶段调整 package.env 与
-全局链接器管理，不在本补丁组内擅自切换。
+不得强打或降低校验。默认链接器切换已在 Phase 4–7 完成；后续上游接管配方时
+按上述条件复核，不自动回退默认，也不在补丁组内擅自变更全局策略。

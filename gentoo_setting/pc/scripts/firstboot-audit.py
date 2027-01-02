@@ -37,7 +37,7 @@ def linker_report() -> dict:
         configured.get("output", "").strip()
         if configured.get("exit") == 0
         else ""
-    ) or "mold"
+    ) or "wild"
     executable = {
         "wild": "wild",
         "lld": "ld.lld",

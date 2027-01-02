@@ -6,6 +6,10 @@ SHA512 校验；Makefile 探测源文件 SHA256 为
 xmake 已在 world 中，无须通过上游
 安装脚本或 xmake 自更新覆盖 Portage 管理的文件。
 
+2027-01-02 PC 正式把用户态默认链接器切换为 Wild 0.11.0，并保留 LLD 回退；
+xmake 兼容优先入口与 `--trybuild=make` 转接保持不变，已随最终编译矩阵用 Wild 复验。
+mold 已从 PC 退役；下文的 mold 及内核链接试验记录保留为历史证据，不代表当前默认。
+
 ## 系统构建边界
 
 xmake 是使用 `xmake.lua` 的构建系统，不是 Makefile 解释器，不能替换

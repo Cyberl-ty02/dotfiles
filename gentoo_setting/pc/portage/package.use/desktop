@@ -40,7 +40,7 @@ kde-plasma/kwin-x11 lock
 kde-plasma/plasma-workspace fontconfig ksysguard networkmanager policykit screencast -systemd
 kde-plasma/powerdevil -filecaps
 
-# Matching LLVMgold plugin for the global mold + Clang ThinLTO default.
+# Matching LLVMgold plugin for the global Wild + Clang ThinLTO default.
 llvm-core/llvm binutils-plugin
 media-fonts/nerdfonts intelonemono nerdfontssymbolsonly
 media-fonts/noto -extra

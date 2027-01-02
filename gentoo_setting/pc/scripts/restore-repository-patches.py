@@ -252,7 +252,7 @@ def main():
 def restore(ap, args, temporary):
     base = Path(__file__).resolve().parent.parent
     groups = {
-        'gentoo': [('dragonwell-21.0.13', '0002'), ('mold-musl-stack', '*'),
+        'gentoo': [('dragonwell-21.0.13', '0002'),
                    ('sec-keys-short-gnupghome', '*')],
         'gentoo-zh': [('dragonwell-21.0.13', '0001'),
                       ('dragonwell-21.0.13', '0003'),
