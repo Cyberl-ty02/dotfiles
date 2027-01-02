@@ -551,7 +551,7 @@ def probe_config_file(
             )
 
 
-def verify_musl_linker(
+def verify_userland_linker(
     linker: str,
     *,
     clang_tools: list[ClangTool] | None = None,
@@ -580,10 +580,10 @@ def verify_musl_linker(
     return linker
 
 
-def select_musl_linker(
+def select_userland_linker(
     policy: str,
     *,
-    verifier: Callable[[str], str] = verify_musl_linker,
+    verifier: Callable[[str], str] = verify_userland_linker,
     echo: Callable[[str], None] = print,
 ) -> str:
     if policy not in POLICIES:
@@ -600,6 +600,12 @@ def select_musl_linker(
             "Neither Wild nor LLD passed verification: " + "; ".join(failures)
         )
     return verifier(policy)
+
+
+# Compatibility names for callers and historical documentation that still use
+# the musl-specific spelling. Both PC musl and WSL glibc share the same probe.
+verify_musl_linker = verify_userland_linker
+select_musl_linker = select_userland_linker
 
 
 def clang_binary_for_major(

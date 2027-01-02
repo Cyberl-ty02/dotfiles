@@ -237,10 +237,35 @@ def apply_repository_command(command):
     subprocess.run(command + ['--apply'], check=True, umask=0o022)
 
 
+def shared_patch_commands(base, repos_root, temporary):
+    """Prepare the cross-role Wild recipe without applying PC-only patches."""
+    gentoo_root = repos_root / 'gentoo'
+    command = [
+        sys.executable,
+        str(base / 'scripts/apply-patch-if-needed.py'),
+        '--root',
+        str(gentoo_root),
+    ]
+    patches = wild_patches(base, repos_root, temporary)
+    directory = temporary / 'gentoo-shared'
+    directory.mkdir()
+    prepared = prepare_repository_patches(gentoo_root, patches, directory)
+    if not prepared:
+        return None
+    for path in prepared:
+        command += ['--patch', str(path)]
+    return command
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--repos-root', type=Path, default=Path('/var/db/repos'))
     ap.add_argument('--apply', action='store_true')
+    ap.add_argument(
+        '--shared',
+        action='store_true',
+        help='only restore cross-role patchsets (currently Wild) instead of PC-only groups',
+    )
     args = ap.parse_args()
     with tempfile.TemporaryDirectory(prefix='musl-repository-preflight-') as temporary:
         try:
@@ -251,6 +276,15 @@ def main():
 
 def restore(ap, args, temporary):
     base = Path(__file__).resolve().parent.parent
+    if args.shared:
+        command = shared_patch_commands(base, args.repos_root, temporary)
+        if command is None:
+            print('Shared patches: reviewed Wild recipe and Manifest already current; skip.')
+            return
+        subprocess.run(command, check=True)
+        if args.apply:
+            apply_repository_command(command)
+        return
     groups = {
         'gentoo': [('dragonwell-21.0.13', '0002'),
                    ('sec-keys-short-gnupghome', '*')],

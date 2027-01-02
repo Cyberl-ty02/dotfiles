@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preview, apply, verify or restore the PC userland linker policy."""
+"""Preview, apply, verify or restore the PC/WSL userland linker policy."""
 from __future__ import annotations
 
 import argparse
@@ -12,7 +12,10 @@ import tempfile
 
 
 SETTINGS = Path(__file__).resolve().parents[1]
-PC = SETTINGS / "pc"
+PROFILES = {
+    "pc": SETTINGS / "pc",
+    "wsl": SETTINGS / "wsl",
+}
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
@@ -33,6 +36,12 @@ def parse_arguments():
         action="append",
         default=[],
         help="Clang slot to configure; repeat for multiple slots",
+    )
+    parser.add_argument(
+        "--profile",
+        choices=tuple(PROFILES),
+        default="pc",
+        help="Configuration profile to render (default: pc)",
     )
     parser.add_argument("--root", type=Path, default=Path("/"), help=argparse.SUPPRESS)
     parser.add_argument("--backup-dir", type=Path, help="parent directory for backups")
@@ -63,9 +72,9 @@ def configured_majors(args, root: Path) -> list[str]:
 
 
 def rendered_configs(
-    majors: list[str], linker: str, root: Path
+    profile: Path, majors: list[str], linker: str, root: Path
 ) -> tuple[dict[Path, bytes], dict[Path, str]]:
-    template_make = PC / "portage/make.conf"
+    template_make = profile / "portage/make.conf"
     target_make = root / "etc/portage/make.conf"
     if not template_make.is_file():
         raise ValueError(f"Repository make.conf template missing: {template_make}")
@@ -84,7 +93,7 @@ def rendered_configs(
     if desired_make != existing_make:
         changes[target_make] = desired_make.encode()
     for major in majors:
-        template_path = PC / "clang" / major / "gentoo-linker.cfg"
+        template_path = profile / "clang" / major / "gentoo-linker.cfg"
         template = (
             template_path.read_text()
             if template_path.is_file()
@@ -156,11 +165,13 @@ def main() -> int:
             return 0
 
         majors = configured_majors(args, root)
-        selected = linker_policy.select_musl_linker(policy)
+        selected = linker_policy.select_userland_linker(policy)
         print(f"Selected linker policy: {policy} -> {selected}")
         if selected == "mold":
             print("Note: mold is a transitional recovery option, not a formal policy.")
-        changes, config_paths = rendered_configs(majors, selected, root)
+        changes, config_paths = rendered_configs(
+            PROFILES[args.profile], majors, selected, root
+        )
         verify_config_paths(config_paths, selected, root)
         for target in changes:
             action = "update" if target.exists() else "create"

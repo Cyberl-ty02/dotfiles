@@ -42,6 +42,21 @@ class MakeConfRendering(unittest.TestCase):
                 if linker != "mold":
                     self.assertNotIn("-fuse-ld=mold", assignments["LDFLAGS"])
 
+    def test_wsl_template_renders_without_mold_default(self):
+        template = (
+            Path(__file__).resolve().parents[2]
+            / "wsl/portage/make.conf"
+        ).read_text()
+        self.assertEqual(policy.managed_make_conf_linker(template, template), "wild")
+        for linker in policy.FORMAL_POLICIES[1:]:
+            with self.subTest(linker=linker):
+                rendered = policy.render_make_conf(template, linker)
+                assignments = policy._parse_assignments(rendered)
+                self.assertEqual(assignments["DEFAULT_LINKER"], linker)
+                self.assertEqual(assignments["LD"], f"ld.{linker}")
+                self.assertIn("${CLANG_LTO_LINK_FLAGS}", assignments["LDFLAGS"])
+                self.assertNotIn("-fuse-ld=mold", assignments["LDFLAGS"])
+
     def test_legacy_formula_is_recognized_and_comments_survive(self):
         template = (
             Path(__file__).resolve().parents[2]
@@ -78,15 +93,16 @@ class MakeConfRendering(unittest.TestCase):
 class ClangConfigRendering(unittest.TestCase):
     def test_slots_render_the_same_linker_and_preserve_comments(self):
         repo = Path(__file__).resolve().parents[2]
-        first = (repo / "pc/clang/22/gentoo-linker.cfg").read_text()
-        second = (repo / "pc/clang/23/gentoo-linker.cfg").read_text()
-        for linker in policy.LINKERS:
-            with self.subTest(linker=linker):
-                rendered_first = policy.render_clang_config(first, linker)
-                rendered_second = policy.render_clang_config(second, linker)
-                self.assertEqual(rendered_first, rendered_second)
-                self.assertEqual(policy.active_clang_linker(rendered_first), linker)
-                self.assertIn("clang-linker-config", rendered_first)
+        for role in ("pc", "wsl"):
+            first = (repo / f"{role}/clang/22/gentoo-linker.cfg").read_text()
+            second = (repo / f"{role}/clang/23/gentoo-linker.cfg").read_text()
+            for linker in policy.LINKERS:
+                with self.subTest(role=role, linker=linker):
+                    rendered_first = policy.render_clang_config(first, linker)
+                    rendered_second = policy.render_clang_config(second, linker)
+                    self.assertEqual(rendered_first, rendered_second)
+                    self.assertEqual(policy.active_clang_linker(rendered_first), linker)
+                    self.assertIn("clang-linker-config", rendered_first)
 
     def test_managed_clang_config_rejects_extra_or_unknown_options(self):
         base = policy.DEFAULT_CLANG_CONFIG.replace("-fuse-ld=wild", "-fuse-ld=lld")
@@ -205,10 +221,10 @@ class PluginValidation(unittest.TestCase):
 
 
 class LinkerSelection(unittest.TestCase):
-    def test_verify_musl_linker_checks_every_clang_slot(self):
+    def test_verify_userland_linker_checks_every_clang_slot(self):
         calls = []
         tools = [policy.ClangTool("22", "clang-22"), policy.ClangTool("23", "clang-23")]
-        result = policy.verify_musl_linker(
+        result = policy.verify_userland_linker(
             "wild",
             clang_tools=tools,
             which=lambda command: command,
@@ -226,9 +242,9 @@ class LinkerSelection(unittest.TestCase):
             ],
         )
 
-    def test_verify_musl_linker_reports_missing_linker_or_probe_failure(self):
+    def test_verify_userland_linker_reports_missing_linker_or_probe_failure(self):
         with self.assertRaisesRegex(policy.LinkerUnavailable, "Install ld.wild"):
-            policy.verify_musl_linker(
+            policy.verify_userland_linker(
                 "wild",
                 clang_tools=[policy.ClangTool("23", "clang")],
                 which=lambda command: None if command == "ld.wild" else command,
@@ -236,7 +252,7 @@ class LinkerSelection(unittest.TestCase):
                 probe=lambda linker, binary: None,
             )
         with self.assertRaisesRegex(policy.LinkerUnavailable, "verification failed"):
-            policy.verify_musl_linker(
+            policy.verify_userland_linker(
                 "wild",
                 clang_tools=[policy.ClangTool("23", "clang")],
                 which=lambda command: command,
@@ -254,7 +270,7 @@ class LinkerSelection(unittest.TestCase):
             return linker
 
         self.assertEqual(
-            policy.select_musl_linker("auto", verifier=wild_ok, echo=lambda text: None),
+            policy.select_userland_linker("auto", verifier=wild_ok, echo=lambda text: None),
             "wild",
         )
         self.assertEqual(calls, ["wild"])
@@ -269,13 +285,39 @@ class LinkerSelection(unittest.TestCase):
             return linker
 
         self.assertEqual(
-            policy.select_musl_linker(
+            policy.select_userland_linker(
                 "auto", verifier=wild_fails, echo=messages.append
             ),
             "lld",
         )
         self.assertEqual(calls, ["wild", "lld"])
         self.assertIn("wild unavailable", messages[0])
+
+    def test_auto_falls_back_for_wild_plugin_or_slot_failure(self):
+        for failure in (
+            "LLVM LTO plugin is missing for Clang 23",
+            "LLVM LTO plugin for Clang 23 points outside slot 23",
+        ):
+            calls = []
+
+            def verifier(linker):
+                calls.append(linker)
+                if linker == "wild":
+                    raise policy.LinkerUnavailable(failure)
+                return linker
+
+            with self.subTest(failure=failure):
+                self.assertEqual(
+                    policy.select_userland_linker(
+                        "auto", verifier=verifier, echo=lambda text: None
+                    ),
+                    "lld",
+                )
+                self.assertEqual(calls, ["wild", "lld"])
+                with self.assertRaisesRegex(policy.LinkerUnavailable, failure):
+                    policy.select_userland_linker(
+                        "wild", verifier=verifier, echo=lambda text: None
+                    )
 
     def test_auto_failure_and_explicit_policies_never_silently_fallback(self):
         calls = []
@@ -285,25 +327,26 @@ class LinkerSelection(unittest.TestCase):
             raise policy.LinkerUnavailable(f"{linker} failed")
 
         with self.assertRaisesRegex(policy.LinkerUnavailable, "Neither Wild nor LLD"):
-            policy.select_musl_linker(
+            policy.select_userland_linker(
                 "auto", verifier=fail_all, echo=lambda text: None
             )
         self.assertEqual(calls, ["wild", "lld"])
         for selected in ("wild", "lld", "mold"):
             calls.clear()
             with self.assertRaises(policy.LinkerUnavailable):
-                policy.select_musl_linker(
+                policy.select_userland_linker(
                     selected, verifier=fail_all, echo=lambda text: None
                 )
             self.assertEqual(calls, [selected])
         calls.clear()
         self.assertEqual(
-            policy.select_musl_linker(
+            policy.select_userland_linker(
                 "mold", verifier=lambda linker: calls.append(linker) or linker
             ),
             "mold",
         )
         self.assertEqual(calls, ["mold"])
+        self.assertIs(policy.select_musl_linker, policy.select_userland_linker)
 
 
 class ProbeBehaviour(unittest.TestCase):

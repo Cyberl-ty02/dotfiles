@@ -5,3 +5,4 @@ dev-lang/go-bootstrap lowjobs
 dev-lang/rust lowjobs
 dev-util/pixi lowjobs
 net-libs/nodejs lowjobs
+=sys-devel/wild-0.11.0 linker-lld

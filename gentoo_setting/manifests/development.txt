@@ -7,4 +7,4 @@ dev-lang/rust-bin
 dev-python/uv
 dev-util/pixi
 dev-util/pkgconf
-sys-devel/mold
+sys-devel/wild

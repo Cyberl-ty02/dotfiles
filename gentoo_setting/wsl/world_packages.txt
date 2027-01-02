@@ -31,6 +31,6 @@ media-fonts/nerdfonts
 media-fonts/noto-cjk
 sys-apps/fd
 sys-apps/ripgrep
-sys-devel/mold
+sys-devel/wild
 sys-process/btop
 sys-process/cronie

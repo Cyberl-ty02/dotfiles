@@ -1,0 +1,6 @@
+# Explicit package-level fallback when Wild cannot link a package.
+# Retain ThinLTO, RELR and the reviewed security flags; clean the package build directory.
+CFLAGS="${COMMON_FLAGS} ${CLANG_LTO_FLAGS}"
+CXXFLAGS="${COMMON_FLAGS} ${CLANG_LTO_FLAGS}"
+LD="ld.lld"
+LDFLAGS="-fuse-ld=lld ${CLANG_LTO_FLAGS} ${CLANG_LTO_LINK_FLAGS} -Wl,-O1 -Wl,--as-needed -Wl,-z,pack-relative-relocs"

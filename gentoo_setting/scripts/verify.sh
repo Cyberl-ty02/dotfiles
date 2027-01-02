@@ -174,6 +174,45 @@ for path in paths:
                 raise SystemExit(f"{path}:{line_number}: {error}") from error
 PY
 
+echo "Checking unified PC/WSL linker policy"
+python3 - "$settings" <<'PY'
+from pathlib import Path
+import sys
+
+settings = Path(sys.argv[1])
+for role in ("pc", "wsl"):
+    make_conf = settings / role / "portage/make.conf"
+    active = [
+        line.strip()
+        for line in make_conf.read_text().splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    joined = "\n".join(active)
+    for required in (
+        'DEFAULT_LINKER="wild"',
+        'LD="ld.wild"',
+        "CLANG_LTO_LINK_FLAGS=",
+    ):
+        if required not in joined:
+            raise SystemExit(f"{make_conf} is missing {required}")
+    if "-fuse-ld=mold" in joined:
+        raise SystemExit(f"{make_conf} still selects mold")
+    world = (settings / role / "world_packages.txt").read_text().splitlines()
+    if "sys-devel/mold" in world or "sys-devel/wild" not in world:
+        raise SystemExit(f"{role} world must select Wild instead of mold")
+
+development = (settings / "manifests/development.txt").read_text().splitlines()
+if "sys-devel/mold" in development or "sys-devel/wild" not in development:
+    raise SystemExit("shared development manifest must select Wild instead of mold")
+
+for relative in (
+    "wsl/portage/env/linker-lld",
+    "wsl/portage/env/linker-lld-thin",
+):
+    if not (settings / relative).is_file():
+        raise SystemExit(f"missing WSL linker environment: {relative}")
+PY
+
 echo "Checking PC and WSL privilege policy boundaries"
 for role_name in pc wsl; do
   world_list="$settings/$role_name/world_packages.txt"

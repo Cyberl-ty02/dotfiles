@@ -15,7 +15,7 @@ spec.loader.exec_module(deploy)
 
 
 class DeploymentToolchain(unittest.TestCase):
-    @patch.object(deploy.linker_policy, "select_musl_linker", return_value="wild")
+    @patch.object(deploy.linker_policy, "select_userland_linker", return_value="wild")
     @patch.object(deploy.shutil, "which", side_effect=lambda command: command)
     def test_musl_policies_delegate_to_shared_selector(self, which, select):
         for policy, expected in (
@@ -34,15 +34,24 @@ class DeploymentToolchain(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ld.lld"):
             deploy.verify_toolchain("musl", "wild")
 
-    @patch.object(deploy.linker_policy, "probe_linker")
-    @patch.object(deploy.subprocess, "run")
+    @patch.object(deploy.linker_policy, "select_userland_linker", return_value="wild")
     @patch.object(deploy.shutil, "which", side_effect=lambda command: command)
-    def test_wsl_keeps_verified_mold_route(self, which, run, probe):
-        run.return_value.returncode = 0
-        self.assertEqual(deploy.verify_toolchain("wsl"), "mold")
-        probe.assert_called_once_with("mold")
-        with self.assertRaisesRegex(ValueError, "WSL"):
-            deploy.verify_toolchain("wsl", "lld")
+    def test_wsl_policies_delegate_to_shared_selector(self, which, select):
+        for policy, expected in (
+            (None, "wild"),
+            ("auto", "wild"),
+            ("wild", "wild"),
+            ("lld", "lld"),
+        ):
+            select.return_value = expected
+            with self.subTest(policy=policy):
+                self.assertEqual(deploy.verify_toolchain("wsl", policy), expected)
+                select.assert_called_with(policy or "auto")
+
+    @patch.object(deploy.shutil, "which", side_effect=lambda command: None if command == "ld.lld" else command)
+    def test_wsl_missing_lld_stops_before_selection(self, which):
+        with self.assertRaisesRegex(ValueError, "ld.lld"):
+            deploy.verify_toolchain("wsl", "auto")
 
 
 class ConfigPlanTests(unittest.TestCase):
@@ -198,22 +207,106 @@ class ConfigPlanTests(unittest.TestCase):
             )
             self.assertIn("clang-linker-config", config)
 
-    def test_wsl_plan_is_not_changed_by_musl_linker_policy(self):
+    def test_wsl_plan_renders_make_conf_and_clang_slots_without_pc_patches(self):
         source = deploy.SETTINGS / "wsl/portage"
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             plan = deploy.build_config_plan(
                 source,
                 "wsl",
-                "mold",
+                "wild",
                 target_root=root,
                 portage_root=root / "etc/portage",
+                clang_majors=["22", "23"],
             )
-            self.assertEqual(
-                plan.files[root / "etc/portage/make.conf"],
-                (source / "make.conf").read_bytes(),
+            make_conf = plan.files[root / "etc/portage/make.conf"].decode()
+            assignments = deploy.linker_policy._parse_assignments(make_conf)
+            self.assertEqual(assignments["DEFAULT_LINKER"], "wild")
+            self.assertEqual(assignments["LD"], "ld.wild")
+            self.assertIn("-fuse-ld=wild ${CLANG_LTO_FLAGS}", assignments["LDFLAGS"])
+            self.assertIn("${CLANG_LTO_LINK_FLAGS}", assignments["LDFLAGS"])
+            for major in ("22", "23"):
+                config = plan.files[
+                    root / "etc/clang" / major / "gentoo-linker.cfg"
+                ].decode()
+                self.assertEqual(
+                    deploy.linker_policy.active_clang_linker(config), "wild"
+                )
+            self.assertFalse(
+                any("patches" in path.parts for path in plan.files)
             )
-            self.assertFalse(any(path.parent.name == "clang" for path in plan.files))
+            lld_plan = deploy.build_config_plan(
+                source,
+                "wsl",
+                "lld",
+                target_root=root,
+                portage_root=root / "etc/portage",
+                clang_majors=["22", "23"],
+            )
+            assignments = deploy.linker_policy._parse_assignments(
+                lld_plan.files[root / "etc/portage/make.conf"].decode()
+            )
+            self.assertEqual(assignments["DEFAULT_LINKER"], "lld")
+            self.assertEqual(assignments["LD"], "ld.lld")
+            self.assertTrue(
+                assignments["LDFLAGS"].startswith(
+                    "-fuse-ld=lld ${CLANG_LTO_FLAGS} ${CLANG_LTO_LINK_FLAGS} "
+                )
+            )
+
+    def test_wsl_local_make_conf_change_stops_and_rolls_back(self):
+        source = deploy.SETTINGS / "wsl/portage"
+        template = (source / "make.conf").read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            portage_root = root / "etc/portage"
+            make = portage_root / "make.conf"
+            make.parent.mkdir(parents=True)
+            make.write_text(
+                template.replace('MAKEOPTS="-j10 -l10"', 'MAKEOPTS="-j2 -l2"')
+            )
+            with self.assertRaisesRegex(ValueError, "local modifications"):
+                deploy.build_config_plan(
+                    source,
+                    "wsl",
+                    "wild",
+                    target_root=root,
+                    portage_root=portage_root,
+                    clang_majors=["23"],
+                )
+            make.write_text(template)
+            original = make.read_bytes()
+            plan = deploy.build_config_plan(
+                source,
+                "wsl",
+                "lld",
+                target_root=root,
+                portage_root=portage_root,
+                clang_majors=["23"],
+            )
+            changes = deploy.review(
+                plan.files,
+                "config",
+                portage_root=portage_root,
+                replaceable=plan.replaceable,
+            )
+            calls = []
+
+            def failing_writer(path, content, mode):
+                calls.append(path)
+                if len(calls) == 2:
+                    raise OSError("injected WSL write failure")
+                deploy.linker_policy._write_atomic(path, content, mode)
+
+            with self.assertRaisesRegex(OSError, "injected"):
+                deploy.apply_plan(
+                    changes,
+                    portage_root=portage_root,
+                    backup_parent=root,
+                    writer=failing_writer,
+                )
+            self.assertEqual(make.read_bytes(), original)
+            self.assertFalse((root / "etc/clang/23/gentoo-linker.cfg").exists())
 
     def test_written_config_verification_probes_every_slot(self):
         with tempfile.TemporaryDirectory() as directory:

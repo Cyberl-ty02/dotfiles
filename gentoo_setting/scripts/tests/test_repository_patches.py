@@ -220,6 +220,7 @@ src_configure() {
         self.apply(generated)
         recipe = (directory / 'wild-0.11.0.ebuild').read_text()
         self.assertIn('+lto', recipe)
+        self.assertIn('use elibc_musl && append-ldflags', recipe)
         self.assertIn(
             'append-ldflags "-Wl,-z,stack-size=8388608"', recipe)
         manifest = (directory / 'Manifest').read_text()
@@ -238,6 +239,26 @@ src_configure() {
         with self.assertRaisesRegex(ValueError, 'different Wild 0.11.0 recipe'):
             RESTORE.wild_patches(PC, self.root.parent, self.generated)
         self.assertEqual(recipe.read_bytes(), original)
+
+    def test_shared_entrypoint_restores_only_wild_without_pc_repositories(self):
+        directory = self.wild_fixture()
+        result = subprocess.run(
+            [sys.executable, str(PC / 'scripts/restore-repository-patches.py'),
+             '--shared', '--repos-root', str(self.root.parent)],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse((self.root.parent / 'gentoo-zh').exists())
+        self.assertEqual(sorted(path.name for path in directory.iterdir()), [])
+
+        patches = RESTORE.wild_patches(PC, self.root.parent, self.generated)
+        self.apply(RESTORE.prepare_repository_patches(
+            self.root, patches, self.generated))
+        again = subprocess.run(
+            [sys.executable, str(PC / 'scripts/restore-repository-patches.py'),
+             '--shared', '--repos-root', str(self.root.parent)],
+            capture_output=True, text=True)
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertIn('already current; skip', again.stdout)
 
 if __name__ == '__main__':
     unittest.main()

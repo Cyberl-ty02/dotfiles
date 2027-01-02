@@ -105,8 +105,10 @@ def build_config_plan(
     portage_root=None,
     clang_majors=None,
 ):
-    if route == "musl" and linker not in linker_policy.LINKERS:
-        raise ValueError(f"Unsupported musl linker: {linker}")
+    if route not in PROFILES:
+        raise ValueError(f"Unsupported deployment route: {route}")
+    if linker not in linker_policy.LINKERS:
+        raise ValueError(f"Unsupported userland linker: {linker}")
     portage_root = portage_root or (target_root / "etc/portage")
     plan = {}
     replaceable = set()
@@ -119,7 +121,7 @@ def build_config_plan(
         }:
             content = path.read_bytes()
             destination = portage_root / relative
-            if route == "musl" and relative == Path("make.conf"):
+            if relative == Path("make.conf"):
                 template = path.read_text()
                 if destination.exists():
                     if destination.is_symlink() or not destination.is_file():
@@ -141,44 +143,44 @@ def build_config_plan(
                 raise ValueError(f"Missing source patches: {group}")
             for patch in patches:
                 plan[portage_root / "patches" / selector / patch.name] = patch.read_bytes()
-        majors = (
-            list(clang_majors)
-            if clang_majors is not None
-            else linker_policy.discover_clang_majors(target_root)
+    majors = (
+        list(clang_majors)
+        if clang_majors is not None
+        else linker_policy.discover_clang_majors(target_root)
+    )
+    if not all(str(major).isdigit() for major in majors):
+        raise ValueError("Invalid Clang major in deployment plan")
+    majors = sorted({str(major) for major in majors}, key=int)
+    if not majors:
+        raise ValueError("No installed Clang slots found for linker configuration")
+    template_root = source.parent / "clang"
+    for major in majors:
+        template_path = template_root / major / "gentoo-linker.cfg"
+        template = (
+            template_path.read_text()
+            if template_path.is_file()
+            else linker_policy.DEFAULT_CLANG_CONFIG
         )
-        if not all(str(major).isdigit() for major in majors):
-            raise ValueError("Invalid Clang major in deployment plan")
-        majors = sorted({str(major) for major in majors}, key=int)
-        if not majors:
-            raise ValueError("No installed Clang slots found for linker configuration")
-        template_root = source.parent / "clang"
-        for major in majors:
-            template_path = template_root / major / "gentoo-linker.cfg"
-            template = (
-                template_path.read_text()
-                if template_path.is_file()
-                else linker_policy.DEFAULT_CLANG_CONFIG
-            )
-            destination = target_root / "etc/clang" / major / "gentoo-linker.cfg"
-            if destination.exists():
-                if destination.is_symlink() or not destination.is_file():
-                    raise ValueError(f"Refuse non-regular Clang config target: {destination}")
-                existing = destination.read_text()
-                rendered = linker_policy.update_clang_config(existing, linker)
-                if existing != rendered:
-                    replaceable.add(destination)
-            else:
-                if destination.is_symlink():
-                    raise ValueError(f"Refuse symlinked Clang config target: {destination}")
-                rendered = linker_policy.render_clang_config(template, linker)
-            plan[destination] = rendered.encode()
+        destination = target_root / "etc/clang" / major / "gentoo-linker.cfg"
+        if destination.exists():
+            if destination.is_symlink() or not destination.is_file():
+                raise ValueError(f"Refuse non-regular Clang config target: {destination}")
+            existing = destination.read_text()
+            rendered = linker_policy.update_clang_config(existing, linker)
+            if existing != rendered:
+                replaceable.add(destination)
+        else:
+            if destination.is_symlink():
+                raise ValueError(f"Refuse symlinked Clang config target: {destination}")
+            rendered = linker_policy.render_clang_config(template, linker)
+        plan[destination] = rendered.encode()
     return ConfigPlan(plan, replaceable)
 
 
 def config_plan(
     source,
     route,
-    linker="mold",
+    linker="wild",
     *,
     clang_majors=None,
     target_root=Path("/"),
@@ -195,21 +197,12 @@ def config_plan(
 
 
 def verify_toolchain(route, policy=None):
-    if route != "musl":
-        if policy not in (None, "mold"):
-            raise ValueError("The WSL deployment keeps its verified mold linker")
-        for command in ("clang", "ld.lld", "ld.mold"):
-            if not shutil.which(command):
-                raise ValueError(f"Install {command} with the original stage settings first.")
-        if subprocess.run(["portageq", "has_version", "/", "llvm-core/llvmgold"]).returncode:
-            raise ValueError("Install LLVMgold for the selected LLVM slot first.")
-        linker_policy.probe_linker("mold")
-        return "mold"
-
+    if route not in PROFILES:
+        raise ValueError(f"Unsupported deployment route: {route}")
     for command in ("clang", "ld.lld"):
         if not shutil.which(command):
             raise ValueError(f"Install {command} with the original stage settings first.")
-    return linker_policy.select_musl_linker(policy or "auto")
+    return linker_policy.select_userland_linker(policy or "auto")
 
 
 def review(plan, stage, *, portage_root=None, replaceable=None):
@@ -291,7 +284,7 @@ def main():
     group.add_argument(
         "--linker-policy",
         choices=linker_policy.POLICIES,
-        help="musl userland policy (default: auto; mold is recovery-only)",
+        help="userland policy (default: auto; mold is recovery-only)",
     )
     group.add_argument(
         "--linker",
@@ -304,25 +297,15 @@ def main():
         verify_target(args.route)
         source = SETTINGS / PROFILES[args.route][0] / "portage"
         requested_policy = args.linker_policy or args.linker
-        if args.route == "musl":
-            policy = requested_policy or "auto"
-        else:
-            if requested_policy not in (None, "mold"):
-                raise ValueError("The WSL deployment keeps its verified mold linker")
-            policy = "mold"
+        policy = requested_policy or "auto"
         if args.stage == "repos":
             changes = review(overlay_plan(source), args.stage)
         else:
             linker = verify_toolchain(args.route, policy)
-            if args.route == "musl":
-                print(f"Selected Portage linker policy: {policy} -> {linker}")
-                if linker == "mold":
-                    print("Note: mold is a transitional recovery option, not a formal policy.")
-            clang_majors = (
-                linker_policy.discover_clang_majors()
-                if args.route == "musl"
-                else None
-            )
+            print(f"Selected Portage linker policy: {policy} -> {linker}")
+            if linker == "mold":
+                print("Note: mold is a transitional recovery option, not a formal policy.")
+            clang_majors = linker_policy.discover_clang_majors()
             config = build_config_plan(
                 source,
                 args.route,
@@ -342,7 +325,7 @@ def main():
             if os.geteuid() != 0:
                 raise ValueError("Run --apply as root inside the target.")
             verifier = None
-            if args.stage == "config" and args.route == "musl":
+            if args.stage == "config":
                 verifier = lambda: verify_written_configs(
                     config.files,
                     linker,
