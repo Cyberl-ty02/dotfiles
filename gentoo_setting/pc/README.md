@@ -658,6 +658,21 @@ audit 按 `.config` 区分内建与模块驱动，不会要求内建 Btrfs 以 `
 ARM64、LoongArch 等架构需要独立内核 profile、硬件映射、内核配置和实机启动
 验收；当前 x86_64 生成器会明确拒绝其他架构，不把“预留接口”报告为已支持。
 
+## Wild 链接器 Phase 2
+
+2027-01-02 以正式版本 `sys-devel/wild-0.11.0` 完成 Phase 2 隔离验证；补丁与
+详细数据见 [Wild 0.11.0 补丁组](patchsets/wild-0.11.0/)。配方只导入上游 0.11.0
+归档并增量合并 Manifest，使用 LLD 引导构建；未新增 overlay，Wild 不在 world，
+全局 `make.conf`、Clang 槽位配置、默认 mold 与现有 Xmake 行为均未改动。
+
+musl 下 Wild 0.11.0 原有产物 `PT_GNU_STACK` 为 0，curl ThinLTO 的 LLVM 插件
+工作线程会静默失败或 SIGSEGV；补丁仅在 musl 下追加 8MiB 非可执行默认栈，
+重建后同批 252 对象 `--no-fork` 重链接、完整 curl 8.23.0 构建及 111/111
+隔离矩阵通过。隔离 Portage 正常沙箱对 tree／curl 的 Wild／mold／LLD 三路构建
+成功，并从二进制包 `.comment` 核对实际链接器。性能对照、默认未切换、
+Clang 22／23 配置差异及移除条件见补丁组说明；当前不卸载 mold，等待 Phase 3
+授权后再统一链接器管理。
+
 ## 专项源码重建
 
 `emerge -e` 用于专门的工具链验证，不是日常更新命令。当前配置默认复用本机 binpkg，

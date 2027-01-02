@@ -1,0 +1,312 @@
+diff --git a/sys-devel/wild/wild-0.11.0.ebuild b/sys-devel/wild/wild-0.11.0.ebuild
+new file mode 100644
+--- /dev/null
++++ b/sys-devel/wild/wild-0.11.0.ebuild
+@@ -0,0 +1,307 @@
++# Copyright 2026 Gentoo Authors
++# Distributed under the terms of the GNU General Public License v2
++
++# Prepared from the reviewed Wild 0.11.0 release archive and Cargo.lock.
++
++EAPI=8
++
++CRATES="
++	addr2line@0.25.1
++	adler2@2.0.1
++	aho-corasick@1.1.5
++	android_system_properties@0.1.6
++	anstream@1.0.0
++	anstyle-parse@1.0.0
++	anstyle-query@1.1.5
++	anstyle-wincon@3.0.11
++	anstyle@1.0.14
++	anyhow@1.0.104
++	ar@0.9.0
++	arrayvec@0.7.8
++	atomic-take@1.1.0
++	autocfg@1.5.1
++	backtrace@0.3.76
++	bitflags@2.13.2
++	blake3@1.8.7
++	block-buffer@0.12.1
++	block2@0.6.2
++	bumpalo-herd@0.1.3
++	bumpalo@3.20.3
++	bytecount@0.6.9
++	bytes@1.12.1
++	bytesize@2.7.0
++	cc@1.8.0
++	cfg-if@1.0.5
++	cfg_aliases@0.2.2
++	chacha20@0.10.2
++	clap@4.6.7
++	clap_builder@4.6.7
++	clap_derive@4.6.7
++	clap_lex@1.1.1
++	cobs@0.3.0
++	colorchoice@1.0.5
++	colored@3.1.1
++	colosseum@0.2.2
++	console@0.16.6
++	constant_time_eq@0.4.2
++	convert_case@0.10.0
++	cpp_demangle@0.4.5
++	cpufeatures@0.3.1
++	crc32fast@1.5.2
++	crossbeam-deque@0.8.8
++	crossbeam-epoch@0.9.21
++	crossbeam-queue@0.3.14
++	crossbeam-utils@0.8.23
++	crypto-common@0.2.2
++	debugid@0.8.0
++	derive_more-impl@2.1.1
++	derive_more@2.1.1
++	dhat@0.3.3
++	diff@0.1.13
++	digest@0.11.3
++	dispatch2@0.3.1
++	either@1.18.0
++	embedded-io@0.4.0
++	embedded-io@0.6.1
++	encode_unicode@1.0.0
++	equivalent@1.0.2
++	errno@0.3.14
++	escape8259@0.5.3
++	fastrand@2.5.0
++	find-msvc-tools@0.1.14
++	flate2@1.1.10
++	fnv@1.0.7
++	foldhash@0.2.0
++	futures-core@0.3.34
++	futures-task@0.3.34
++	futures-util@0.3.34
++	getrandom@0.4.3
++	gimli@0.32.3
++	gimli@0.34.0
++	glob@0.3.4
++	hashbrown@0.17.1
++	heck@0.5.0
++	hex@0.4.3
++	hybrid-array@0.4.15
++	iced-x86@1.21.0
++	indexmap@2.14.2
++	indicatif@0.18.6
++	is_terminal_polyfill@1.70.2
++	itanium-demangle@0.1.0
++	itertools@0.14.0
++	itertools@0.15.0
++	itoa@1.0.18
++	jobserver@0.1.35
++	js-sys@0.3.106
++	lazy_static@1.5.1
++	leb128@0.2.7
++	leb128fmt@0.1.0
++	libc@0.2.190
++	libloading@0.9.0
++	libmimalloc-sys@0.1.49
++	libtest-mimic@0.8.2
++	libyaml-rs@0.3.0
++	linux-raw-sys@0.12.1
++	lock_api@0.4.14
++	log@0.4.34
++	matchers@0.2.0
++	memchr@2.8.3
++	memmap2@0.9.11
++	mimalloc@0.1.52
++	minimal-lexical@0.2.1
++	miniz_oxide@0.8.9
++	miniz_oxide@0.9.1
++	mintex@0.1.4
++	nix@0.31.3
++	nom@7.1.3
++	nu-ansi-term@0.50.3
++	num-traits@0.2.19
++	objc2-cloud-kit@0.3.2
++	objc2-core-data@0.3.2
++	objc2-core-foundation@0.3.2
++	objc2-core-graphics@0.3.2
++	objc2-core-image@0.3.2
++	objc2-core-location@0.3.2
++	objc2-core-text@0.3.2
++	objc2-encode@4.1.0
++	objc2-foundation@0.3.2
++	objc2-io-surface@0.3.2
++	objc2-quartz-core@0.3.2
++	objc2-ui-kit@0.3.2
++	objc2-user-notifications@0.3.2
++	objc2@0.6.4
++	object@0.37.3
++	object@0.40.0
++	once_cell@1.21.4
++	once_cell_polyfill@1.70.2
++	os_info@3.15.0
++	papergrid@0.18.0
++	parking_lot@0.12.5
++	parking_lot_core@0.9.12
++	paste@1.0.15
++	perf-event-open-sys@4.0.0
++	perf-event@0.4.8
++	perfetto-recorder@0.3.3
++	pin-project-lite@0.2.17
++	pkg-config@0.3.34
++	portable-atomic@1.15.0
++	postcard@1.1.3
++	proc-macro2@1.0.107
++	prost-derive@0.14.4
++	prost@0.14.4
++	quote@1.0.47
++	r-efi@6.0.0
++	rand@0.10.3
++	rand_core@0.10.1
++	rayon-core@1.13.0
++	rayon@1.12.0
++	redox_syscall@0.5.18
++	regex-automata@0.4.18
++	regex-syntax@0.8.11
++	regex@1.13.1
++	remain@0.2.16
++	rustc-demangle@0.1.28
++	rustc-hash@1.1.0
++	rustc_version@0.4.1
++	rustix@1.1.5
++	rustversion@1.0.23
++	ruzstd@0.9.1
++	ryu@1.0.23
++	scopeguard@1.2.0
++	semver@1.0.28
++	serde-keyvalue@0.1.0
++	serde@1.0.229
++	serde_core@1.0.229
++	serde_derive@1.0.229
++	serde_json@1.0.151
++	serde_spanned@1.1.2
++	sha2@0.11.1
++	sharded-offset-map@0.3.1
++	sharded-slab@0.1.7
++	sharded-vec-writer@0.4.0
++	shlex@2.0.1
++	simd-adler32@0.3.10
++	slab@0.4.12
++	smallvec@1.16.3
++	stable_deref_trait@1.2.1
++	strsim@0.11.1
++	strum@0.28.0
++	strum_macros@0.28.0
++	symbolic-common@13.9.0
++	symbolic-demangle@13.9.0
++	syn@2.0.119
++	syn@3.0.6
++	tabled@0.22.0
++	tempfile@3.27.0
++	testing_table@0.3.0
++	thiserror-impl@1.0.69
++	thiserror-impl@2.0.21
++	thiserror@1.0.69
++	thiserror@2.0.21
++	thousands@0.2.0
++	thread_local@1.1.10
++	toml@1.1.8+spec-1.1.0
++	toml_datetime@1.1.2+spec-1.1.0
++	toml_parser@1.1.5+spec-1.1.0
++	toml_writer@1.1.3+spec-1.1.0
++	tracing-core@0.1.36
++	tracing-subscriber@0.3.23
++	tracing@0.1.44
++	twox-hash@2.1.4
++	typenum@1.20.1
++	unicode-ident@1.0.26
++	unicode-segmentation@1.13.3
++	unicode-width@0.2.2
++	unicode-xid@0.2.6
++	unit-prefix@0.5.2
++	utf8parse@0.2.2
++	uuid@1.28.0
++	wait-timeout@0.2.1
++	wait4@0.2.0
++	wasm-bindgen-macro-support@0.2.129
++	wasm-bindgen-macro@0.2.129
++	wasm-bindgen-shared@0.2.129
++	wasm-bindgen@0.2.129
++	wasm-encoder@0.262.0
++	wasmparser@0.262.0
++	web-time@1.1.0
++	which@8.0.6
++	windows-link@0.2.1
++	windows-sys@0.61.2
++	winnow@1.0.4
++	yaml_serde@0.10.7
++	zerocopy-derive@0.8.62
++	zerocopy@0.8.62
++	zlib-rs@0.6.8
++	zmij@1.0.23
++	zstd-safe@8.1.0
++	zstd-sys@2.1.1+zstd.1.5.7
++	zstd@0.14.2
++"
++
++LLVM_COMPAT=( {20..23} )
++RUST_MIN_VER="1.99.0"
++inherit cargo llvm-r2 unpacker
++
++DESCRIPTION="A very fast linker for Linux"
++HOMEPAGE="https://github.com/wild-linker/wild"
++SRC_URI="https://github.com/wild-linker/wild/archive/${PV}.tar.gz -> ${P}.tar.gz
++	${CARGO_CRATE_URIS}
++"
++
++LICENSE="|| ( Apache-2.0 MIT )"
++# Dependent crate licenses
++LICENSE+=" 0BSD Apache-2.0-with-LLVM-exceptions BSD BSD-2 Boost-1.0 CC0-1.0 ISC LGPL-2.1+ MIT MIT-0 MPL-2.0 Unlicense Unicode-3.0 ZLIB"
++SLOT="0"
++KEYWORDS="~amd64 ~arm64 ~riscv"
++
++# Upstream enables GNU linker plugin support by default. Keep that behavior
++# explicit so ThinLTO support is not accidentally lost.
++IUSE="+lto mimalloc test"
++RESTRICT="!test? ( test )"
++
++RDEPEND="app-arch/zstd:="
++DEPEND="${RDEPEND}"
++
++BDEPEND="
++	virtual/pkgconfig
++	test? ( $(llvm_gen_dep '
++			llvm-core/clang:${LLVM_SLOT}=
++			llvm-core/lld:${LLVM_SLOT}=
++		')
++	)
++"
++
++QA_FLAGS_IGNORED="usr/bin/${PN}"
++
++pkg_setup() {
++	# zstd-sys https://wiki.gentoo.org/wiki/Project:Rust/sys_crates#zstd-sys
++	export ZSTD_SYS_USE_PKG_CONFIG=1
++	rust_pkg_setup
++	use test && llvm-r2_pkg_setup
++}
++
++src_unpack() {
++	unpacker ${P}.tar.gz
++	cargo_src_unpack
++}
++
++src_configure() {
++	# LLVM LTO plugins may recurse deeply in worker threads on musl. Give this
++	# executable an 8MiB non-executable default stack, matching mold's fix.
++	use elibc_musl && append-ldflags "-Wl,-z,stack-size=8388608"
++
++	local myfeatures=(
++		fork
++		wasm
++		zstd
++		$(usev lto plugins)
++		$(usev mimalloc)
++	)
++	cargo_src_configure --locked --no-default-features
++}
++
++src_install() {
++	dobin "target/$(usex debug debug release)/wild"
++	dosym ${PN} /usr/bin/ld.${PN}
++}

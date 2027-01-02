@@ -201,5 +201,43 @@ src_configure() {
         self.assertFalse(
             (directory / 'files/thunderbird-musl-rustc-wrapper').exists())
 
+    def wild_fixture(self):
+        self.root.rename(self.root.parent / 'gentoo')
+        self.root = self.root.parent / 'gentoo'
+        directory = self.root / 'sys-devel/wild'
+        directory.mkdir(parents=True)
+        return directory
+
+    def test_wild_recipe_and_manifest_are_managed_and_idempotent(self):
+        directory = self.wild_fixture()
+        patches = RESTORE.wild_patches(PC, self.root.parent, self.generated)
+        self.assertEqual(
+            [path.name for path in patches],
+            ['0001-add-wild-0.11.0-ebuild.patch',
+             '0002-add-wild-0.11.0-manifest.patch'])
+        generated = RESTORE.prepare_repository_patches(
+            self.root, patches, self.generated)
+        self.apply(generated)
+        recipe = (directory / 'wild-0.11.0.ebuild').read_text()
+        self.assertIn('+lto', recipe)
+        self.assertIn(
+            'append-ldflags "-Wl,-z,stack-size=8388608"', recipe)
+        manifest = (directory / 'Manifest').read_text()
+        self.assertIn('wild-0.11.0.tar.gz', manifest)
+        again = RESTORE.wild_patches(PC, self.root.parent, self.generated)
+        self.assertEqual([path.name for path in again],
+                         ['0002-add-wild-0.11.0-manifest.patch'])
+        self.assertEqual(RESTORE.prepare_repository_patches(
+            self.root, again, self.generated), [])
+
+    def test_different_upstream_wild_recipe_stops_before_writing(self):
+        directory = self.wild_fixture()
+        recipe = directory / 'wild-0.11.0.ebuild'
+        recipe.write_text('# upstream implementation differs\n')
+        original = recipe.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'different Wild 0.11.0 recipe'):
+            RESTORE.wild_patches(PC, self.root.parent, self.generated)
+        self.assertEqual(recipe.read_bytes(), original)
+
 if __name__ == '__main__':
     unittest.main()

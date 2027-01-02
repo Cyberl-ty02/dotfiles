@@ -42,6 +42,9 @@ sys-apps/toybox ~amd64
 sys-apps/uutils-coreutils ~amd64
 sys-apps/uutils-findutils ~amd64
 
+# Wild 0.11.0 is evaluated in isolation before any default-linker switch.
+=sys-devel/wild-0.11.0 ~amd64
+
 # Exact GSP firmware data for the accepted open NVIDIA modules.
 sys-firmware/nvidia-gsp-firmware::gentoo-zh ~amd64
 sys-kernel/gentoo-kernel-modprep ~amd64

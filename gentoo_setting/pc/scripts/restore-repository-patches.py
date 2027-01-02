@@ -29,6 +29,32 @@ def patch_sections(text):
             for start, end in zip(starts, starts[1:] + [len(lines)])]
 
 
+def new_file_text(patch, relative):
+    """Return the complete new-file body for one exact relative path."""
+    for section in patch_sections(patch.read_text()):
+        lines = section.splitlines(keepends=True)
+        header = next(i for i, line in enumerate(lines) if line.startswith('--- '))
+        target = lines[header + 1][4:].strip()
+        target_path = Path(target.removeprefix('b/'))
+        if target_path != relative:
+            continue
+        if lines[header].strip() != '--- /dev/null':
+            raise ValueError(f'Expected new file patch: {relative}')
+        hunk = next(i for i, line in enumerate(lines) if line.startswith('@@'))
+        content = []
+        for line in lines[hunk + 1:]:
+            if line.startswith(('@@', '\\')):
+                continue
+            if line.startswith('+'):
+                content.append(line[1:])
+            elif line.startswith(' '):
+                content.append(line[1:])
+            else:
+                raise ValueError(f'Unsupported new-file patch line: {relative}')
+        return ''.join(content)
+    raise ValueError(f'Missing new file in patch: {relative}')
+
+
 def prepare_repository_patches(root, patches, temporary):
     """Merge verified DIST records by filename, retaining new upstream entries."""
     manifests, transformed = {}, []
@@ -182,6 +208,29 @@ def thunderbird_patches(base, repos_root, temporary):
     return result
 
 
+def wild_patches(base, repos_root, temporary):
+    """Import the reviewed 0.11.0 release recipe only when upstream has none."""
+    directory = repos_root / 'gentoo/sys-devel/wild'
+    patches = base / 'patchsets/wild-0.11.0/repository'
+    ebuild_patch = patches / '0001-add-wild-0.11.0-ebuild.patch'
+    manifest_patch = patches / '0002-add-wild-0.11.0-manifest.patch'
+    relative = Path('sys-devel/wild/wild-0.11.0.ebuild')
+    expected = new_file_text(ebuild_patch, relative)
+    candidates = sorted(
+        path for path in directory.glob('wild-0.11.0*.ebuild')
+        if re.fullmatch(r'wild-0\.11\.0(?:-r[0-9]+)?\.ebuild', path.name)
+    )
+    if candidates:
+        if (len(candidates) == 1 and not candidates[0].is_symlink() and
+                candidates[0].read_text() == expected):
+            print('Wild: reviewed 0.11.0 recipe already present; skip ebuild import.')
+            return [manifest_patch]
+        raise ValueError(
+            'Upstream has a different Wild 0.11.0 recipe; '
+            'review it before replacing the managed release recipe')
+    return [ebuild_patch, manifest_patch]
+
+
 def apply_repository_command(command):
     # Repository sources must remain readable by Portage's unprivileged user.
     # Keep the caller's private backup umask out of git apply.
@@ -264,6 +313,7 @@ def restore(ap, args, temporary):
             for path in paths:
                 repository_patches.append(path)
         if repo == 'gentoo':
+            repository_patches.extend(wild_patches(base, args.repos_root, temporary))
             repository_patches.extend(nvidia_patches(base, args.repos_root, temporary))
             repository_patches.extend(firefox_patches(base, args.repos_root, temporary))
             repository_patches.extend(thunderbird_patches(base, args.repos_root, temporary))
