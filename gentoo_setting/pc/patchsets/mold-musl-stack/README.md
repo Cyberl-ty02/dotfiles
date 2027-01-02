@@ -1,7 +1,8 @@
 # mold：musl 下 LLVMgold 工作线程栈
 
 > 已归档（2027-01-02）：PC 已切换 Wild 0.11.0 并卸载 mold，本组退出活动补丁恢复流程；
-> 这里仅保留历史排错说明，原补丁可从 Git 历史取回。
+> WSL 与共享开发配置也已于 Phase 8 迁移到 Wild／LLD 目标策略。这里仅保留历史排错说明，
+> 原补丁可从 Git 历史取回；mold 离线回退包与显式恢复选项另行保留。
 
 修复仅针对 musl 构建的 mold 产物，不新增 overlay、env 文件、软件版本上限或全局
 ulimit 设置；当时全局 mold／ThinLTO 默认不变。

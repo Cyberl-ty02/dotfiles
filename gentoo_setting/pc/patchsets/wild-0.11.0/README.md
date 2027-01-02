@@ -152,13 +152,32 @@ Rust ThinLTO／Full LTO／无 LTO 与多线程构建工具也全部通过。
   构建 curl 8.23.0-r1 成功，配置日志确认使用 `ld.wild`，未覆盖系统安装。
 - Phase 4D／5／6：审计确认 PC 无其他 mold 活动依赖后，从 world 移除并限定卸载
   `sys-devel/mold-2.42.1`，恢复 Gentoo 仓库 mold 配方补丁；活动配置无 mold 设置，
-  WSL 与共享开发清单保留独立 mold 路线。mold 卸载后 Wild 与 LLD 的 C／C++、
+  WSL 与共享开发清单在当时保留独立 mold 路线（Phase 8 已统一为 Wild／LLD 目标策略，见下）。mold 卸载后 Wild 与 LLD 的 C／C++、
   Cargo ThinLTO、Xmake 构建运行回归通过。
 - 参数兼容记录：Cargo ThinLTO 使用 Wild 时提示
   `wild: -z text is not yet supported`，构建与运行成功；未关闭 ThinLTO、RELRO、
   PIE 或其他安全参数，后续跟踪上游对该选项的支持。
 - 验收边界：未执行 `emerge -e @world`，完整 world、Qt、Firefox、Thunderbird
   未逐包重建验收；长期稳定性需后续维护周期自然观察。
+
+## Phase 8 共享复用与 WSL（2027-01-02）
+
+- 为避免重复配方和新增 overlay，本补丁组保留在 PC 补丁目录；WSL 通过
+  `python3 gentoo_setting/pc/scripts/restore-repository-patches.py --shared`
+  （或 `--shared --apply`）复用同一份版本限定 Wild 0.11.0 配方和 Manifest 增量合并。
+  `--shared` 只检查并恢复共享组，不应用 PC 专用补丁；上游接管、不同实现停止、幂等与
+  严格预检逻辑保持一致。
+- 8MiB 非执行栈修复仍写在 `src_configure` 的 `use elibc_musl` 条件内：PC musl 构建
+  启用，WSL glibc 构建不启用，也没有全局 `ulimit`、`LD_PRELOAD` 或可执行栈策略。
+- WSL 的 `make.conf`、Clang 22／23 `gentoo-linker.cfg`、world、shared development
+  manifest 与包级 `linker-lld-thin` 已统一到 `auto`／`wild`／`lld`；mold 仅保留显式
+  恢复选项。该阶段只完成配置与隔离探针验证，没有安装或启动 WSL 实机，运行时验收待定。
+- `-z text` 复核：Clang 直接链接与 Cargo ThinLTO 探针均出现
+  `wild: -z text is not yet supported` 警告，但产物可运行；只读 `readelf -d` 显示
+  `BIND_NOW`／`FLAGS_1 NOW PIE` 且无 `TEXTREL`，`GNU_RELRO` 与非执行 `GNU_STACK`
+  保留，`.comment` 为 Wild 0.11.0。这些结果不能证明 `-z text` 已强制生效；如具体
+  软件包要求该选项的强制语义，应使用已验证的 `linker-lld-thin` 包级回退，不删除安全
+  参数、屏蔽警告或关闭 ThinLTO。完整负向测试与大型构建验收留待考后。
 
 ## 移除条件
 

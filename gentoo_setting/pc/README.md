@@ -82,8 +82,9 @@ Wild：`wild`／`ld.wild` 入口、每个已安装 Clang 槽的实际 LTO 插件
 多编译单元 ThinLTO 探针（Wild 还验证默认 fork 与 `--no-fork`）及产物 `.comment`
 中的实际链接器标识。Wild 不可用时验证 LLD 自身槽位驱动与原生 ThinLTO，再选择
 LLD；auto 不会回退到 mold。
-`--linker-policy wild` 或 `lld` 只接受所选链接器，失败立即停止；`mold` 仅在 PC 作为
-显式恢复选项保留，WSL 仍独立使用 mold。选中的链接器统一渲染 `DEFAULT_LINKER`、`LD`、`LDFLAGS`，以及
+`--linker-policy wild` 或 `lld` 只接受所选链接器，失败立即停止；`mold` 仅作为显式恢复
+选项保留，不再作为 PC 或 WSL 默认。WSL 复用同一套 `auto`／`wild`／`lld` 策略和
+Wild 补丁组；选中的链接器统一渲染 `DEFAULT_LINKER`、`LD`、`LDFLAGS`，以及
 Clang 22/23（和升级后新安装的槽位）的 `gentoo-linker.cfg`；发现本地配置修改或
 槽位不一致时停止。新机可先使用 stage3 自带 LLD 完成引导，之后再安装 Wild
 并重新预览；PC 活动系统已于 2027-01-02 切换为 Wild 默认并退役 mold，完整 world
@@ -131,7 +132,7 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
 - Clang／libc++ 与全局 ThinLTO 保持；不默认全局 `~amd64` 或编译缓存。
   用户态链接器统一由 `deploy-portage.py`／`configure-linker.sh` 管理：正式策略为
   `auto`（优先已验证的 Wild，失败回退 LLD）、`wild` 与 `lld`，mold 已从 PC 退役，
-  仅作为显式恢复选项保留；WSL 保持独立 mold 路线。内核、Wild 自身引导与 LLDB 继续使用不带用户态
+  仅作为显式恢复选项保留；WSL 配置也统一为该策略，尚未在 WSL 实机验收。内核、Wild 自身引导与 LLDB 继续使用不带用户态
   LTO 的 `linker-lld`，GNU-EFI／rEFInd 保留 BFD；普通用户态包确认 Wild 不兼容时，
   在 `package.env/desktop` 显式登记 `<包原子> linker-lld-thin` 并清理构建目录后重建，
   不创建全局链接失败自动回退包装器。2027-01-02 Phase 4–7 已把活动系统切换为
@@ -154,6 +155,33 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
   `mold-musl-stack` 补丁组；mold 卸载后 Wild 与 LLD 的 C／C++／Cargo／Xmake
   构建运行回归通过。Rust 链接时 Wild 0.11.0 提示 `-z text is not yet supported`
   警告但构建运行正常，未关闭 ThinLTO 或安全参数，后续跟踪上游支持。
+- 2027-01-02 Phase 8 跨环境统一：WSL 与共享开发清单改用 Wild 目标策略，`auto` 先验证
+  Wild、失败后仅验证并回退 LLD；`wild`／`lld` 不再静默回退。WSL 的 `make.conf`、
+  Clang 22／23 配置、world 与 `linker-lld-thin` 包级回退由同一策略部署器管理，
+  `python3 gentoo_setting/scripts/configure-linker.py --profile wsl ...` 复用同一
+  预览／应用／恢复入口，
+  `restore-repository-patches.py --shared` 仅恢复共享 Wild 0.11.0 配方与 Manifest，
+  不应用 PC 专用补丁；配方内 8MiB 栈修复仍由 `use elibc_musl` 限制，不作用于 WSL
+  glibc。仓库活动配置中已无 mold 默认引用，历史记录与离线回退包保留。
+  本轮未安装或启动 Gentoo WSL，仅完成静态配置、隔离临时根探针与完整回退验证，
+  WSL 运行时仍待实机验收。
+- `-z text` 兼容性（2027-01-02）：Clang 直接链接与 Cargo ThinLTO 探针均观察到 Wild
+  0.11.0 输出 `wild: -z text is not yet supported` 警告；两台探针均运行成功，
+  `readelf -d` 仅见 `BIND_NOW` 与 `FLAGS_1 NOW PIE`，没有 `TEXTREL`，程序头保留
+  `GNU_RELRO` 与非执行 `GNU_STACK`，`.comment` 确认为 Wild。该检查只说明探针未产生
+  文本重定位，不等于 `-z text` 的强制语义已经生效；若某包明确依赖该强制语义，使用
+  显式 `linker-lld-thin` 包级回退并清理构建目录，不删除安全参数、屏蔽警告或关闭
+  ThinLTO。完整负向测试及大型软件验收留待考后。
+- 2027-01-02 Phase 8–10 验收与安全清理：`verify.sh pc` 与 `verify.sh wsl` 各通过
+  54 项回归，`restore-repository-patches.py` 与 `--shared` 只读预检均通过；共享入口
+  在补丁已全部包含时直接跳过，不再调用无补丁参数的应用脚本。WSL 仅做静态配置与
+  临时根策略／回退／恢复探针，未安装或启动 WSL 实机。清理删除过期升级日志目录
+  `/var/log/sonicde-upgrade/20261229-020328-9728` 及可再生成的用户缓存
+  （`gitstatus`、`flatpak`、`thunderbird`、`mesa_shader_cache` 等）；`eclean-dist`
+  与 `eclean-pkg` 预演均显示已清洁，系统与用户 Flatpak `--unused` 无候选。保留当前
+  Btrfs 恢复快照、近期 root 备份、mold／Wild 离线 binpkg、内核／EFI／Secure Boot
+  材料与必需离线恢复材料。`emerge --pretend --depclean` 仅列出不在 world 且当前
+  无必要反向依赖的 `dev-cpp/tbb` 与 `dev-libs/blake3`，未获明确卸载授权前保留。
 - 2027-01-02 Phase 3 链接器策略隔离验收：`verify.sh pc` 49 项回归通过；临时根完成
   Wild 预览／应用／幂等重跑／备份恢复，活动 `/etc` 基线哈希未变；Clang 22 与 23
   的 Wild／LLD／mold 渲染配置均实际编译运行，Xmake 原生项目与 `trybuild=make`
