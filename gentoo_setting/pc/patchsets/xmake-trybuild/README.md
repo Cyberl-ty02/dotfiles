@@ -37,7 +37,7 @@ target("example")
     set_kind("binary")
     add_files("main.cpp")
     add_cxxflags("-stdlib=libc++", "-flto=thin")
-    add_ldflags("-stdlib=libc++", "-flto=thin", "-fuse-ld=mold")
+    add_ldflags("-stdlib=libc++", "-flto=thin", "-fuse-ld=wild", "-Wl,--plugin-opt=jobs=2")
 ```
 
 ```sh
@@ -50,6 +50,8 @@ xmake project -k compile_commands
 最小 C++ 模板的初次验收基线为 Clang 22／libc++／musl，C++20 vector/accumulate
 编译、ThinLTO＋mold 链接、执行结果和编译数据库生成通过；当前默认工具链已升到
 LLVM 23.1.6，后续专项应重新确认所用编译器，不能把早期模板结果自动外推到全部项目。
+Phase 3 后新项目模板使用 Wild；若目标机尚未安装 Wild 或显式选择 LLD 策略，把
+`-fuse-ld=wild` 改为 `-fuse-ld=lld`。xmake 不会自动回退或静默切换链接器。
 xmake 不自动等价继承 `/etc/portage/make.conf`，
 故模板显式选择工具链和链接选项；不默认启用编译缓存，不为新机器硬编码本机 CPU。
 这只是最小 C++ 项目验证，不代表 Qt、CUDA、全部 Portage 包已改用原生 xmake。
@@ -75,6 +77,8 @@ CMAKE_GENERATOR=Ninja xmake
 不要只在 `--tryconfigs` 中传 `-G Ninja`：该版本 xmake 仍按默认 Makefiles 选择
 执行器，造成 CMake 生成 Ninja 文件后却调用 make。转接还可能执行后端自己的
 install 阶段，应审阅项目和输出目录，不能将任意第三方项目作为 root 运行。
+CMake 会把编译器、链接器与 LTO 选项缓存在 `CMakeCache.txt`；切换全局链接器策略
+后，对受影响包使用干净构建目录或清除缓存后重新配置，不能沿用旧的已缓存 linker。
 
 现用 Linux 源码包含约三千份 Makefile，顶层直接检查 GNU Make >=4.0；
 LLVM 编译器支持并不等于替换 Kbuild。已独立将 `scripts/basic/fixdep.c` 用原生

@@ -1,8 +1,8 @@
 # Wild 0.11.0 正式版本与 musl 线程栈
 
 本补丁组以正式发布归档导入 `sys-devel/wild-0.11.0`，用于 Phase 2 的
-原生 musl／LLVM 隔离验证。当前不切换默认链接器、不加入 world、不修改
-全局 `make.conf` 或 Clang 槽位配置，也不新增 overlay；mold 与 LLD 继续保留。
+原生 musl／LLVM 隔离验证，并在 Phase 3 接入统一链接器策略。当前活动系统的
+默认链接器尚未切换，不加入 world、不新增 overlay；mold 与 LLD 继续保留。
 
 ## 配方、Manifest 与应用
 
@@ -116,6 +116,21 @@ Rust ThinLTO／Full LTO／无 LTO 与多线程构建工具也全部通过。
   `LD=ld.mold`，基线哈希未变；mold 2.42.1、LLD 23.1.6／22.1.8、Xmake 3.1.3
   保持可用。Clang 23 的 `gentoo-linker.cfg` 仍为 `-fuse-ld=lld`，Clang 22 为
   `-fuse-ld=mold`，与 `make.conf` 的既有差异保持原样，留待 Phase 3 统一管理。
+
+## Phase 3 策略整合（2027-01-02）
+
+- `deploy-portage.py` 与 `configure-linker.sh` 共用 `linker_policy.py`，正式策略为
+  `auto`／`wild`／`lld`；`mold` 仅保留为显式迁移恢复选项。auto 先验证 Wild，
+  失败后只回退到已验证的 LLD，不自动回退 mold。
+- 预检同时核对 `wild`／`ld.wild`、每个已安装 Clang 槽的动态 LTO 插件路径及槽位
+  匹配，并以多编译单元 ThinLTO 程序验证编译、运行与产物实际链接器标识；Wild
+  同时覆盖默认 fork 与 `-Wl,--no-fork`。
+- 选中的策略统一渲染 `make.conf` 的 `DEFAULT_LINKER`／`LD`／`LDFLAGS` 与全部已发现
+  槽位的 `/etc/clang/<major>/gentoo-linker.cfg`，保留现有注释；本地修改或未知活动
+  选项会停止部署。部署使用备份、原子替换、回读验证和失败回滚。
+- 8MiB 栈仍只由本配方在 musl 包构建时作用于 Wild 自身，没有全局 `ulimit`、
+  `LD_PRELOAD` 或可执行栈。Phase 3 验证完成后活动默认仍保持不变，正式切换与 mold
+  退役另行授权。
 
 ## 移除条件
 

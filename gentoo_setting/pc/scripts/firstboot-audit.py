@@ -31,6 +31,23 @@ def text(path: str) -> str | None:
         return None
 
 
+def linker_report() -> dict:
+    configured = command("portageq", "envvar", "DEFAULT_LINKER")
+    selected = (
+        configured.get("output", "").strip()
+        if configured.get("exit") == 0
+        else ""
+    ) or "mold"
+    executable = {
+        "wild": "wild",
+        "lld": "ld.lld",
+        "mold": "mold",
+    }.get(selected, f"ld.{selected}")
+    report = command(executable, "--version")
+    report["configured"] = selected
+    return report
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--offline", action="store_true", help="For chroot/install checks; never claim a real boot")
@@ -79,7 +96,7 @@ def main() -> int:
         report["runtimes"] = {
             "java": command("java", "-version"),
             "editor": command("eselect", "editor", "show"),
-            "linker": command("mold", "--version"),
+            "linker": linker_report(),
             "system_flatpak_apps": command("flatpak", "list", "--system", "--app", "--columns=application"),
         }
     payload = json.dumps(report, ensure_ascii=False, indent=2) + "\n"

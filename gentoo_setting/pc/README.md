@@ -53,16 +53,17 @@ python3 scripts/restore-repository-patches.py
 python3 scripts/restore-repository-patches.py --apply
 ```
 
-仓库配方补丁预检通过后，先在 stage3 原配置下装好 curl、mold 与同槽 LLVMgold。
-按当前 Clang 主版本选择 LLVMgold，避免首次安装提前切换整套 LLVM：
+仓库配方补丁预检通过后，先在 stage3 原配置下装好 curl 与当前 Clang 槽的 LTO 插件依赖。
+按当前 Clang 主版本选择匹配槽位，避免首次安装提前切换整套 LLVM；mold 仅作为迁移期
+显式恢复选项，Wild 不是引导前提：
 
 ```sh
 printf '%s\n' 'llvm-core/llvm binutils-plugin' >> /etc/portage/package.use/newroot-bootstrap
 clang_major=$(clang -dumpversion | cut -d. -f1)
 emerge --pretend --verbose --autounmask=n \
-  net-misc/curl sys-devel/mold "=llvm-core/llvmgold-${clang_major}"
+  net-misc/curl "=llvm-core/llvmgold-${clang_major}"
 emerge --ask --oneshot --autounmask=n \
-  net-misc/curl sys-devel/mold "=llvm-core/llvmgold-${clang_major}"
+  net-misc/curl "=llvm-core/llvmgold-${clang_major}"
 ```
 
 按硬件检查 `portage/make.conf`、签名路径和包级规则，再执行：
@@ -76,10 +77,19 @@ rm -f /etc/portage/package.use/newroot-bootstrap
 
 `repos` 只登记 overlay，保留目标主树的同步方式。 `config` 部署构建配置与已登记的
 Portage 用户补丁；保持补丁的包级或版本边界。配方补丁和源码补丁分别处理。
-PC 的 `config` 预览和应用均检查实际链接器：mold 和当前 Clang 槽的 LLVMgold 可用且
-ThinLTO 程序能编译运行时优先 mold；缺失或测试失败时验证 LLD，并将目标
-`DEFAULT_LINKER` 设为 `lld`。两个入口都无法运行时停止部署。日后装齐工具后重新
-预览、应用即可恢复 mold，仓库的默认模板仍保持 mold。
+PC 的 `config` 预览和应用均验证实际链接器。默认 `--linker-policy auto` 先完整验证
+Wild：`wild`／`ld.wild` 入口、每个已安装 Clang 槽的实际 LTO 插件路径与槽位匹配、
+多编译单元 ThinLTO 探针（Wild 还验证默认 fork 与 `--no-fork`）及产物 `.comment`
+中的实际链接器标识。Wild 不可用时验证 LLD 自身槽位驱动与原生 ThinLTO，再选择
+LLD；auto 不会回退到 mold。
+`--linker-policy wild` 或 `lld` 只接受所选链接器，失败立即停止；`mold` 仅保留为
+显式迁移恢复选项。选中的链接器统一渲染 `DEFAULT_LINKER`、`LD`、`LDFLAGS`，以及
+Clang 22/23（和升级后新安装的槽位）的 `gentoo-linker.cfg`；发现本地配置修改或
+槽位不一致时停止。新机可先使用 stage3 自带 LLD 完成引导，之后再安装 Wild
+并重新预览；Phase 4 切换前活动系统全局默认保持不变。独立工具链可通过
+`scripts/configure-linker.sh --policy auto|wild|lld --dry-run` 预览，
+`--apply` 写入并通过回读/配置探针验证；备份保存在 `/var/backups/linker-setup`，
+并可用 `--restore` 回退。
 Locale、可选 xmake 入口、Flatpak、签名与最后的软件预演按博客对应小节执行。
 
 2026-12-25 已验证官方 `stage3-amd64-musl-llvm-openrc-20261115T170104Z` 的
@@ -116,8 +126,18 @@ Secure Boot 材料在目标机器本地生成，见 `kernel/secureboot/README.md
 
 ## 工具链与维护
 
-- Clang／libc++、全局 ThinLTO 与 mold 保持；不默认全局 `~amd64` 或编译缓存。
-  内核使用 LLD，GNU-EFI／rEFInd 保留 BFD 例外。
+- Clang／libc++ 与全局 ThinLTO 保持；不默认全局 `~amd64` 或编译缓存。
+  用户态链接器统一由 `deploy-portage.py`／`configure-linker.sh` 管理：正式策略为
+  `auto`（优先已验证的 Wild，失败回退 LLD）、`wild` 与 `lld`，mold 仅作为迁移期
+  显式恢复选项，不作为未来默认。内核、Wild 自身引导与 LLDB 继续使用不带用户态
+  LTO 的 `linker-lld`，GNU-EFI／rEFInd 保留 BFD；普通用户态包确认 Wild 不兼容时，
+  在 `package.env/desktop` 显式登记 `<包原子> linker-lld-thin` 并清理构建目录后重建，
+  不创建全局链接失败自动回退包装器。本阶段尚未修改活动系统默认链接器。
+- 2027-01-02 Phase 3 链接器策略隔离验收：`verify.sh pc` 49 项回归通过；临时根完成
+  Wild 预览／应用／幂等重跑／备份恢复，活动 `/etc` 基线哈希未变；Clang 22 与 23
+  的 Wild／LLD／mold 渲染配置均实际编译运行，Xmake 原生项目与 `trybuild=make`
+  转接、Cargo ThinLTO 动态 musl 项目均分别用 Wild 与 LLD 构建运行并通过 `.comment`
+  核对实际链接器；缺少 Wild 的 auto 场景实际选择并完整探测 LLD。
 - 2026-12-25 隔离测试 mimalloc 3.4.5 和 mold 2.42.1 的可选系统分配器：
   以通用 `-march=x86-64`、Clang/musl 和 `MI_OPT_ARCH=OFF` 构建，
   mimalloc 六项测试及 mold 八项共享库、TLS、归档等测试通过；普通 mold、

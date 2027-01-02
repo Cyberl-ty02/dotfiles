@@ -21,7 +21,7 @@
 | [ipset 导出表](ipset-7.24/) | 7.24-r1 源码 | 本地补丁；全新根沙箱编译安装及帮助命令通过 | 上游导出表不再要求不存在的符号 |
 | [nftables 头文件顺序](nftables-1.1.7/) | 1.1.7 源码，启用 xtables | 本地补丁；全新根沙箱编译安装通过 | 上游解决 libc/UAPI Ethernet 定义的包含顺序 |
 | [mold 的 musl 线程栈](mold-musl-stack/) | mold 2.42.1 配方验收基线，musl 条件分支 | 正常沙箱重建、8MiB 非可执行栈、同对象 curl ThinLTO 重链接及库初始化通过 | 上游提供等效栈保证，撤回后原重现与初始化通过 |
-| [Wild 0.11.0 正式配方与 musl 栈](wild-0.11.0/) | 上游 0.11.0 正式归档；LLD 引导构建 | 正常沙箱重建、111/111 隔离矩阵、隔离 Portage tree／curl A/B/C、curl ThinLTO 与 `--no-fork` 复测通过；未切默认链接器 | 上游配方已包含等效 musl 栈保证，复验后撤回本地导入；默认链接器切换另按专项阶段处理 |
+| [Wild 0.11.0 正式配方与 musl 栈](wild-0.11.0/) | 上游 0.11.0 正式归档；LLD 引导构建 | 正常沙箱重建、111/111 隔离矩阵、隔离 Portage tree／curl A/B/C、curl ThinLTO 与 `--no-fork` 复测通过；Phase 3 已接入 auto／wild／lld 策略与槽位探针，活动默认未切换 | 上游配方已包含等效 musl 栈保证，复验后撤回本地导入；默认链接器切换另按专项阶段处理 |
 | [Neomacs musl 兼容](neomacs-aacf292/) | 上游 aacf292；Gentoo live 配方 | 保留 `source/` 两项 musl 编译与栈测量修复；2026-12-31 已删除被上游原生 SQLite／资源布局取代的两份仓库补丁 | 上游覆盖对应源码修复后，重新验收并删除剩余源码补丁 |
 | [Dragonwell Standard 21 LTS](dragonwell-21.0.13/) | 21.0.13.0.13+9，amd64 musl；现有 Gentoo-Zh/Gentoo 仓库 | 原生安装及编译／中文检查通过；可选同版私有 glibc 构建也由该包管理，不注册第二个 VM，无原生 GCC/glibc | 上游提供等价 Standard musl 配方、Java 21 provider 与所需私有运行时后复验 |
 | [Firefox ESR musl](firefox-153.7/) | 当前 Gentoo 原生 ESR 配方 | 历史配方导入与 `llvm-r1` 适配已删除；只保留动态生成的 musl Rust 构建脚本修复，153.9 完整源码构建通过 | 上游提供动态构建脚本或配方自带 wrapper，重建复验后删除 |

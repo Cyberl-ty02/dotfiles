@@ -28,6 +28,7 @@ sh -n "$settings/pc/scripts/cuda-python.sh"
 sh -n "$settings/scripts/verify.sh"
 sh -n "$repo_root/private_dot_local/bin/executable_lean"
 bash -n "$settings/scripts/upgrade-sonicde.sh"
+bash -n "$settings/pc/scripts/configure-linker.sh"
 bash -n "$repo_root/dot_bashrc"
 zsh -n "$repo_root/dot_zshrc"
 
@@ -39,10 +40,25 @@ import sys
 
 root = Path(sys.argv[1])
 for name in (
+    "firstboot-audit.py",
     "install-rscode-icon.py",
     "launch-codium.py",
     "restore-repository-patches.py",
     "resume-codex.py",
+):
+    path = root / name
+    ast.parse(path.read_text(), filename=str(path))
+PY
+python3 - "$settings/scripts" <<'PY'
+import ast
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+for name in (
+    "configure-linker.py",
+    "deploy-portage.py",
+    "linker_policy.py",
 ):
     path = root / name
     ast.parse(path.read_text(), filename=str(path))

@@ -1,0 +1,6 @@
+# 仅用于确认 Wild 不兼容后的显式用户态包级回退；保留 ThinLTO 与完整安全参数。
+# 使用后清理该包构建目录并逐包复核，不设全局链接失败自动回退包装器。
+CFLAGS="${COMMON_FLAGS} ${CLANG_LTO_FLAGS}"
+CXXFLAGS="${COMMON_FLAGS} ${CLANG_LTO_FLAGS}"
+LD="ld.lld"
+LDFLAGS="-fuse-ld=lld ${CLANG_LTO_FLAGS} ${CLANG_LTO_LINK_FLAGS} -Wl,-O1 -Wl,--as-needed -Wl,-z,pack-relative-relocs"
